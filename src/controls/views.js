@@ -17,11 +17,14 @@ let place=2,yaw=0,pitch=0,mode='walk',pos=new T.Vector3(),radius=138,fov=52,dirt
 const hub=new T.Vector3(-4,0,-53),buttons=[];
 const svg=d=>'<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
 for(let i=0;i<poi.length;i++){let b=document.createElement('button');b.innerHTML=svg(poi[i][2])+poi[i][0];b.title=(i+1)+'　'+poi[i][0];b.onclick=()=>{
+ if(i===6)$('help').close();
  if(i===2&&place===2&&subIndex===9){
   const f=seamFloor()<0?passageFloor:seamFloor();
   if(!f)jump(1,19);else jump(2,3,f)
  }else jump(i)
-};$('dock').append(b);buttons.push(b)}
+};
+ $(i===6?'overviewSlot':'dock').append(b);buttons.push(b)
+}
 function msg(str,persistent=false){clearTimeout(hintTimer);$('helpText').textContent=str;$('helpText').style.opacity=1;
 if(!persistent)hintTimer=setTimeout(()=>$('helpText').style.opacity=0,4300)}
 function tip(i){
@@ -205,7 +208,9 @@ if(i===1&&k===12&&innerWidth/innerHeight<1.14){x=-9.93;z=14.35;X=-9.54;Y=4.28;Z=
 if(i===1&&k===15&&innerWidth/innerHeight<1.4){
   x=-9.52;z=11.02;X=-14.54;Z=1.18;Y=3.68;F=innerWidth/innerHeight<.68?80:68;
 }
+const wasOverhead=mode==='air';
 mode=i===6?'air':i===2||i===3?'hall':'walk';body.classList.toggle('orbit',mode==='air');
+if(wasOverhead!==(mode==='air'))resizeModel();
 if(i===5&&k===7&&innerWidth<innerHeight){Y=6.89;F=85}
 if(i===8&&[4,5,6,11,14].includes(k)){mode='hall';passageFloor=1}
 if(i===7&&k===19){mode='climb';stairRun=routes9[1];stairBase=0;passageFloor=0}
@@ -240,7 +245,8 @@ let a=camera.aspect;
 if(mode==='air'){
 let r=radius*clamp(.83/a,1,1.60);camera.position.set(hub.x+r*Math.sin(yaw)*Math.cos(pitch),r*Math.sin(pitch),hub.z+r*Math.cos(yaw)*Math.cos(pitch));camera.lookAt(hub);camera.fov=clamp(57+(1-a)*17,55,74);scene.fog.density=lit===2?.0023:.00136;
 }else{
-camera.position.copy(pos);camera.position.y+=jumpState.h;camera.rotation.order='YXZ';camera.rotation.set(pitch,-yaw,0,'YXZ');camera.fov=clamp(2*Math.atan(Math.tan(fov*pi/360)*(place===7&&subIndex===16?Math.pow(1.372/Math.min(1.49,a),.62):place===7&&subIndex===17?Math.pow(Math.max(1,1.51/a),.43):place===4&&subIndex===3?Math.pow(Math.max(1,1.38/a),.73):place===7&&subIndex===10?Math.pow(Math.max(1,.84/a),.49):place===7&&(subIndex===7||subIndex===9)?Math.pow(Math.max(1,1.31/a),.46):place===7&&subIndex===8?Math.pow(Math.max(1,1.05/a),.83):place===7&&subIndex===0?Math.pow(1.52/Math.min(1.89,a),a<1?.85:.63):place===1&&subIndex===9?Math.pow(Math.max(1,1.919/a),.74):place===1&&subIndex===0?Math.pow(Math.max(1,1.765/a),a<1?.65:1):Math.pow(Math.max(1,1.13/a),.61)))*180/pi,23,102);
+placeWalkingCamera();
+camera.fov=clamp(2*Math.atan(Math.tan((fov+2.6*strideState.run)*pi/360)*(place===7&&subIndex===16?Math.pow(1.372/Math.min(1.49,a),.62):place===7&&subIndex===17?Math.pow(Math.max(1,1.51/a),.43):place===4&&subIndex===3?Math.pow(Math.max(1,1.38/a),.73):place===7&&subIndex===10?Math.pow(Math.max(1,.84/a),.49):place===7&&(subIndex===7||subIndex===9)?Math.pow(Math.max(1,1.31/a),.46):place===7&&subIndex===8?Math.pow(Math.max(1,1.05/a),.83):place===7&&subIndex===0?Math.pow(1.52/Math.min(1.89,a),a<1?.85:.63):place===1&&subIndex===9?Math.pow(Math.max(1,1.919/a),.74):place===1&&subIndex===0?Math.pow(Math.max(1,1.765/a),a<1?.65:1):Math.pow(Math.max(1,1.13/a),.61)))*180/pi,23,102);
 scene.fog.density=[.0045,.0054,.0079][lit];
 }
 camera.near=mode==="air"?1.45:.085;camera.updateProjectionMatrix();sky.position.copy(camera.position);renderer.render(scene,camera);dirty=false;

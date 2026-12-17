@@ -56,19 +56,109 @@ h=rostrumY(x,z)??h;h+=fieldY(x,z);
 if(passageY(x,z,0)!==null){pos.y=passageY(x,z,0)+1.68;dirty=true;return}
 if(westHeight(x,z)!==null){pos.y=1.68+westHeight(x,z);dirty=true;return}
 // Track short flights even if the player releases the key on a tread.
-if(h2!==null||fieldY(x,z)>0||z<=southApron.bottom)pos.y=1.68+h;
-else pos.y+=(1.68+h-pos.y)*.48
+pos.y=1.68+h;
 }
 dirty=true
 }
-function tick(ms){let dt=clamp((ms-prevTime)*.001,0,.089);prevTime=ms;
-if(!off&&started&&!document.querySelector('dialog[open]')){
-let f=speedY+(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),s=speedX+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),den=Math.max(1,Math.hypot(s,f));
-if(mode==='air'){if(s||f){yaw+=s*dt;zoom(Math.exp(-.72*f*dt))}}
-else if(s||f){let v=(mode==='walk'&&courtSurface(pos.x,pos.z)!==null||mode==='climb'||mode==='upper'||(mode==='walk'&&pos.z>=-5.71&&pos.z<12.2&&pos.x> -28&&pos.x<10.9)||mode==='hall'||mode==='wstair'||mode==='wdeck'||(pos.x< -34&&pos.z> -8&&pos.z<29.42)||(pos.x-mx)**2+(pos.z-mz)**2<65?1.94:4.35)*((keys.ShiftLeft||keys.ShiftRight||stickRun)?1.8:1)*dt/den;move((Math.sin(yaw)*f+Math.cos(yaw)*s)*v,(-Math.cos(yaw)*f+Math.sin(yaw)*s)*v)}
-flyStep(dt);if(dirty)draw()
+// Exact foot contacts are owned by move(). The camera can settle independently
+// without changing collision queries, the current storey or a preset viewpoint.
+const strideState={vx:0,vz:0,phase:0,weight:0,run:0,lean:0,offset:0,lift:0,buffer:0};
+let steadyView=matchMedia('(prefers-reduced-motion: reduce)').matches;
+function resetStride(){
+ const s=strideState;
+ s.vx=s.vz=s.phase=s.weight=s.run=s.lean=s.offset=s.lift=s.buffer=0;
+ dirty=true
 }
-if(!off)requestAnimationFrame(tick)}
+function indoorPace(){
+ if(mode!=='walk')return true;
+ const {x,z}=pos;
+ return (x>-28.2&&x<12.3&&z>=-28.1&&z<10.4)||
+        (x< -34&&z> -8&&z<29.42)||passageY(x,z,0)!==null||
+        westHeight(x,z)!==null||lectureHeight(x,z,0)!==null
+}
+// A bounded change of velocity makes a quick tap useful at a narrow door.
+// Resolve the actual displacement before advancing the stride (no walking in place).
+function strideStep(dt,side,forward,fast){
+ const s=strideState,airborne=jumpState.active;
+ const wasDirty=dirty,settling=s.offset||s.lift||s.run||s.weight||s.lean;
+ const x=pos.x,z=pos.z,eye=pos.y+jumpState.h,co=Math.cos(yaw),si=Math.sin(yaw);
+ const input=side!==0||forward!==0;
+ const indoors=indoorPace(),walk=indoors?1.95:3.6;
+ const target=walk*(fast?1.65:1)*(1+.16*Math.min(forward,0));
+ const dx=(co*side+si*forward)*target-s.vx,dz=(si*side-co*forward)*target-s.vz;
+ const change=Math.hypot(dx,dz);
+ const rate=airborne?9:!input?(indoors?36:46):indoors?21:31;
+ const scale=change>rate*dt?rate*dt/change:1;
+ const vx=s.vx+dx*scale,vz=s.vz+dz*scale;
+ if(vx||vz||s.vx||s.vz)move((s.vx+vx)*dt*.5,(s.vz+vz)*dt*.5);
+ const ax=pos.x-x,az=pos.z-z;
+ s.vx=Math.abs(ax)<1e-9?0:vx;s.vz=Math.abs(az)<1e-9?0:vz;
+ if(!airborne&&!settling&&ax===0&&az===0&&pos.y===eye){
+  dirty=wasDirty;return
+ }
+ const distance=Math.hypot(ax,az),speed=distance/dt;
+ const impact=jumpState.v;
+ flyStep(dt);
+ const landed=airborne&&!jumpState.active;
+ // Critically damped vertical response, integrated exactly between footfalls.
+ // Only ground contact changes the target. Jumps keep their ballistic path.
+ if(!jumpState.active){
+  s.offset+=eye-pos.y;
+  if(landed&&!steadyView)s.lift-=Math.min(1.48,Math.max(0,-impact)*.4)
+ }
+ const w=23,term=s.lift+w*s.offset,decay=Math.exp(-w*dt);
+ s.offset=(s.offset+term*dt)*decay;
+ s.lift=(s.lift-w*term*dt)*decay;
+ if(Math.abs(s.offset)<.00005&&Math.abs(s.lift)<.001)s.offset=s.lift=0;
+ const walking=!steadyView&&!airborne&&speed>.06;
+ const follow=1-Math.exp(-13*dt),run=walking&&fast?clamp((speed/walk-1)/.65,0,1):0;
+ s.run+=(run-s.run)*(1-Math.exp(-8*dt));
+ s.weight+=((walking?Math.min(1,speed/walk):0)-s.weight)*follow;
+ s.lean+=((walking?clamp((ax*co+az*si)/(dt*walk),-1,1):0)-s.lean)*follow;
+ if(walking)s.phase=(s.phase+pi*distance/(.56+.19*speed+.22*s.run))%tw;
+ if(s.weight<.001&&!walking)s.weight=s.phase=0;
+ if(s.run<.001&&!run)s.run=0;
+ if(Math.abs(s.lean)<.001&&!walking)s.lean=0;
+ if(s.buffer>0){
+  s.buffer=Math.max(0,s.buffer-dt);
+  if(landed&&s.buffer>0){s.buffer=0;takeOff()}
+ }
+ dirty=true
+}
+function advanceWalk(dt){
+ if(dt<=0)return;
+ const s=strideState;
+ const forward=speedY+(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);
+ const side=speedX+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
+ if(mode==='air'){
+  if(side||forward){yaw+=side*dt;zoom(Math.exp(-.72*forward*dt))}
+  return
+ }
+ if(!forward&&!side&&!s.vx&&!s.vz&&!s.offset&&!s.lift&&!s.weight&&!s.run&&!s.lean&&!jumpState.active)return;
+ const den=Math.max(1,Math.hypot(side,forward)),fast=keys.ShiftLeft||keys.ShiftRight||stickRun;
+ // Limit the physics interval even on a slow frame. Draw just once afterwards.
+ const n=Math.max(1,Math.ceil(dt*120-1e-8));
+ for(let j=0;j<n;j++)strideStep(dt/n,side/den,forward/den,fast)
+}
+function placeWalkingCamera(){
+ const s=strideState;
+ const weight=s.weight*(1+.48*s.run);
+ const sway=.006*weight*Math.sin(s.phase);
+ camera.position.copy(pos);
+ camera.position.x+=Math.cos(yaw)*sway;
+ camera.position.z+=Math.sin(yaw)*sway;
+ camera.position.y+=jumpState.h+s.offset-.011*weight*Math.cos(2*s.phase);
+ camera.rotation.set(pitch,-yaw,-.003*s.lean,'YXZ')
+}
+function tick(ms){
+ const dt=prevTime?clamp((ms-prevTime)*.001,0,.09):0;prevTime=ms;
+ if(!off&&started&&!modalUp()){
+  advanceWalk(dt);
+  adaptDrawing(ms);
+  if(dirty)draw()
+ }
+ if(!off)requestAnimationFrame(tick)
+}
 // pos.y follows the ground and walkable stair treads. The airborne eye follows its
 // own trajectory, so climbing a step meets the ground sooner, descending takes longer.
 const hopButton=$('jump'),jumpState={active:false,h:0,eye:0,v:0};
@@ -78,7 +168,8 @@ function landJump(){
  hopButton.classList.remove('airborne');dirty=true
 }
 function takeOff(){
- if(!liveWalk()||jumpState.active||$('veil').style.opacity==='0.88')return;
+ if(!liveWalk()||$('veil').style.opacity==='0.88')return;
+ if(jumpState.active){if(jumpState.v<0)strideState.buffer=.11;return}
  hideTip();
  jumpState.active=true;jumpState.eye=pos.y;jumpState.v=3.16;jumpState.h=0;
  hopButton.classList.add('airborne');dirty=true

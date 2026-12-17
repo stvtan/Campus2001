@@ -20,7 +20,7 @@ function element(tag){
   replaceChildren:noop,lastChild:{}}
 }
 module.exports=function geometry(body,script,extra={}){
- const document={querySelectorAll:()=>[],addEventListener:noop,body:element(),
+ const document={querySelector:()=>null,querySelectorAll:()=>[],addEventListener:noop,body:element(),
   getElementById:element,createElement:element};
  const context={MutationObserver:class{observe(){}},console,document,
   matchMedia:()=>({matches:false}),window:{campusMedia:[]},

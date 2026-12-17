@@ -26,4 +26,4 @@ console.log('通过 · HTML 内置解包器、脚本语法、资源数量');
 
 
 // Run the actual collision and stepping code against the generated building meshes.
-require('./geometry.cjs')(body,text('tools/walk-test.js'),{assert,window:env.window});
+require('./geometry.cjs')(body,text('tools/walk-test.js')+'\n'+text('tools/motion-test.js'),{assert,window:env.window});

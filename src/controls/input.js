@@ -16,6 +16,16 @@ function updateGain(v){
 updateGain(gain);
 $('sensitivity').oninput=e=>{updateGain(e.target.valueAsNumber/100);try{localStorage.setItem('campus2001.look',gain)}catch{}};
 $('resetLook').onclick=()=>{updateGain(1);try{localStorage.removeItem('campus2001.look')}catch{}};
+const steadyToggle=$('steadyView');
+try{
+ const saved=localStorage.getItem('campus2001.steady');
+ if(saved!==null)steadyView=saved==='1'
+}catch{}
+steadyToggle.checked=steadyView;
+steadyToggle.onchange=()=>{
+ steadyView=steadyToggle.checked;resetStride();
+ try{localStorage.setItem('campus2001.steady',steadyView?'1':'0')}catch{}
+};
 function look(dx,dy,finger=false){
  if(!dx&&!dy)return;
  const sens=gain*clamp(fov/54,.5,1.25);
@@ -34,6 +44,7 @@ function endStick(){
  stick.style.removeProperty('left');stick.style.removeProperty('top');thumb.style.transform='none'
 }
 function clearMove(){
+ resetStride();
  keys={};clickToWalk=false;mouseDrag=null;pointers.clear();endStick();body.classList.remove('swiping')
 }
 function pauseInput(){

@@ -31,6 +31,33 @@ for(let i=0;i<=4;i++){let x=i*128;c.fillStyle='#18282d';c.fillRect(x-6,0,12,h);c
 for(let y of [3,86,378]){c.fillStyle='#1c282f';c.fillRect(0,y-6,w,14);c.fillStyle='#c9cdc8';c.fillRect(0,y-4,w,8)}
 noise(c,w,h,8)});return paneMats[k]=mapped(tx)}
 function tiledUV(g,m){if(!m.userData?.len)return;const a=g.attributes.position,b=g.attributes.normal,u=g.attributes.uv,l=m.userData.len;for(let i=0;i<a.count;i++){let ax=Math.abs(b.getX(i)),ay=Math.abs(b.getY(i));u.setXY(i,(ax>.7?a.getZ(i):a.getX(i))/l,(ay>.7?a.getZ(i):a.getY(i))/l)}}
+// Large opaque batches otherwise span the entire campus: even when looking at
+// an interior wall the GPU receives the whole batch. Keep the original material,
+// lightmap attributes and transparent sorting. Three.js culls each cell normally.
+function localBatches(packets){
+ const parts=[];
+ for(const pack of packets.values()){
+  if(pack.ni<3*100000||pack.m.transparent||pack.items.length<10||offlineBake){
+   parts.push(pack);continue
+  }
+  const cells=new Map(),pt=new T.Vector3();
+  for(const item of pack.items){
+   const [o,part]=item,g=o.geometry;
+   if(!g.boundingSphere)g.computeBoundingSphere();
+   const {x,y,z}=pt.copy(g.boundingSphere.center).applyMatrix4(o.matrixWorld);
+   const span=g.boundingSphere.radius*o.matrixWorld.getMaxScaleOnAxis();
+   // Separate unusually large primitives so their bounds don't engulf a room.
+   const core=Math.abs(x)<55&&z>-46&&z<43;
+   const size=core?24:72;
+   const key=span>19?'wide':[size,Math.floor((x+6)/size),core&&y>11?1:0,Math.floor((z+8)/size)].join('/');
+   if(!cells.has(key))cells.set(key,{...pack,items:[],nv:0,ni:0});
+   const cell=cells.get(key);
+   cell.items.push(item);cell.nv+=g.attributes.position.count;cell.ni+=part.count
+  }
+  parts.push(...cells.values())
+ }
+ return parts
+}
 // Static batches preserve real depth, material UVs, normals and baked vertex tint.
 function batch(){
 unwrapDaylight();
@@ -43,7 +70,8 @@ let k=(o.userData.infill?'infill_':'')+(o.userData.kid?'kids_':'')+(simple?'plai
 if(m===ivory)m.vertexColors=true; if(!packets.has(k))packets.set(k,{m:simple?new T.MeshStandardMaterial({vertexColors:true,roughness:.88}):m,items:[],nv:0,ni:0,cast:o.castShadow,rec:o.receiveShadow});
 let pack=packets.get(k);pack.items.push([o,part,simple?m.color:white]);pack.nv+=geo.attributes.position.count;pack.ni+=part.count;
 }});
-for(let pack of packets.values()){let {m,items,nv,ni,cast,rec}=pack,pos=new Float32Array(nv*3),norm=new Float32Array(nv*3),uv=new Float32Array(nv*2),col=m.vertexColors?new Float32Array(nv*3):null,idx=nv>65535?new Uint32Array(ni):new Uint16Array(ni),u=0,v=0;const a=new T.Vector3(),b=new T.Matrix3(),unlit=new Float32Array(nv*2);
+const groups=localBatches(packets);
+for(let pack of groups){let {m,items,nv,ni,cast,rec}=pack,pos=new Float32Array(nv*3),norm=new Float32Array(nv*3),uv=new Float32Array(nv*2),col=m.vertexColors?new Float32Array(nv*3):null,idx=nv>65535?new Uint32Array(ni):new Uint16Array(ni),u=0,v=0;const a=new T.Vector3(),b=new T.Matrix3(),unlit=new Float32Array(nv*2);
 for(let [o,part,clr] of items){let g=o.geometry,A=g.attributes,P=A.position,N=A.normal,U=A.uv,C=A.color;b.getNormalMatrix(o.matrixWorld);if(o.userData.uvBounce)unlit.set(o.userData.uvBounce,u*2);
 for(let i=0;i<P.count;i++){let j=i+u;a.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld).toArray(pos,j*3);if(N)a.fromBufferAttribute(N,i).applyNormalMatrix(b).toArray(norm,j*3);if(U){uv[j*2]=U.getX(i);uv[j*2+1]=U.getY(i)}if(col){if(C)a.fromBufferAttribute(C,i).toArray(col,j*3);else if(m===ivory){
 let x=pos[j*3],y=pos[j*3+1],z=pos[j*3+2],t=z-arc(x),strength=1;
@@ -58,7 +86,7 @@ if(norm[j*3+1]<-.55)strength*=.49;
 }else clr.toArray(col,j*3)}}
 for(let i=part.start;i<part.start+part.count;i++)idx[v++]=u+(g.index?g.index.getX(i):i);u+=P.count}
 let g=new T.BufferGeometry();for(let [name,buf,dim] of [['position',pos,3],['normal',norm,3],['bounceUV',unlit,2],['uv',uv,2],['color',col,3]])if(buf)g.setAttribute(name,new T.BufferAttribute(buf,dim));g.setIndex(new T.BufferAttribute(idx,1));tiledUV(g,m);let out=mesh(merged,g,m);out.userData.kid=items[0][0].userData.kid;out.userData.infill=items[0][0].userData.infill;if(out.userData.infill)out.visible=!crossingOpen;out.castShadow=cast&&m!==groundGlaze;out.receiveShadow=rec;selector+=ni/3}
-scene.clear();scene.add(merged);for(let g of trash)g.dispose();caches.clear();console.log('Campus geometry',selector,'triangles',packets.size,'batches')
+scene.clear();scene.add(merged);for(let g of trash)g.dispose();caches.clear();console.log('Campus geometry',selector,'triangles',groups.length,'batches')
 }
 const shadeMap=paint(128,128,(c,w,h)=>{let g=c.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(29,24,17,.65)');g.addColorStop(.53,'rgba(36,30,26,.31)');g.addColorStop(1,'rgba(30,36,27,0)');c.fillStyle=g;c.fillRect(0,0,w,h)});
 let shadeMat=new T.MeshBasicMaterial({map:shadeMap,transparent:true,opacity:.72,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-1});
