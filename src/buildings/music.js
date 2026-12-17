@@ -1,4 +1,4 @@
-// Furnishings in the local coordinates of the round music room.
+// Reuse the score and upright piano on the south stage of the tiered room.
 const musicBounds=[];
 function musicObstacle(x,z){
  for(const [a,b,c,s,w,d] of musicBounds){
@@ -9,33 +9,8 @@ function musicObstacle(x,z){
 }
 function musicInside(p){
  const originalSeed=seed0;seed0=9182001;musicBounds.length=0;
- function bound(x,z,a,w,d){musicBounds.push([x,z,Math.cos(a),Math.sin(a),w*.5+.22,d*.5+.22])}
+ function bound(x,z,a,w,d){musicBounds.push([mx-x,stageAnchor-z,Math.cos(a),Math.sin(a),w*.5+.21,d*.5+.21])}
  const finish=joinery(),{beveled,brass,curtain}=finish,wood=finish.plywood[0],edge=finish.glaze;
- // Interior side of the perimeter walls, flooring and a curtain against the adjoining wing.
- for(const obj of p.children){
-  if(obj.isMesh && obj.geometry.type==='CylinderGeometry' && Math.abs(obj.position.y-.003)<.0001)obj.material=finish.boards;
-  if(obj.isMesh && obj.material===mat(0xf9efdb))obj.material=finish.lime;
-  if(obj.isMesh && obj.material===mat(0x97b7a1))obj.material=finish.mint;
-  if(obj.isGroup){
-   for(const part of obj.children){
-    if(part.isMesh && part.material===mat(0xf9efdb))part.material=finish.lime;
-    if(part.isMesh && part.material===mat(0x97b7a1))part.material=finish.mint;
-   }
-  }
- }
- cyl(p,0,3.418,0,5.47,5.47,.021,finish.lime,48);
- box(p,0,.065,-4.58,5.33,.11,.055,0x527263);
- for(let i=1;i<14;i++){
-  const g=group(p,0,0,0,tw*i/14);
-  box(g,0,3.36,5.255,2.43,.105,.122,finish.lime);
-  if(Math.cos(ma+tw*i/14)<.19)continue;
-  for(const sign of [-1,1])curtain(g,sign*1.005,2.801,5.075,.365+.069*Math.sin(i*3+sign),1.95,i+sign,-sign)
- }
- const thick=group(p,0,0,0,-2.037);
- box(thick,0,3.256,5.025,3.49,.317,.153,finish.lime);
- rod(thick,-1.764,3.121,4.968,1.764,3.121,4.968,.029,brass,8);
- for(const sign of [-1,1])curtain(thick,sign*1.725,3.103,4.96+sign*.017,1.771,3.054,sign*3,-sign);
- box(thick,0,.058,5.024,3.25,.088,.054,0x4d6860);
  const ink=0x191716,ivories=0xfff1ce;
  const slim=(g,x,y,z,w,h,d,m,tilt=0)=>{const q=box(g,x,y,z,w,h,d,m);q.rotation.x=tilt;return q};
  // Four original 4/4 measures. Degrees are counted from middle C.
@@ -109,7 +84,7 @@ function musicInside(p){
  box(panel,-.092,-.738,.102,.156,.019,.084,0xb27b3d);
  for(let k=0;k<4;k++)box(panel,.13+k*.09,-.785,.11,.068,.014,.014,[0xf3dfb7,0xffaba8,0xffedda,0xffecbe][k],k*.145);
  // Walnut upright, lacquer highlights, brass pedals, keyboard and adjustable music desk.
- const yaw=.445,px=-1.87,pz=-3.16,body=group(p,px,0,pz,yaw);
+ const yaw=-.15,px=-2.09,pz=-3.77,body=group(p,px,0,pz,yaw);
  const {walnut,glaze,shadow:dark}=finish;
  const b=(...a)=>box(body,...a);
  bound(px,pz,yaw,1.53,.677);
@@ -186,29 +161,6 @@ function musicInside(p){
  for(let side of [-1,1])box(seat,0,.451,.185*side,.642,.005,.003,0x634335);
  for(let x of [-.273,.273])for(let z of [-.129,.129])box(seat,x,.204,z,.05,.403,.05,walnut);
  for(let i=-2;i<=2;i++)for(let j of [-.077,.077])cyl(seat,i*.111,.491,j,.008,.008,.003,0x191211,6);
- // Vintage plywood chairs with painted iron frames.
- const seats=finish.plywood;
- for(let row=0;row<6;row++)for(let i=0;i<(row===5?2:4);i++)for(const s of [-1,1]){
-  const x=s*(1.112+i*.748)+(rand()-.5)*.046,z=-.56+row*.893-.07*(x*x-1.24)+(rand()-.5)*.059;
-  const a=.66*Math.atan2(x,z+4.78)+(rand()-.5)*.068,q=group(p,x,0,z,a);
-  const varnish=seats[Math.floor(rand()*3)],iron=finish.iron;
-  bound(x,z,a,.418,.468);shade(q,0,.017,.03,.97,.9);
-  beveled(q,0,.439,0,.408,.033,.385,.011,varnish);
-  for(const side of [-1,1]){
-   const xx=side*.17;
-   slim(q,xx,.22,-.163,.026,.442,.026,iron,.062);
-   slim(q,xx,.388,.173,.026,.765,.026,iron,.049);
-   box(q,xx,.404,.003,.026,.041,.365,iron);
-   box(q,xx,.186,0,.021,.022,.324,iron)
-  }
-  box(q,0,.397,-.145,.34,.042,.026,iron);
-  box(q,0,.182,.162,.343,.023,.023,iron);
-  beveled(q,0,.712,.216,.412,.148,.024,.011,varnish).rotation.x=.097;
-  for(let X of [-.17,.17]){
-   rod(q,X,.714,.223,X,.714,.233,.007,brass,8);
-   for(let Z of [-.174,.156])box(q,X,.021,Z,.032,.029,.032,0x383531)
-  }
- }
  seed0=originalSeed;
 }
 
@@ -230,27 +182,11 @@ function musicFootprint(){
  return pts
 }
 function musicCoord(u,v){return [mx+mc*u+ms*v,mz-ms*u+mc*v]}
-function musicCan(x,z){
- let a=x-mx,b=z-mz,u=a*mc-b*ms,v=a*ms+b*mc,r=Math.hypot(u,v);
- // The two straight flanks enclose the uncharted area behind the fitted classroom.
- if(r>6.08&&b<.36&&Math.abs(a)<musicShell.half*(1+b/musicShell.depth)+.43)return false;
- if(r>6.08&&v<4.8)return null;
- if(v>=4.65&&v<=7.03&&Math.abs(u)<1.47){
-  if(v>5.02&&Math.abs(u)>.65)return false;
-  if(Math.abs(u)<.68)return !musicObstacle(u,v)
- }
- if(r>6.08)return null;
- if(r>5.06||v< -4.38)return false;
- return !musicObstacle(u,v)
-}
 function buildMusic(p){
  const q=group(p,mx,.156,mz,ma),wall=0xf9efdb,dado=0x97b7a1,base=0x577569,edge=0x456167,cap=0xd3c1a2;
- const planks=brick('#cb9368','#906549',4,22,3.3,22,true);
  const trim=brick('#c7ac89','#b5a082',18,27,3.46,16);
  // Tangential wall panels leave actual voids between the columns.
  const N=14,a=tw/N,r=5.31,w=2*r*Math.tan(a*.5),R=musicShell.radius;
- cyl(q,0,-.096,0,5.72,5.72,.191,slate,56);
- cyl(q,0,.003,0,5.48,5.48,.014,planks,56);
  // Join the southern semicircle to the two straight walls. The roof uses
  // the very same outline as the plan, without a second circular roof beneath it.
  const {half:wide,depth}=musicShell;
@@ -261,7 +197,7 @@ function buildMusic(p){
   mesh(hull,geometry,material,0,y,0).rotation.x=-pi/2
  }
  buildLecture(p);plate(7.36,.16,ivory);plate(7.52,.06,0x54575b);
- // The northern walls are outside the original piano and blackboard area.
+ // Both rooms share the same flank walls and a continuous intermediate slab.
  const sideLen=Math.hypot(wide,depth);
  for(const side of [-1,1]){
   const a=Math.atan2(-side*depth,wide);
@@ -278,15 +214,15 @@ function buildMusic(p){
  const coping=new T.RingGeometry(R-.19,R+.04,64,1,pi,pi);
  mesh(hull,coping,0xd3d0c3,0,8.503,0).rotation.x=-pi/2;
  const smoke=0x4c5051;
- for(let i=0;i<N;i++){
-  const t=i*a,b=group(q,0,0,0,t),blank=Math.cos(ma+t)<.19;
+ // The seven front panels meet the straight flanks. No circular back wall cuts across the seats.
+ for(let i=-1;i<=5;i++){
+  const t=i*a,b=group(q,0,0,0,t);
   let face=(u,h,y,d=0.24,col=wall,rad=r+.12,bw=w+.105)=>box(b,u,y,rad,bw,h,d,col);
   if(i){
    face(0,.94,.47,.26,wall);
    face(0,.79,.405,.033,dado,r-.023,w+.006);face(0,.112,.06,.038,base,r-.036,w);
    face(0,.79,3.084,.26,wall);
-   if(blank)face(0,1.84,1.82,.26,wall);
-   else{
+   {
     let glass=group(b,0,1.827,r+.086);
     for(let h of [-.892,.44,.889])box(glass,0,h,0,1.89,.052,.124,edge);
     for(let j=-2;j<=2;j++)box(glass,j*.46,0,0,.041,1.78,.132,edge);
@@ -301,8 +237,7 @@ function buildMusic(p){
    // Cladding stops at the window jambs. The lime and mint finish inside is retained.
    const jamb=r+.269,span=2*(jamb+.027)*Math.tan(a/2)+.005;
    face(0,.195,.094,.069,0x70584c,jamb,span);
-   if(blank)face(0,3.235,1.806,.052,redtile,jamb,span);
-   else{
+   {
     face(0,.763,.571,.052,redtile,jamb,span);
     face(0,.727,3.0575,.052,redtile,jamb,span);
     for(let side of [-1,1])
@@ -314,7 +249,7 @@ function buildMusic(p){
   }else{
    for(let s of [-1,1])box(b,1.20*s,1.73,5.461,.193,3.47,.42,wall);
    face(0,.613,3.19,.36,ivory,r+.127,w+.19);
-   doubleDoors(b,0,.006,r+.126,0,1.091,'音 乐 教 室');
+   doubleDoors(b,0,.006,r+.126,0,1.091,'阶 梯 音 乐 教 室');
    // The courtyard doors sit under the cantilever, without a second canopy.
    box(b,0,3.093,5.603,2.7,.46,.051,redtile);
    box(b,0,3.377,5.612,2.85,.113,.287,0xd9d0bd);
@@ -335,13 +270,6 @@ function buildMusic(p){
  let roof=group(q,0,0,0,1.421);
  for(let j of [-1,1])box(roof,j*1.19,8.71,5.756,.346,1.104,.321,trim);
  box(roof,0,9.394,5.756,2.728,.397,.331,trim);
- box(q,0,1.721,-4.759,5.32,3.416,.221,wall);box(q,0,.414,-4.632,5.35,.821,.048,dado);
- for(let u of [-2.7,0,2.7])for(let v of [-2.36,1.625]){
-  box(q,u,3.276,v,1.44,.108,.275,0xadb1a3);
-  for(let t of [-1,1]){box(q,u+.53*t,3.36,v,.021,.182,.017,steel);
-  box(q,u,3.216,v+.078*t,1.35,.053,.059,new T.MeshBasicMaterial({color:0xfff9d9}))}
- }
- musicInside(q);
  // The link above the trellis has slender bronze sashes, red masonry posts
  // and a deep shadow beneath a shallow pitched metal roof.
  const bridge=group(p),m=0x674538,metal=0x493c36;

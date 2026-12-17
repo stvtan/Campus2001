@@ -312,3 +312,8 @@ body.sportsView #sub button:last-child{color:#ffe2b0}
  body.sportsView #sub:not([hidden]){width:min(498px,calc(100vw - 12px));gap:0}
  body.sportsView #sub button{flex:1 0 auto;min-width:0;font-size:clamp(9px,2.7vw,12px);padding:0 1px}
 }
+
+@media(max-width:510px){
+ body.mainGallery.eastView #sub:not([hidden]){grid-template-columns:repeat(6,1fr) 1.08fr 1.33fr}
+ body.mainGallery.eastView #sub button{font-size:clamp(10px,3vw,13px)}
+}

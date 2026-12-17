@@ -16,6 +16,9 @@ function galleryTop(u){
 // balustrades and walls. A number is the elevation of the walkable surface.
 function courtSurface(x,z){
  if(x<2.8||x>41||z> -21||z< -42)return null;
+ const [eastU,eastV]=pitchLocal(2,x,z);
+ if(eastU>farRise.left-.37&&eastU<pitchParts[2].len+.16&&eastV> -4.18&&eastV<5.94)
+  return eastLanding(eastU,eastV,0)?courtFlight.level:false;
  const a=courtFlight;
  for(let i=0;i<3;i++){
   const p=pitchParts[i],[u,v]=pitchLocal(i,x,z);

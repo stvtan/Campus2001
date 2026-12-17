@@ -16,21 +16,22 @@ let y=f*H;
 const cut=galleryStair.south-galleryStair.north;
 if(f>0&&f<=5){
  for(let [a,b,lo,hi] of [[galleryStair.west,classroom.west,cut,11.5],[classroom.west,5.1,0,11.5],[10.9,12.1,0,11.5]])curved(p,a,b,y+.035,.23,lo,hi,ivory);
- if(f===1){curved(p,5.1,7.87,y+.035,.23,2.42,8,ivory);curved(p,5.1,10.9,y+.035,.23,0,2.42,ivory);curved(p,5.1,10.9,y+.035,.23,8,11.5,ivory)}
- else curved(p,5.1,10.9,y+.035,.23,0,11.5,ivory);
+ curved(p,5.1,10.9,y+.035,.23,0,11.5,ivory);
 }else curved(p,-28.1,12.1,y+.035,.23,0,11.5,ivory);
 if(f===5)break;
 for(let s of [-1,1]){
 let l=s>0?(f===0?2.95:0):-28,r=s>0?12:(f===0?-2.95:0);
 if(s===1){
  if(!f){
-  curved(p,10.90,r,y+1.86,3.55,2.34,11.2,ivory);
-  curved(p,7.847,7.936,1.86,3.55,2.34,8.045,ivory);
-  curved(p,10.9,r,.44,.61,2.302,2.37,0xb1ae9f)
+  // Keep the garden passage by the foyer open, with a continuous wall to its east.
+  curved(p,7.85,r,1.86,3.55,2.34,8.045,ivory);
+  curved(p,7.85,r,.44,.61,2.302,2.37,0xb1ae9f);
+  windowAt(p,9.91,1.94,-5.53,2.89,1.74,pi,2);
+  windowAt(p,7.78,1.96,-2.55,2.53,1.66,-pi/2,2)
  }else if(f===1){
-  // The public second-floor passage runs south of the first office.
-  for(const [a,b,t] of [[5.054,5.1,2.34],[10.9,r,2.34],[5.1,10.9,8.01]])
-   curved(p,a,b,y+1.86,3.55,t,9.97,ivory)
+  curved(p,5.05,r,y+1.86,3.55,2.34,9.97,ivory);
+  windowAt(p,6.86,y+1.94,-5.53,2.79,1.74,pi,1);
+  windowAt(p,10.16,y+1.94,-5.53,2.79,1.74,pi,2)
  }else curved(p,5.05,r,y+1.86,3.55,2.34,11.2,ivory);
 }else{
  if(!f){ curved(p,-12,-8,y+3.361,.536,2.34,9.05,ivory);
@@ -92,7 +93,7 @@ for(let j of [-1,1])box(p,roofX,19.28,-2.04+j*2.66,roofWidth,.18,5.47,tile).rota
 box(p,roofX,19.69,-2.04,roofWidth,.21,.27,0x71362d);
 
 wings(p);
-buildFoyer(p);for(let f=0;f<=4;f++)teachingFloor(p,f);buildFrontOffice(p);buildWindowBay(p);buildTowerStairs(p);buildEndStairs(p);
+buildFoyer(p);for(let f=0;f<=5;f++)teachingFloor(p,f);buildFrontOffice(p);buildWindowBay(p);buildTowerStairs(p);buildEndStairs(p);
 tower(group(p,0,0,-2.65));
 }
 function tower(p){
@@ -274,12 +275,12 @@ function wings(p){
  if(west&&f>0&&f<n){
  run(y+.041,.215,-d,-3.66,ivory);run(y+.041,.215,2.215,d,ivory);
  run(y+.041,.215,-3.66,2.215,ivory,5.97,L);
- }else if(field&&last&&f>=2&&f<=4){
-  run(y+.041,.215,-d,-3.37,ivory);
-  run(y+.041,.215,-3.37,2.33,ivory,0,L-4.21);
-  run(y+.041,.215,2.33,d,ivory);
+ }else if(field&&last&&f>0&&f<n){
+  // Continuous cuts above each pair of flights, including the second and sixth floors.
+  run(y+.041,.215,-d,farRise.start,ivory);
+  run(y+.041,.215,farRise.start,d,ivory,0,farRise.left);
  }else run(y+.041,.215,-d,d,ivory);
- if(field&&f>=1&&f<=4){
+ if(field&&f>=1&&f<n){
    run(y+.514,1.06,-d-.02,-d+.17,ivory);
    run(y+1.066,.055,-d-.04,-d+.205,band);
    for(let h of [1.19,1.33])run(y+h,.04,-d+.016,-d+.07,railing);
@@ -303,8 +304,17 @@ function wings(p){
    run(1.87,3.57,l,r,ivory,0,northBay.left);
    run(1.87,3.57,l,r,ivory,northBay.right);
    buildCrossing(q,0);
+ }else if(!f&&field&&last){
+   run(1.87,3.57,l,r,ivory,0,farRise.left);
+   buildEastStair(q)
  }else if(!f&&pass){run(1.87,3.57,l,r,ivory,0,3.03);run(1.87,3.57,l,r,ivory,8.57);
- for(let h of [2.99,8.61]){box(q,h,1.89,0,.22,3.6,2*d,ivory);box(q,h,.52,0,.26,.91,2*d,base)}
+ // End the east jamb at the room face. The field-side gallery crosses its end.
+ for(const h of [2.99,8.61]){
+  const z=h>5?l:-d;
+  box(q,h,1.89,(z+d)/2,.22,3.6,d-z,ivory);
+  box(q,h,.52,(z+d)/2,.26,.91,d-z,base)
+ }
+ box(q,8.61,3.44,(l-d)/2,.22,.42,d+l,ivory)
  for(let t of [-4,0,4]){box(q,5.8,3.51,t,5.6,.24,.35,band);box(q,5.8,3.35,t,1.24,.1,.27,0xf9eed8)}
  }else {
  run(y+1.866,3.56,l,r,ivory,start);
@@ -363,6 +373,7 @@ function wings(p){
  for(let j=0;j<count;j++){
  let t=a0+(j+.5)*w;
  if(!f&&pass&&Math.abs(t-5.8)<3.8)continue;
+ if(!f&&field&&last&&t+Math.min(1.35,w*.32)>farRise.left)continue;
  if(!f&&field&&i===1){
   const halfWidth=(rail&&j%2) ? .72 : w*.47;
   if(t+halfWidth>northBay.left&&t-halfWidth<northBay.right)continue
@@ -418,7 +429,7 @@ function wings(p){
  if((first&&!pass||last&&!front)&&!west){
  let e=first&&!pass?0:L,side=e===0?-1:1;
  box(q,e,n*H*.5+.41,0,.23,n*H+.8,d*2,ivory);
- for(let f=0;f<n;f++)for(let b of [-1,1])windowAt(q,e+side*.16,f*H+1.98,b*d*.43,d*.58,1.84,side*pi/2,2)
+ if(!(field&&last))for(let f=0;f<n;f++)for(let b of [-1,1])windowAt(q,e+side*.16,f*H+1.98,b*d*.43,d*.58,1.84,side*pi/2,2)
  }
  }
  }

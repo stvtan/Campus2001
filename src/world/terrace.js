@@ -1,20 +1,18 @@
 // Both sports grounds are on the same terrace. Only its south edge drops
-// to the teaching block. The absolute height and ramp length are estimates.
+// to the teaching block. The absolute height and tread count are estimates.
 const fieldRise=1.42;
-const southApron={x:6.65,top:-43,bottom:-35.72,right:22.8,end:26.62};
+const southApron={x:6.65,top:-43,right:22.8,run:.34,count:9,
+ get bottom(){return this.top+this.count*this.run}};
 const fieldAccess=[[-40.8,-23.8,1.53],[0,-32.97,2.18]];
 const avenueBeds=[[-135,-117],[-113,-92],[-88,-56],[-52,-43]];
-function slopeEdge(z){
- const a=southApron;
- return a.right+(a.end-a.right)*clamp((z-a.top)/(a.bottom-a.top),0,1)
-}
+function apronLevel(n){return fieldRise*(southApron.count-n)/southApron.count}
 function insideField(x,z){
  return x>=-54.8&&x<=49.4&&z>=-150.9&&z<=(x>southApron.x?southApron.top:x< -10?-23.8:Math.abs(x)<2.18?-32.97:-30)
 }
 function fieldY(x,z){
  if(insideField(x,z))return fieldRise;
  const a=southApron;
- if(z>a.top&&z<a.bottom&&x>a.x&&x<=slopeEdge(z))return fieldRise*(a.bottom-z)/(a.bottom-a.top);
+ if(z>a.top&&z<a.bottom&&x>a.x&&x<=a.right)return apronLevel(Math.floor((z-a.top)/a.run));
  for(const [X,Z,w] of fieldAccess){
   const t=z-Z;
   if(Math.abs(x-X)<=w&&t>=0&&t<2.97)return fieldRise*(9-Math.floor(t/.33))/9
@@ -28,7 +26,7 @@ function fieldStop(x,z){
  if(x>=6.71&&x<=8.64&&avenueBeds.some(([l,r])=>z>l-.30&&z<r+.30))return true;
  if(x>a.x+.36){
   if(Math.abs(z-a.top)<.32&&x>a.right-.30)return true;
-  if(z>=a.top&&z<a.bottom+.18&&Math.abs(x-slopeEdge(z))<.33)return true;
+  if(z>=a.top&&z<a.bottom+.18&&Math.abs(x-a.right)<.33)return true;
   return false
  }
  if(Math.abs(z+25.45)<.51&&[-35.5,-28.5,-21.5,-14.5].some(c=>Math.abs(x-c)<3.08))return true;
@@ -111,18 +109,18 @@ function raiseField(){
  floor(g,(49.4+a.x)/2,h,top,49.4-a.x,a.top+150.9,pathTile);
  edge(a.x,-30,a.x,a.top);
  edge(a.right,a.top,49.35,a.top);
- // A single paved descent. The east kerb follows the diagonal to the steps.
- const geo=new T.BoxGeometry(1,1,1),v=geo.attributes.position;
- for(let j=0;j<v.count;j++){
-  const z=v.getZ(j)>0?a.bottom:a.top;
-  v.setXYZ(j,v.getX(j)<0?a.x:slopeEdge(z),v.getY(j)<0?-.05:z===a.top?h:0,z)
+ // A straight stair ends on a paved landing before the separate, angled school steps.
+ const centre=(a.right+a.x)/2,width=a.right-a.x;
+ for(let j=0;j<a.count;j++){
+  const y=apronLevel(j),z=a.top+(j+.5)*a.run;
+  box(g,centre,(y-.06)/2,z,width,y+.06,a.run,0xafa99c);
+  box(g,centre,y-.018,z,width,.036,a.run+.002,rim);
+  for(const dz of [.065,.10])box(g,centre,y+.002,z+dz,width,.005,.02,0x737470)
  }
- geo.computeVertexNormals();mesh(g,geo,pathTile);
- for(let j=0;j<=7;j++){
-  const z=a.top+j*(a.bottom-a.top)/7,y=h*(1-j/7);
-  box(g,slopeEdge(z),y+.47,z,.062,1.05,.062,blue)
+ for(let j=0;j<=a.count;j+=3){
+  box(g,a.right,apronLevel(j)+.47,a.top+j*a.run,.072,1.08,.072,blue)
  }
- for(const dy of [.08,.52,1])rod(g,a.right,h+dy,a.top,a.end,dy,a.bottom,.032,bar);
+ for(const dy of [.24,.65,1.04])rod(g,a.right,h+dy,a.top,a.right,dy,a.bottom,.034,bar);
  // Reproduce the narrow transverse strip at the end of the west straight.
  floor(g,-34,h+.021,-29.34,40,.91,0xa26452);
  for(let z of [-29.79,-28.89])floor(g,-34,h+.025,z,40,.044,0xeadfcb);

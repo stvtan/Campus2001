@@ -6,7 +6,11 @@ const pitchParts=backLine.slice(0,-1).map(([x,z],i)=>{
 pitchParts.forEach((p,i,A)=>{p.left=i?Math.tan((p.a-A[i-1].a)/2):0;p.right=A[i+1]?Math.tan((A[i+1].a-p.a)/2):0});
 function pitchLocal(i,x,z){let p=pitchParts[i];return [(x-p.x)*p.c+(z-p.z)*p.s,(z-p.z)*p.c-(x-p.x)*p.s]}
 function pitchWorld(i,u,v){let p=pitchParts[i];return [p.x+p.c*u-p.s*v,p.z+p.s*u+p.c*v]}
-const farRise={name:'东端楼梯',pitch:true,mid:pitchParts[2].len-2.14,half:1.63,gap:.263,sign:1,start:-3.37,length:3.55,bottom:-.12,turn:3.71,stop:5.32,low:1,top:4};
+// Flight coordinates follow the normal to the last facade, within its end bay.
+const farRise={name:'东梯',pitch:true,mid:pitchParts[2].len-2.14,half:1.63,gap:.29,
+ start:-1.45,length:3.63,bottom:-.12,turn:3.97,stop:6.72,top:5,
+ get left(){return this.mid-2.07},get end(){return this.start+this.length}};
+function eastFloor(f){return f?H*f+.15:courtFlight.level}
 const officeZ=[-1.95,-11.85,-20.91],frontCells=[-6.34],rearCells=[-24.17,-21.83],classDoor=[-20.55,-13.31],smallOfficeDoor=-10.97,eastDoors=[14.14,3.08,2.43];
 // The same room outline and furniture coordinates drive all five floors.
 const classroom={west:-21.6,east:-12,north:-7.617,south:1.164,
@@ -46,13 +50,16 @@ function nearRooms(x,z,f){
 function officeRoom(x,z,k){
  const Z=z-officeZ[k];
  if(x<.39)return Math.abs(Z)<.409;
- if(k===0&&z< -5.88&&z> -6.876&&x>=4.3)return true;
+ if(k===0&&z>(seamFloor()===1?.80:3.09))return false;
  if(k===1)x/= .589;
  if(x>4.58||z>[3.09,-8.13,-16.61][k]||z<[-7.36,-15.78,-25.39][k])return false;
  if(Math.abs(Z-.61)<.285&&x<1.75)return false;
  return !(x>2.05&&Math.abs(Math.abs(Z)-1.977)<1.03)
 }
 function rearFloor(x,z,f){
+ if(f===5&&x<5.16&&z> -26.05)return false;
+ // The return of the curved end wall closes the west end of the field gallery.
+ if(x< -3.17&&z<=-25.87)return false;
  if(z> -16.22&&x> -2.24&&x<3.04)return x<-.28||officeRoom(x,z,1);
  if(x< -2.77&&z>-25.87){
   const d=Math.min(...rearCells.map(t=>Math.abs(z-t)));
@@ -64,7 +71,7 @@ function rearFloor(x,z,f){
   const p=pitchParts[i],[u,v]=pitchLocal(i,x,z);
   if(u<p.left*v-.001||u>p.len-p.right*v+.001||v>5.94||v< -5.94)continue;
   if(v< -3.89)return v> -5.128&&u>.41&&(i!==2||u<p.len-.455);
-  if(i===2&&u>p.len-4.51)return v< -3.4&&u<p.len-.46;
+  if(i===2&&u>farRise.left-.37)return eastLanding(u,v,f);
   if(f===1&&i===1&&u>northBay.left-.38)return false;
   if(v< -3.02)return Math.abs(u-eastDoors[i])<.405;
   if(v>5.29||u<p.left*v+.49||u>p.len-p.right*v-.49||i===0&&u<11.26)return false;
@@ -78,7 +85,7 @@ function rearFloor(x,z,f){
 }
 function eastDesks(i,f){if(f===1&&i===1)return [4.36,1.75];return [[15.88,8.2],[4.46,4.9],[3.49,2.34]][i]}
 function teachingFloor(p,f){
- const y=frontSurface(f),{lime,mint,walnut,plywood,brass,iron}=joinery();
+ const y=f===5?eastFloor(f):frontSurface(f),{lime,mint,walnut,plywood,brass,iron}=joinery();
  const root=group(p,0,y,0),ceilH=H-.08-(f?.15:y);let g=root;
  const b=(...a)=>box(g,...a),green=0x40665c,base=0x56665e,steelBlue=0x748984,sill=0xb6b3a4;
  const porcelain=0xe8e9dc,metal=0x939f9e,tube=westFin.tube;
@@ -176,6 +183,7 @@ function teachingFloor(p,f){
    if(a===0)windowRow(-width*.49,width*.49,-depth,1.97,2.951,3,true)
   }
  }
+ if(f<5){
  // The two V20 passage walls define the small office on all four upper floors.
  const {west:left,east:edge,north:rear}=classroom;
  const side=(a,b)=>wall(a,b,1.083,1.245);
@@ -267,12 +275,16 @@ function teachingFloor(p,f){
   wall(-1.033,-.72,-.082,.081);frame(0,0,'办 公 室','#754c35');
   wall(.72,1.072,-.082,.081);windowRow(1.072,r-.385,0,1.064,2.744,4);
   wall(r-.385,r,-.082,.081);
-  if(!j&&f===1){
-   wall(l,l+.67,-4.99,-4.84);wall(l+2.126,r,-4.99,-4.84);
-   b(l+1.395,2.987,-4.92,1.48,.953,.17,lime)
-  }else if(j===1)windowRow(l,r,-4.931,.998,2.91,10);
+  if(j===1)windowRow(l,r,-4.931,.998,2.91,10);
   else wall(l,r,-4.99,-4.84);
-  wall(l-.073,l+.073,-5.004,0);if(j===2)wall(r-.07,r+.07,-5.004,-2.939);
+  if(j===2){
+   wall(r-.07,r+.07,-5.004,-2.939);
+   // The last office faces the field gallery, with the entry on the middle corridor.
+   g=root;
+   wall(0,.38,-25.695,-25.54);windowRow(.38,4.64,-25.61,1.02,2.83,6);
+   wall(4.64,4.99,-25.695,-25.54);
+   face(.045,z,-pi/2)
+  }else wall(l-.073,l+.073,-5.004,0);
   for(let s of [-1,1]){
    const t=s*1.977;
    b(t,.769,-3.264,.84,.064,1.909,plywood[0]);
@@ -308,11 +320,18 @@ function teachingFloor(p,f){
  wall(-5.8,-2.957,-25.74,-25.526);
  b(-4.357,.633,-27.958,2.884,1.109,.192,ivory);
  wall(4.94,5.075,-25.62,-16.17);
+ }else{
+  // The sixth floor of the north wing ends above the five-storey connecting corridor.
+  wall(-5.79,.38,-25.77,-25.55);windowRow(.38,4.64,-25.61,1.02,2.83,6,true);
+  wall(4.64,4.98,-25.77,-25.55);
+  wall(4.94,5.075,-25.62,-16.17);
+  wall(-5.79,4.98,-16.43,-16.22);
+ }
  // Above the inner court the passage is open to the left.
  for(let i=0;i<3;i++){
   const pp=pitchParts[i],{x,z,a,len:L,left:u,right:v}=pp;
   face(x,z,-a);
-  let A=i?u*(-3.51):10.82,B=i===2?L-4.214:L+v*3.51;
+  let A=i?u*(-3.51):10.82,B=i===2?farRise.left:L+v*3.51;
   const d=eastDoors[i],through=f===1&&i===1;
   if(through)B=northBay.left;
   // Turn the door and all its joinery towards the playing field.
@@ -327,7 +346,7 @@ function teachingFloor(p,f){
    }
   }
   if(d-A>1.87)glazing(A,d-.72,-3.51);else wall(A,d-.72,-3.59,-3.43);
-  glazing(d+.72,B,-3.51);glazing(i?u*5.74:10.82,through?B:L-v*5.74,5.74);
+  glazing(d+.72,B,-3.51);glazing(i?u*5.74:10.82,through||i===2?B:L-v*5.74,5.74);
   if(through){
    wall(B-.12,B,-3.51,5.74);
    wall(northBay.right,northBay.right+.12,-3.51,5.74);
@@ -338,7 +357,7 @@ function teachingFloor(p,f){
   const X=i?0:10.82;
   if(i){
    g=group(h,X,0,0,Math.atan(u));
-   wall(-.079,.079,-3.648,6.02);
+   wall(-.079,.079,-3.51*Math.hypot(1,u),5.83*Math.hypot(1,u));
    board(.169,1.05);g=h
   }else board(X+.168,1.05);
   const [start,span]=eastDesks(i,f);
@@ -348,31 +367,5 @@ function teachingFloor(p,f){
    for(let z of [-.97,3.12])lamp(A+(B-A)*e,z)
   }
   for(let n=0;n<(i?3:5);n++)lamp((i?1:4.3)+(i?L:23.0)*(n+.35)/(i?3:5),-4.587,false);
-  if(i!==2)continue;
-  const mid=farRise.mid;
-  wall(L-4.283,L-4.133,-3.47,5.725);
-  wall(L-4.138,L-.06,2.391,2.536);
-  b(mid,3.154,-3.47,4.11,.59,.221,lime);
-  b(mid,3.095,-3.607,1.62,.362,.055,walnut);
-  label(g,mid,3.095,-3.651,1.566,.33,'东楼梯  ·  '+(f+1)+'楼','#2a5a52','#fff7d4',pi);
-  if(f===1)wall(L-4.206,mid,-3.485,-3.346);
-  if(f===4)wall(mid,L-.072,-3.485,-3.346);
-  if(f<4){
-   b(mid,H/2-.119,1.25,4.191,.238,2.141,hallStone());
-   for(let s of [1,-1]){
-    let X=mid+.973*s;
-    for(let j=0;j<10;j++){
-     const Z=-3.37+j*.355,t=(s>0?j+1:20-j)*H/20;
-     b(X,t-.118,Z+.1775,1.946,.236,.356,hallStone());
-     b(X,t+.005,Z+(s>0?.048:.306),1.935,.012,.024,0x686c65);
-     if(j%2===0)rod(g,mid+.12*s,t,Z+.16,mid+.12*s,t+.943,Z+.16,.021,iron)
-    }
-    rod(g,mid+.12*s,s>0?1.01:H+.98,-3.37,mid+.12*s,1.01+H/2,.18,.043,walnut);
-    rod(g,mid+s*1.801,s>0?1.01:H+.98,-3.37,mid+s*1.801,1.01+H/2,.18,.043,walnut)
-   }
-   b(mid,1.821,2.271,2.19,1.05,.144,0x4d6b61);
-   label(g,mid,1.821,2.187,2.13,.98,'上下楼梯　靠右行走','#42665d','#fff8d5',pi)
-  }
  }
 }
-

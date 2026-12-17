@@ -1,60 +1,88 @@
-const baseStep=2.5,endStep=5.8;
-// Leave the narrow garden passage open between the office and the east stair.
-const eastLocal=x=>10.9+(x-10.9)/.525;
-function stairs(){
-let p=group(scene),wall=0xd5d4c2,trim=0x678d82,step=0xb6b4aa;
-p.position.x=10.9*(1-.525);p.scale.x=.525;
-function panel(a,b,t,y,h,m){curved(p,a,b,y,h,t,t+.085,m)}
-panel(5.06,10.93,8.01,3.74,7.29,wall);panel(5.07,10.91,7.97,2.62,1.16,trim);
-for(let st=0;st<2;st++){
-let y=st*H;
-let l=st?5.1:8.06,r=st?7.94:10.91;
-panel(l,r,2.34,y+1.85,3.62,wall);panel(l,r,2.3,y+.72,1.2,trim);
-panel(5.08,10.92,2.34,y+3.16,.91,wall);
-let x=st?6.51:9.47;
-let G=group(p,x,y,arc(x)+2.28,pi);
-box(G,0,1.84,0,1.47,.74,.096,0x355252);
-label(G,0,1.84,.061,1.39,.66,st?'二 楼':'一 楼','#30574f','#fff7d5');
-let q=group(p,st?9.46:6.54,y,arc(st?9.46:6.54)+2.225,pi);
-label(q,0,3.1,.014,1.62,.42,st?'↓  下 楼':'↑  上 楼','#275856','#fff7d5');
+// One stair at the eastern end of the field gallery. All landings, steps,
+// guard rails, sight lines and collisions are in pitchParts[2] coordinates.
+function eastLanding(u,v,f){
+ const r=farRise,x=u-r.mid;
+ if(v< -3.94)return u<pitchParts[2].len-.45;
+ if(Math.abs(x)>=r.half||v>=r.start)return false;
+ if(v<r.start-.42)return true;
+ return Math.abs(x)>r.gap&&(x>0?f<r.top:f>0)
 }
-curved(p,7.94,8.06,3.56,7.14,2.34,5.75,wall);
-curved(p,5.05,10.96,1.87,.24,endStep,8.02,step);
-for(let j=0;j<2;j++){
-let l=j?8.06:5.1,r=j?10.89:7.94;
-for(let i=0;i<11;i++){
-let y=.15+(j?21-i:i+1)*H/22,t=baseStep+i*.3;
-curved(p,l,r,y-.115,.23,t,t+.306,step);curved(p,l,r,y+.003,.015,t+(j?.26:0),t+(j?.3:.041),0x7b7566)}
-for(let x of [l+.14,r-.14]){
-for(let i=0;i<=11;i+=1){let y=.15+(j?22-i:i)*H/22;
-let z=arc(x)+baseStep+i*.3;
-if(i%2===0)rod(p,x,y,z,x,y+.916,z,.022,0x41645e);
-if(i<11)rod(p,x,y+.915,z,x,y+.915+(j?-1:1)*H/22,z+.301,.039,0x794733,10)}
+function eastSteps(f){return f===0?9:11}
+function eastTread(f,returning,t){
+ const n=eastSteps(f),i=clamp(1+Math.floor(t*n/farRise.length),0,n);
+ const a=eastFloor(f),b=eastFloor(f+1);
+ return a+(b-a)*(returning?2*n-i:i)/(2*n)
 }
+function buildEastStair(q){
+ const r=farRise,g=group(q,r.mid,0,0),stone=hallStone(),{walnut,iron,mint,lime}=joinery();
+ const frame=0x436358,edge=0x827f78,light=new T.MeshBasicMaterial({color:0xfff9e3});
+ const b=(...args)=>box(g,...args);
+ const beam=(x,z,w,d,a,y,m)=>b(x,(a+y)/2,z,w,y-a,d,m);
+ const run=r.length,end=r.end,back=5.74,depth=back-end,halfZ=(end+back)/2;
+ // The front landing is part of the gallery. The return looks through the
+ // end window at the half-storey instead of into another classroom wall.
+ beam(0,(-3.77+r.start)/2,4.14,3.77+r.start,.14,eastFloor(0),stone);
+ beam(-2.07,1.01,.16,9.62,.14,6*H,lime);
+ beam(0,back,4.18,.22,.14,(eastFloor(0)+eastFloor(1))/2,ivory);
+ for(let f=0;f<=r.top;f++){
+  const y=eastFloor(f),ceiling=f===r.top?6*H-.073:eastFloor(f+1)-.22;
+  const head=Math.min(y+2.65,ceiling-.27);
+  beam(0,-3.52,4.16,.21,head,ceiling,lime);
+  for(const s of [-1,1]){
+   beam(1.898*s,-3.53,.23,.32,y,head,ivory);
+   beam(1.976*s,-2.51,.035,2.05,y,y+1.02,mint);
+   beam(1.976*s,-2.51,.04,2.05,y+1.02,y+1.067,frame)
+  }
+  const h=(ceiling+head)/2;
+  label(g,0,h,-3.645,1.69,Math.min(.36,ceiling-head-.04),'东 梯   ·   '+(f+1)+' 楼','#26574e','#fff3ce',pi);
+  b(0,ceiling-.062,-2.61,1.39,.083,.216,light);
+  // Enclose only the unused half at the lowest and highest landings.
+  if(!f||f===r.top){
+   const x=f?1.014:-1.014;
+   beam(x,r.start+.052,2.032,.111,y,ceiling,lime);
+   beam(x,r.start-.016,2.032,.032,y,y+1.07,mint);
+   label(g,x*.75,y+1.66,r.start-.022,1.16,.32,f?'六 楼  ·  下 楼':'一 楼  ·  上 楼','#31574d','#fff4dc',pi)
+  }
+  if(f===r.top)break;
+  const Y=eastFloor(f+1),mid=(y+Y)/2,n=eastSteps(f),runStep=run/n;
+  const next=f===r.top-1?6*H-.071:(Y+eastFloor(f+2))/2-.21;
+  beam(0,halfZ,4.126,depth,mid-.208,mid,stone);
+  b(0,next-.053,halfZ,1.47,.082,.216,light);
+  const sill=mid+.94,lintel=mid+2.59;
+  beam(0,back,4.18,.22,mid,sill,ivory);
+  beam(0,back,4.18,.22,lintel,next+.24,ivory);
+  for(const s of [-1,1])beam(s*1.762,back,.676,.22,sill,lintel,ivory);
+  beam(0,back,2.86,.034,sill,lintel,groundGlaze);
+  b(0,sill,back,3.08,.078,.40,edge);
+  for(let i=-2;i<=2;i++)beam(i*.71,back,.061,.146,sill,lintel,frame);
+  for(const h of [sill,lintel-.4,lintel])b(0,h,back,2.92,.054,.15,frame);
+  for(const s of [1,-1]){
+   const x=s*.996,low=s>0?y:Y;
+   const rail=t=>low+.965+(mid-low)*t/run;
+   for(let j=0;j<n;j++){
+    const t=(j+.5)*runStep,z=r.start+t,top=eastTread(f,s<0,t);
+    b(x,top-.144,z,1.872,.288,runStep+.001,stone);
+    b(x,top+.002,z-s*(runStep/2-.049),1.85,.005,.026,edge);
+    rod(g,s*.109,top-.061,z,s*.109,rail(t),z,.019,iron,7)
+   }
+   b(x,(low+mid)/2-(s>0?.136:.265),r.start+run/2,1.874,.149,Math.hypot(run,mid-low),lime).rotation.x=-Math.atan2(mid-low,run);
+   for(const X of [s*.109,s*1.862]){
+    rod(g,X,rail(0),r.start,X,rail(run),end,.041,walnut);
+    for(const t of [0,run])rod(g,X,rail(t)-.976,r.start+t,X,rail(t),r.start+t,.031,iron)
+   }
+   // A painted dado follows the stair angle and terminates at the landing.
+   const geo=new T.BoxGeometry(.029,1.04,run),v=geo.attributes.position;
+   for(let i=0;i<v.count;i++)v.setY(i,v.getY(i)+v.getZ(i)*(mid-low)/run);
+   geo.computeVertexNormals();mesh(g,geo,mint,1.989*s,(low+mid)/2+.49,r.start+run/2);
+   b(1.989*s,mid+.52,halfZ,.03,1.04,depth,mint);
+   rod(g,s*1.98,low+1.038,r.start,s*1.98,mid+1.038,end,.023,frame)
+  }
+  rod(g,-.109,mid+.965,end,.109,mid+.965,end,.041,walnut);
+  if(f)rod(g,-.109,y+.965,r.start,.109,y+.965,r.start,.041,walnut)
+ }
 }
-let G=group(p,8,3.8,arc(8)+7.92,pi);
-box(G,0,0,0,3.85,1.19,.087,0x7a674a);label(G,0,0,.058,3.75,1.1,'团结　勤奋　求实　创新','#f1e7cd','#9a3423');
-box(G,0,2.78,1,1.44,.088,.22,new T.MeshBasicMaterial({color:0xfffae2}))
-}
-function inEastLocal(x,z){let d=z-arc(x);
-return x>5.28&&x<10.72&&d>2.22&&d<7.78&&(d>6.001||x<7.71||x>8.29)}
-function inStair(x,z){x=eastLocal(x);
-let d=z-arc(x);if(x>4.9&&x<11.1&&d>2.01&&d<8.7){
-if(d<=2.22&&mode==='stair')return true;
-if(d<=2.22&&mode!=='stair')return (mode==='walk'?x>5.46&&x<7.58:x>8.42&&x<10.54);
-if(!inEastLocal(x,z))return false;
-return mode==='stair'||(mode==='walk'?x<7.58:x>8.42)&&d<2.8}
-if(mode==='stair')return d<=2.03;
-return null}
 function stepUpdate(){
-if(routeStep())return;
-westStep();if(mode==="wstair"||mode==="wdeck")return;
-let x=eastLocal(pos.x),d=pos.z-arc(x);
-if(inEastLocal(x,pos.z))mode='stair';
-if(mode==='stair'&&d<=2.22){mode=x<8?'walk':'hall';if(mode==='hall'){msg('二楼 · 经办公室可到中间走廊');place=2;buttons.forEach((b,i)=>b.setAttribute('aria-current',i===2?'true':'false'))}else{msg('一楼 · 操场');place=1;buttons.forEach((b,i)=>b.setAttribute('aria-current',i===1?'true':'false'))}}
-if(mode==='stair'){
-let q=clamp((d-baseStep)/(endStep-baseStep),0,1);pos.y=1.83+(x<8?q:2-q)*H/2
-}else if(mode==='hall')pos.y=frontSurface(1)+1.68+platformHeight(pos.x,pos.z)
+ if(routeStep())return;
+ westStep();
+ if(mode==='hall')pos.y=frontSurface(1)+1.68+platformHeight(pos.x,pos.z)
 }
-
-

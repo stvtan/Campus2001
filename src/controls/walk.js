@@ -6,12 +6,10 @@ if(lifeBlocked(x,z,mode==='hall'?5.47:pos.y)||fieldStop(x,z))return false;
 if(mode==="walk"){const stand=rostrumFree(x,z);if(stand!==null)return stand}
 let west=westZone(x,z);if(west!==null)return west;
 if(mode==='walk'){
- const inside=musicCan(x,z);if(inside!==null)return inside;
  if(x>-11.50&&x<-8.50&&z>-8.25&&z<1.25)return true;
  if(linkPosts.some(([X,Z])=>Math.abs(x-X)<.42&&Math.abs(z-Z)<.42))return false;
  if((x-12.18)**2+(z-6.11)**2<.42)return false;
 }
-let st=inStair(x,z);if(st!==null)return st;
 if(mode==='hall'){
 let d=z-arc(x),door=x>-6.47&&x<-5.53;
 z+=4.5;
@@ -52,9 +50,7 @@ if(free(pos.x,z))pos.z=z;stepUpdate()
 if(mode==='walk'){
 let x=pos.x,z=pos.z,h=x<-44&&x>=-53.7&&z>=-139&&z<=-36.5?Math.min(4.08,(-44-x)*.49+.1):0;
 if(Math.abs(x)<3.1&&z> -7.84&&z<11.68||x>-28&&x<12&&z>arc(x)&&z<arc(x)+2.35)h=.16;
-if((x-mx)**2+(z-mz)**2<34.6||x>-11.76&&x<-8.24&&z>=-8.0&&z<=3.7)h=.16;
-let mu=(x-mx)*mc-(z-mz)*ms,mv=(x-mx)*ms+(z-mz)*mc;
-if(Math.abs(mu)<1.73&&mv>5.34&&mv<6.924)h=mv<6.619?.16:.08;
+if(x>-11.76&&x<-8.24&&z>=-8.0&&z<=3.7)h=.16;
 let h2=lectureHeight(x,z,0)??entryHeight(x,z);if(h2!==null)h=h2;
 h=rostrumY(x,z)??h;h+=fieldY(x,z);
 if(passageY(x,z,0)!==null){pos.y=passageY(x,z,0)+1.68;dirty=true;return}
@@ -69,7 +65,7 @@ function tick(ms){let dt=clamp((ms-prevTime)*.001,0,.089);prevTime=ms;
 if(!off&&started&&!document.querySelector('dialog[open]')){
 let f=speedY+(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),s=speedX+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),den=Math.max(1,Math.hypot(s,f));
 if(mode==='air'){if(s||f){yaw+=s*dt;zoom(Math.exp(-.72*f*dt))}}
-else if(s||f){let v=(mode==='walk'&&courtSurface(pos.x,pos.z)!==null||mode==='climb'||mode==='upper'||(mode==='walk'&&pos.z>=-5.71&&pos.z<12.2&&pos.x> -28&&pos.x<10.9)||mode==='hall'||mode==='stair'||mode==='wstair'||mode==='wdeck'||(pos.x< -34&&pos.z> -8&&pos.z<29.42)||(pos.x-mx)**2+(pos.z-mz)**2<65?1.94:4.35)*((keys.ShiftLeft||keys.ShiftRight||stickRun)?1.8:1)*dt/den;move((Math.sin(yaw)*f+Math.cos(yaw)*s)*v,(-Math.cos(yaw)*f+Math.sin(yaw)*s)*v)}
+else if(s||f){let v=(mode==='walk'&&courtSurface(pos.x,pos.z)!==null||mode==='climb'||mode==='upper'||(mode==='walk'&&pos.z>=-5.71&&pos.z<12.2&&pos.x> -28&&pos.x<10.9)||mode==='hall'||mode==='wstair'||mode==='wdeck'||(pos.x< -34&&pos.z> -8&&pos.z<29.42)||(pos.x-mx)**2+(pos.z-mz)**2<65?1.94:4.35)*((keys.ShiftLeft||keys.ShiftRight||stickRun)?1.8:1)*dt/den;move((Math.sin(yaw)*f+Math.cos(yaw)*s)*v,(-Math.cos(yaw)*f+Math.sin(yaw)*s)*v)}
 flyStep(dt);if(dirty)draw()
 }
 if(!off)requestAnimationFrame(tick)}

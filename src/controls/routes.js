@@ -23,7 +23,8 @@ function entryHeight(x,z){
   const base=z< -7.8?.045:.15;
   return Math.max(base,.60-.15*clamp((-1.88-x)/.33,0,4))
  }
- if(z< -16.16&&z>=-17.22&&x>=-2.58&&x<=.86)return .15+.45*clamp((z+17.18)/.998,0,1);
+ if(z< -16.16&&z>=-17.22&&x>=-2.58&&x<=.86)return .60-.15*clamp(Math.floor((-16.16-z)/.338),0,3);
+ if(x> -2.42&&x<2.42&&z< -16.16&&z>=-28.04)return .15;
  if(x> -12&&x< -8&&z<1.25&&z>=-5.47)
   return high-(high-.15)*clamp(Math.floor((inner-z)/run),0,innerCount)/innerCount;
  if(x>=.86&&x<=5.05&&z>=-5.40&&z< -1.5)return .60;
@@ -62,17 +63,16 @@ function routeRoom(x,z){
  let junction=bridgeFree(x,z,seamFloor());if(junction!==null)return junction;
  if(mode!=='walk'&&mode!=='hall' &&mode!=='upper')return null;
  let f=mode==='hall'?1:mode==='walk'?0:passageFloor;
+ // Claim all three stair mouths before the surrounding room or porch.
+ for(const r of routes9){
+  const [u,t]=rUV(r,x,z);
+  if(f>r.top||Math.abs(u)>=r.half+.427||t<r.bottom||t>=r.stop+.421)continue;
+  if(Math.abs(u)>=r.half||t>=.105)return false;
+  return Math.abs(u)>r.gap&&(u>0?f<r.top:f>0)
+ }
  const north=northWalk(x,z,f);if(north!==null)return north;
  const link=linkFree(x,z,f);if(link!==null)return link;
- // The west stair rises east on its first flight, the main stair south.
- for(let r of routes9){
-  const [u,t]=rUV(r,x,z);
-  if(f>=(r.low||0)&&f<=r.top&&Math.abs(u)<r.half+.427&&t>=r.bottom&&t<r.stop+.421){
-   if(Math.abs(u)>=r.half)return false;
-   if(t>=.105)return false;
-   return Math.abs(u)>r.gap&&(u>0?f<r.top:f>(r.low||0))
-  }
- }
+ if(f===5&&z< -15.98)return rearFloor(x,z,f);
  if(f>0&&z>3.28&&x>-2.389&&x<2.57){
    if(x< -2.091||x>1.891||z>7.05||f<5&&x>-.36&&z<3.98)return false;
    return true
@@ -88,8 +88,7 @@ function routeRoom(x,z){
     if(x< -2.98)return nearRooms(x,z,f);
     if(x<-.28)return x> -2.582;
     if(x<5.09)return officeRoom(x,z,0);
-    if(f===1&&x<11.91&&z<-5.81&&z> -7.22)return !(x>7.52&&x<8.46&&z< -6.79);
-    if(f===1&&x<11.91)return null;
+    // The office has no door into a second stair or the east service bay.
     return false
   }
   if(x>=-.29&&z<3.32)return officeRoom(x,z,0);
@@ -140,7 +139,7 @@ function routeRoom(x,z){
    if(Math.abs(x-2.436)<.32&&Math.abs(z-7.85)<.48)return false;
    return true
   }
-  if(x>=7.78&&x<=11.12&&z<-.08)return null;
+  if(x>=7.54&&x<=12.29&&z>=-5.8&&z<.56)return false;
   if(x>=.63&&x<12.35&&z>=-5.46&&z<.56)return false;
   if(x>=-28&&x< -5.41&&z>3.693&&z<4.05)return x> -11.30&&x< -8.70;
   if(x< -8.02&&x> -11.98&&z>3.67&&z<forecourt.edge+forecourt.run*forecourt.count+.15)
@@ -162,26 +161,34 @@ function routeStep(){
  const x=pos.x,z=pos.z;
  if(mode==='walk'||mode==='upper'||mode==='hall'){
   let f=mode==='hall'?1:mode==='walk'?0:passageFloor;
-  if(lectureStep(f))return true;
+
   for(let r of routes9){
    const [u,d]=rUV(r,x,z);
-   if(f>=(r.low||0)&&d>0&&d<.127&&Math.abs(u)<r.half&&f<=r.top){
+   if(d>0&&d<.106&&Math.abs(u)<r.half&&f<=r.top&&(u>0?f<r.top:f>0)){
     stairRun=r;stairBase=f-(u<0?1:0);mode='climb';break
    }
   }
+  if(mode!=='climb'&&lectureStep(f))return true
  }
- if(mode==='upper'){pos.y=frontSurface(passageFloor)+1.68+platformHeight(x,z);return true}
+ if(mode==='upper'){pos.y=(passageFloor===5&&z< -15.98?eastFloor(5):frontSurface(passageFloor))+1.68+platformHeight(x,z);return true}
  if(mode!=='climb')return false;
  let r=stairRun,[u,d]=rUV(r,x,z),down=u<0;
  if(d<=0){
   passageFloor=stairBase+(down?1:0);stairRun=null;
   mode=passageFloor===0?'walk':passageFloor===1?'hall':'upper';
-  pos.y=frontSurface(passageFloor)+1.68;
+  pos.y=(r.pitch?eastFloor(passageFloor):frontSurface(passageFloor))+1.68;
+  if(r.pitch)eastFloorButtons(passageFloor);
   msg(r.name+' · '+(passageFloor+1)+' 楼'+(r.along?'　沿过道到桥接楼教室':r.pitch?'　操场外廊':passageFloor===1?'　沿前院外廊可到教室':''));
   return true
  }
- const q=clamp(d/r.length,0,1),a=frontSurface(stairBase),B=frontSurface(stairBase+1);
- pos.y=1.68+a+(B-a)*(down?2-q:q)/2;return true
+ if(r.pitch)pos.y=1.68+eastTread(stairBase,down,d);
+ else{
+  const n=r.along?11:10,j=clamp(Math.floor(d*n/r.length),0,n);
+  const a=frontSurface(stairBase),B=frontSurface(stairBase+1);
+  const k=down?2*n-Math.min(n,j+(r.along?0:1)):Math.min(n,j+1);
+  pos.y=1.68+a+(B-a)*k/(2*n)
+ }
+ return true
 }
 
 function seamFloor(){

@@ -203,7 +203,7 @@ function useStills(){off=started=true;body.classList.add('off');select(place);re
 world.addEventListener('webglcontextlost',e=>{e.preventDefault();useStills()});
 world.addEventListener('webglcontextrestored',()=>location.reload());
 onload=async()=>{
-try{await renderModel();if(offlineBake){reveal();return}resizeModel();daymap=sky.material.map;started=true;select(5,5);draw();requestAnimationFrame(()=>{reveal();requestAnimationFrame(tick)})}
+try{await renderModel();if(offlineBake){reveal();return}resizeModel();daymap=sky.material.map;started=true;select(2,9,0);draw();requestAnimationFrame(()=>{reveal();requestAnimationFrame(tick)})}
 catch(e){console.error(e);useStills()}
 };
 

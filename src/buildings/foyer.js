@@ -176,7 +176,7 @@ function buildFoyer(p){
   for(let [y,h,m] of [[.477,.17,base],[1.41,.03,0xb1b5ab],[3.23,.139,0x353b3b],[3.41,.092,0xebe8df]])box(p,x,y,z,w+.021,h,d+.021,m)
  }
  for(let [a,y] of [[.72,3.445],[.85,3.493]])box(p,4.05,y,2.74,a,.053,a,0xeeeae2);
- // Narrow planted strip by the east stair. Two shallow steps to the rear walk.
+ // Narrow planted strip along the garden passage. Two shallow steps to the rear walk.
  slab(5.12,7.85,-.37,.30,lobby,lobby);
  tread(5.12,7.85,-.69,-.37,.30,.15,true);
  box(p,7.405,.36,-2.52,.84,.42,3.66,0xd1cfc0);

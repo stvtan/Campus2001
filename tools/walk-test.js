@@ -32,7 +32,7 @@ function travel(f,points,last=f){
    move(dx/n,dz/n);
    assert.ok(Math.abs(pos.y-y)<.21,'高度跳变 '+[y,...pos.toArray()])
   }
-  closeTo(pos.x,x);closeTo(pos.z,z)
+  assert.ok(Math.hypot(pos.x-x,pos.z-z)<.0001,'未到达 '+[x,z]+'，停于 '+[mode,seamFloor(),...pos.toArray()])
  }
  assert.equal(seamFloor(),last);
 }
@@ -137,7 +137,7 @@ for(let f of [2,3,4]){
  mode='upper';passageFloor=f;
  for(const point of [[5.05,2.86],...elbows])assert.ok(!free(...point),'其他楼层可进入连廊 '+point)
 }
-console.log('通过 · 主梯到二楼玻璃连廊，右转后左转到阶梯教室门前，双向通行、两侧和旧直线路径封闭');
+console.log('通过 · 主梯到二楼玻璃连廊，右转后左转到会议室门前，双向通行、两侧和旧直线路径封闭');
 const musicPath=[[10,8.6],[26.5,8.6],[26.5,14],musicCoord(0,10.76),musicCoord(0,3.85)];
 travel(0,musicPath);travel(0,musicPath.reverse());
 for(const [x,z] of linkPosts)assert.ok(!free(x,z),'下方柱列可穿过 '+[x,z]);
@@ -158,20 +158,28 @@ const [depart,corner,northDoor]=northPath;
 const fieldEnd=pitchWorld(1,northBay.u,-4.72),outside=pitchWorld(1,northBay.u,-8.38);
 const cross=pitchWorld(1,northBay.u,0),under=pitchWorld(1,northBay.u,8.8);
 const turnIn=sidePoint(lecture.doorT,2.8);
-const hallPath=[fieldEnd,cross,depart,corner,northDoor,turnIn,[mx,-1.09],[mx,1.07],[mx,7.88],[mx-1.93,7.88],[mx-1.93,8.6],[link2.door,8.6],[27,8.6]];
-const steps=[pitchWorld(1,northBay.u,6.45),corner,northDoor,sidePoint(lecture.doorT,.76),sidePoint(11.93,.76),[mx+5.28,5.62],[mx+5.28,7.96],[mx,7.96]];
+const hallPath=[fieldEnd,cross,depart,corner,northDoor,turnIn,[mx,-1.09],[mx-.38,.26],[mx-2.74,.36],[mx-2.74,8.6],[link2.door,8.6],[27,8.6]];
+const steps=[pitchWorld(1,northBay.u,6.45),corner,northDoor,turnIn,[mx,-1.09],[mx,1.08],[mx,7.67],[mx-3.56,7.67],musicCoord(0,4.55),musicCoord(0,6)];
+// Limit ray casts to the swept volume of this segment, including the floor and ceiling.
+const bounds=new Map(originalMeshes.map(o=>[o,new T.Box3().setFromObject(o)]));
 const checkPath=(path,f)=>{
+ const all=built;
  for(let i=1;i<path.length;i++){
   const [a,b]=path[i-1],[c,d]=path[i],n=Math.ceil(Math.hypot(c-a,d-b)/.65);
+  const low=f?eastFloor(f)-.3:-.3,high=f?eastFloor(f)+2.4:4;
+  const volume=new T.Box3(new T.Vector3(Math.min(a,c)-.1,low,Math.min(b,d)-.1),
+                          new T.Vector3(Math.max(a,c)+.1,high,Math.max(b,d)+.1));
+  built=all.filter(o=>bounds.get(o).intersectsBox(volume));
   let last;
   for(let k=0;k<=n;k++){
    const x=a+(c-a)*k/n,z=b+(d-b)*k/n;
-   const y=lectureHeight(x,z,f)??(f?frontSurface(1):.15);
+   const y=lectureHeight(x,z,f)??(f?eastFloor(f):entryHeight(x,z)??.15);
    footing(x,z,y);
    if(last)for(const h of [.29,1.67,2.02])clear([last[0],last[1]+h,last[2]],[x,y+h,z]);
    last=[x,y,z]
   }
  }
+ built=all
 };
 
 const outerRoute=[[-1.48,2.4],[-1.48,-26.71],[19,-26.71],
@@ -179,27 +187,28 @@ const outerRoute=[[-1.48,2.4],[-1.48,-26.71],[19,-26.71],
 travel(1,outerRoute);travel(1,[...outerRoute].reverse());
 travel(1,hallPath);travel(1,[...hallPath].reverse());
 checkPath(hallPath,1);
-travel(0,steps,1);travel(1,[...steps].reverse(),0);
-checkPath(steps.slice(0,4),0);checkPath(steps.slice(4),1);
+travel(0,steps);travel(0,[...steps].reverse());
+checkPath(steps,0);
+footing(...sidePoint(8,.76),lecture.floor);
+assert.equal(northWalk(mx,meeting.z,1),false);
+assert.ok(northWalk(mx,meeting.z,0));
 for(let k=0;k<sideViews[8].length;k++){
  const [x,y,z]=sideViews[8][k][1];
- mode=[0,4,5,6,10,11].includes(k)?'hall':'walk';
+ mode=[4,5,6,11,14].includes(k)?'hall':'walk';
  assert.ok(free(x,z),'视点无法移动 '+sideViews[8][k][0]);
  if(k===0||k>=4&&k!==12&&k!==13)closeTo(y,(lectureHeight(x,z,seamFloor())??frontSurface(1))+1.68)
 }
-for(let j=0;j<lecture.count;j++){
- const [x,z]=sidePoint(lecture.stairStart+(j+.5)*lecture.step,.76);
- footing(x,z,lectureHeight(x,z,1))
-}
 for(let j=0;j<lecture.rows;j++){
  const z=lecture.front-(j+.5)*lecture.pitch;
- closeTo(lectureHeight(mx,z,1),frontSurface(1)+(j+1)*lecture.rise);
- assert.equal(northWalk(mx+1.36,z,1),false)
+ closeTo(lectureHeight(mx,z,0),lecture.base+(j+1)*lecture.rise);
+ closeTo(lectureHeight(mx,z,1),lecture.floor);
+ assert.equal(northWalk(mx+1.36,z,0),false)
 }
 for(let j=0;j<2;j++){
  const [x,z]=northSide(lecture.half)[j], [X,Z]=northSide(lecture.half)[j+1];
  assert.equal(northWalk((x+X)/2,(z+Z)/2,1),false)
 }
+mode='walk';
 for(const [x,z] of [[18,-.6],[26,-7.6],[30,-11],[32,-5]]){
  clear([x,13,z],[x,.48,z]);assert.ok(free(x,z))
 }
@@ -216,7 +225,62 @@ setPassage(false);assert.ok(free(...cross)&&!free(...exitPoint));
 assert.ok(trace([cross[0],1.72,cross[1]],[under[0],1.72,under[1]]));
 setPassage(true);assert.ok(free(...exitPoint));
 built=originalMeshes;
-console.log('通过 · 两条二楼连廊、南讲台北后排、北门侧梯与廊下往返，穿楼对照开关');
+// Follow a whole stair without resetting the camera on any intermediate floor.
+const east=(u,v)=>pitchWorld(2,farRise.mid+u,v);
+const stack=(top,points)=>Array.from({length:top},(_,index)=>points(index)).flat();
+const rising=stack(5,()=>[east(.96,-4.74),east(.96,3.68),east(-.96,3.68),east(-.96,-4.74)]);
+const towerRoute=stack(6,()=>[[-3.27,2.18],[-3.27,6.86],[-4.52,6.86],[-4.52,2.18]]);
+const endRoute=stack(5,()=>[[-27.1,-5.04],[-22.56,-5.04],[-22.56,-6.76],[-27.1,-6.76]]);
+for(const [route,top] of [[rising,5],[towerRoute,6],[endRoute,5]]){
+ travel(0,route,top);travel(top,[...route].reverse(),0)
+}
+const elbow=(i,v)=>pitchWorld(i,pitchParts[i].len-pitchParts[i].right*v,v);
+const eastWalk=[fieldEnd,elbow(1,-4.72),east(-1.24,-4.72),east(.96,-4.72)];
+for(let f=0;f<=5;f++){
+ const path=f&&f<5?[...outerRoute,...eastWalk.slice(1)]:f===5?outerRoute.slice(1).concat(eastWalk.slice(1)):eastWalk;
+ travel(f,path);travel(f,[...path].reverse());
+ const h=eastFloor(f);
+ for(const [x,z] of eastWalk)footing(x,z,h);
+ if(f)assert.equal(free(-4.12,-26.74),false,'可穿过北排弧形端墙');
+ for(const side of [-1,1]){
+  const u=farRise.mid+side*.96;
+  const A=pitchWorld(2,u,-4.72),B=pitchWorld(2,u,-1.73);
+  for(const dy of [.3,1.68,2.01])clear([A[0],h+dy,A[1]],[B[0],h+dy,B[1]])
+ }
+ if(f>0)for(let i=0;i<3;i++){
+  const door=[pitchWorld(i,eastDoors[i],-4.64),pitchWorld(i,eastDoors[i],-2.84)];
+  travel(f,door);travel(f,[...door].reverse());
+  for(const y of [.41,1.68,2.02])clear([door[0][0],h+y,door[0][1]],[door[1][0],h+y,door[1][1]])
+ }
+ if(f===5)break;
+ const n=eastSteps(f);
+ for(const sign of [1,-1]){
+  let prev;
+  for(let i=-1;i<=n;i++){
+   const v=(i+.5)*farRise.length/n,[x,z]=east(sign*.96,farRise.start+v);
+   const y=eastTread(f,sign<0,v);
+   footing(x,z,y);
+   if(prev)for(const dy of [.32,1.68,2.01])clear([prev[0],prev[1]+dy,prev[2]],[x,y+dy,z]);
+   prev=[x,y,z]
+  }
+ }
+}
+for(const [x,z] of [[8.63,-3.24],[10,-2.9]]){
+ footing(x,z,frontSurface(1));
+ mode='walk';assert.equal(free(x,z),false);
+ mode='hall';assert.equal(free(x,z),false)
+}
+const officeToCourt=[[-.5,2.15],[-.5,-15.45],[-.5,-24.4],[-.5,-26.67],[10,-26.67],[19,-26.67],pitchWorld(1,2.2,-4.64),...eastWalk];
+travel(0,officeToCourt);travel(0,[...officeToCourt].reverse());
+checkPath(officeToCourt,0);
+for(let f=1;f<=5;f++)checkPath([...(f===5?outerRoute.slice(1):outerRoute),...eastWalk.slice(1)],f);
+for(let i=0;i<6;i++)for(const dy of [.32,1.68,2.01]){
+ const y=frontSurface(i)+dy,Y=frontSurface(i+1)+dy,half=(y+Y)/2;
+ clear([-3.27,y,3.7],[-3.27,half,6.4]);clear([-3.27,half,6.86],[-4.52,half,6.86]);
+ clear([-4.52,half,6.4],[-4.52,Y,3.7])
+}
+console.log('通过 · 东梯一至六楼、主梯一至七楼、西梯一至六楼连续折返及反向下楼，北排各层外廊、墙洞与旧梯间');
+console.log('通过 · 两条二楼连廊接平层会议室、一楼南讲台北后排、音乐教室两门与廊下往返，穿楼对照开关');
 assert.equal(window.campusMedia[36].length,60842*8);
 unwrapDaylight();
 let mappedFaces=0;
@@ -254,10 +318,11 @@ const axis=v=>pitchWorld(1,northBay.u,v);
 const approach=[axis(-25.4),axis(-14.23),axis(-10),axis(-5.08),cross,depart,under,corner,northDoor];
 const all=[[-3.3,-54],[15,-54],...approach];
 travel(0,all);travel(0,[...all].reverse());
-for(let n=0;n<=8;n++){
- const z=southApron.top+(southApron.bottom-southApron.top)*n/8;
- const y=fieldRise*(1-n/8);
- closeTo(fieldY(19,z),y);footing(19,z,y)
+for(let n=0;n<southApron.count;n++){
+ const z=southApron.top+southApron.run*(n+.5),y=fieldRise*(1-n/southApron.count);
+ for(const delta of [-.14,0,.14]){
+  closeTo(fieldY(19,z+delta),y);footing(19,z+delta,y)
+ }
 }
 for(let n=0;n<courtFlight.count;n++){
  const v=courtFlight.edge-(n+.5)*courtFlight.run;
@@ -291,4 +356,4 @@ for(const [name,[x,y,z]] of sideViews[5]){
  assert.ok(free(x,z),'球场视点 '+name+' 被挡');
  closeTo(y,1.68+(lectureHeight(x,z,0)??fieldY(x,z)))
 }
-console.log('通过 · 两场三个平层开口、篮球场下坡、楼前折阶、穿楼至北门、西侧下阶，双向通行与实际踏面');
+console.log('通过 · 两场三个平层开口、篮球场下阶、楼前折阶、穿楼至北门、西侧下阶，双向通行与实际踏面');

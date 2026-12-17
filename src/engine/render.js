@@ -26,7 +26,7 @@ renderer=new T.WebGLRenderer({canvas:$('world'),antialias:true,alpha:false,power
 renderer.outputColorSpace=T.SRGBColorSpace;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
 renderer.shadowMap.autoUpdate=false;renderer.shadowMap.needsUpdate=true;
 let pendingMaps=offlineBake?null:prepareMaps();const image=$('relief');const art=new T.Texture(image);art.colorSpace=T.SRGBColorSpace;art.needsUpdate=true;art.anisotropy=8;
-land();school();stairs();if(typeof buildRoom==='function')buildRoom();buildGate(art);buildGrounds();if(typeof buildGym==='function')buildGym();buildNeighborhood();flora();raiseField();let start=scene.children.length;people();for(let o of scene.children.slice(start))o.traverse(t=>t.userData.kid=true);
+land();school();if(typeof buildRoom==='function')buildRoom();buildGate(art);buildGrounds();if(typeof buildGym==='function')buildGym();buildNeighborhood();flora();raiseField();let start=scene.children.length;people();for(let o of scene.children.slice(start))o.traverse(t=>t.userData.kid=true);
 batch();if(!offlineBake){await pendingMaps;lightScene()}
 }
 function resizeModel(){

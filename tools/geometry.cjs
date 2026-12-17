@@ -27,5 +27,5 @@ module.exports=function geometry(body,script,extra={}){
   Path2D:class{constructor(){return new Proxy({},{get:()=>noop})}},
   addEventListener:noop,clearTimeout:noop,setTimeout:noop,
   innerWidth:1200,innerHeight:800,...extra};
- return vm.runInNewContext(body+'\nland();school();stairs();buildRoom();scene.updateMatrixWorld(true);\n'+script,context)
+ return vm.runInNewContext(body+'\nland();school();buildRoom();scene.updateMatrixWorld(true);\n'+script,context)
 };
