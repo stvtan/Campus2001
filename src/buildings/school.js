@@ -258,7 +258,10 @@ function wings(p){
  const u=first?0:Math.tan((a-A[i-1])/2),v=last?Math.tan(tail-a)*(front?1:0):Math.tan((A[i+1]-a)/2);
  const q=group(p,x,0,z,-a);
  const field=kind===0,west=front&&first;
- foot.push([x,z,Math.cos(a),Math.sin(a),L,d,pass]);
+ // The west wing ends on mitered planes. A rectangular blocker leaves
+ // triangular gaps on the outside of both bends and at the bridge wall.
+ foot.push({x,z,c:Math.cos(a),s:Math.sin(a),len:L,d,pass,front,first,last,
+            left:front?u:0,right:front?v:0});
  const run=(y,h,l,r,m,s=0,e=L)=>{
  let g=new T.BoxGeometry(e-s,h,r-l),pos=g.attributes.position;
  for(let j=0;j<pos.count;j++){
@@ -497,10 +500,11 @@ function wings(p){
 }
 function wingsBlocked(x,z){
  if((x+5.52)**2+(z+25.49)**2<12.6||x>-8.78&&x<-3.25&&z>-25.62&&z<-18.32)return true;
- for(let [X,Z,c,s,l,d,pass] of foot){
- let u=(x-X)*c+(z-Z)*s,v=(z-Z)*c-(x-X)*s;
- if(pass&&Math.abs(x)<2.42)continue;
- if(u>-.3&&u<l+.3&&Math.abs(v)<d+.28)return true}
+ for(const p of foot){
+  if(p.pass&&Math.abs(x)<2.42)continue;
+  const u=(x-p.x)*p.c+(z-p.z)*p.s,v=(z-p.z)*p.c-(x-p.x)*p.s;
+  if(u>p.left*v-.3&&u<p.len-p.right*v+.3&&Math.abs(v)<p.d+.28)return true
+ }
  return false
 }
 

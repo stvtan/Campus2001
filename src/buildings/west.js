@@ -27,6 +27,9 @@ function doubleDoors(p,x,y,z,rot,half,text,wide=false){
 // U runs north along the first wing. V increases toward the courtyard.
 // The floor of the west wing is seven risers above the courtyard.
 const wy=1.05, stairDoor=3.94,westStart=1.78,westEnd=-1.585,westScale=(12.655-5.45)/(12.655-3.94);
+const westPorch={level:wy,edge:6.85,run:.32,count:7,
+ get toe(){return this.edge+this.run*this.count}};
+const westFlightSteps=11;
 let westStorey=0,westPair=0,westFin=null;
 function westSection(q,i,L,u,v,run){
  if(!i)brick('#b4b4ac','#818882',6,6,2.12,36);
@@ -145,17 +148,17 @@ function westSection(q,i,L,u,v,run){
    box(q,t,y+3.36,-4.51,1.31,.08,.182,0x8f928a);box(q,t,y+3.31,-4.51,1.23,.057,.127,tube)
   }
  }
- if(!i)westApproach(q);
+ if(!i)buildWestPorch(q);
  seed0=saved
 }
-function westApproach(q){
- const {tile,stone}=westFin;
+function buildWestPorch(q){
+ const {tile}=westFin,{edge,run,count}=westPorch;
  // Side cheeks rise continuously above the seven cut-stone treads.
  const b=(...args)=>box(q,...args),c=0xb39c8b;
  b(1.975,wy/2,6.28,3.94,wy,1.14,tile);
- for(let i=0;i<7;i++){
-  let v=8.93-i*.32,h=.15*(i+1);
-  b(1.97,h/2,v,3.62,h,.321,tile);
+ for(let i=0;i<count;i++){
+  const v=edge+(i+.5)*run,h=treadTop(westPorch,i);
+  b(1.97,h/2,v,3.62,h,run+.001,tile);
   b(1.97,h-.022,v+.154,3.62,.044,.043,0x7b736c);
   b(1.97,h+.002,v+.102,3.59,.006,.02,0x6d6b61)
  }
@@ -244,8 +247,8 @@ function westWell(g,j){
   for(let u of [a+.084,d-.084])rail(u,y,start,y+h,end)
  }
  if(j<5){
-  flight(.195,1.908,westStart,westEnd,0,H/2,11);
-  flight(2.02,3.82,westEnd,westStart,H/2,H/2,11);
+  flight(.195,1.908,westStart,westEnd,0,H/2,westFlightSteps);
+  flight(2.02,3.82,westEnd,westStart,H/2,H/2,westFlightSteps);
   b(2,H/2-.11,(westEnd-3.495)/2,3.75,.22,3.495+westEnd,hallStone());
   for(let h of [.263,.48,.695,.938]){
    rod(g,1.824,H/2+h,westEnd,2.104,H/2+h,westEnd,h>.9?.037:.018,metal,10);
@@ -325,20 +328,21 @@ function westClass(g,j){
 }
 // A point in each mitered segment is measured between the same inset walls as the geometry.
 function westCorridor(x,z){
- for(let i=0;i<frontLine.length-1;i++){
-  let [a,b]=frontLine[i],[A,B]=frontLine[i+1],d=Math.hypot(A-a,B-b),s=(B-b)/d,c=(A-a)/d,
-   t=(x-a)*c+(z-b)*s,k=(z-b)*c-(x-a)*s;
+ for(const p of foot){
+  if(!p.front)continue;
+  const t=(x-p.x)*p.c+(z-p.z)*p.s,k=(z-p.z)*p.c-(x-p.x)*p.s;
   if(k< -5.278||k> -3.923)continue;
-  let alpha=Math.atan2(s,c),u=i?Math.tan((alpha-Math.atan2(b-frontLine[i-1][1],a-frontLine[i-1][0]))/2):0,
-   v=i===2?Math.tan(-alpha):Math.tan((Math.atan2(frontLine[i+2][1]-B,frontLine[i+2][0]-A)-alpha)/2);
-  if(t>=(i?u*k-.015:.45)&&t<=d-v*k+(i===2?-.58:.015))return true
+  if(t>=(p.first?.45:p.left*k-.015)&&t<=p.len-p.right*k+(p.last?-.58:.015))return true
  }
  return false
 }
 function westHeight(x,z){
  if(labAccess(x,z)===true)return wy;
  let u=29-z,v=x+44;
- if(u>.17&&u<3.8&&v>5.76&&v<=9.2)return wy*clamp((9.09-v)/2.24,0,1);
+ if(u>.17&&u<3.8&&v>5.76&&v<westPorch.toe){
+  const i=Math.max(0,Math.floor((v-westPorch.edge)/westPorch.run));
+  return treadTop(westPorch,i)
+ }
  if(u>.15&&u<12.68&&v> -5.6&&v<=5.76||westCorridor(x,z))return wy;
  return null
 }
@@ -347,8 +351,8 @@ function westZone(x,z){
  if(mode!=='walk'&&!deck&&!on)return null;
  const left=u>.526&&u<1.611,right=u>2.346&&u<3.469;
  if(on)return u>.496&&u<3.498&&v> -3.211&&v<westStart+.173&&(v<westEnd-.293||left||right);
- if(!deck&&v>=5.85&&v<9.28&&u>-.207&&u<4.122){
-  if(v>=9.10&&u>.475&&u<3.454)return true;
+ if(!deck&&v>=5.85&&v<westPorch.toe+.19&&u>-.207&&u<4.122){
+  if(v>=westPorch.toe+.01&&u>.475&&u<3.454)return true;
   if(u<.485||u>3.454)return false;
   return v>=6.041||u<1.477&&u>.798||u>2.493&&u<3.198
  }
@@ -385,8 +389,10 @@ function westStep(){
    westStorey=westPair+(rt?1:0);mode=westStorey?'wdeck':'walk';
    msg(westStorey?'西楼 · '+(westStorey+1)+' 楼　教室在平台内侧':'西楼一层 · 从门外下台阶回前院')
   }else{
-   let t=clamp((westStart-v)/(westStart-westEnd),0,1);
-   pos.y=1.68+wy+H*(westPair+(rt?2-t:t)*.5)
+   const rise=H/(2*westFlightSteps),run=(westStart-westEnd)/westFlightSteps;
+   const distance=rt?v-westEnd:westStart-v;
+   const step=distance<=0?0:Math.min(westFlightSteps,1+Math.floor(distance/run));
+   pos.y=1.68+wy+H*westPair+(rt?H/2:0)+step*rise
   }
  }
  if(mode==='wdeck')pos.y=1.68+wy+westStorey*H

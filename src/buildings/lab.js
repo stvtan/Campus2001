@@ -1,9 +1,9 @@
 const labAngle=Math.atan2(-13.65,9.65),lc=Math.cos(labAngle),ls=Math.sin(labAngle);
 const labShift=.53,labShrink=.717;
 function labXZ(u,v){u=u<1.65?u:labShift+labShrink*u;return [-44+u*lc-v*ls,14.4+u*ls+v*lc]}
-function labPose(u,v,U,V,f,pitch,F){
+function labPose(u,v,U,V,f,pitch,F,base=wy+H*f){
  let [x,z]=labXZ(u,v),[X,Z]=labXZ(U,V);
- return [x,wy+H*f+1.68,z,X,wy+H*f+pitch,Z,F]
+ return [x,base+1.68,z,X,wy+H*f+pitch,Z,F]
 }
 function labAccess(x,z){
  let u=(x+44)*lc+(z-14.4)*ls,v=-(x+44)*ls+(z-14.4)*lc;

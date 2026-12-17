@@ -194,7 +194,7 @@ function routeStep(){
 function seamFloor(){
  return mode==='wdeck'?westStorey:mode==='walk'?0:mode==='hall'?1:mode==='upper'?passageFloor:-1
 }
-function westApproach(x,z,f){
+function galleryStairAccess(x,z,f){
  const {west,north,south,mid,start}=galleryStair;
  if(x<west-.38||x>=classroom.west||z<north-.30||z>=1.62)return null;
  if(mode==='wdeck'||x>=classroom.west-.4||z<mid-1.34||f===5&&z>-.56)return false;
@@ -208,7 +208,7 @@ function westApproach(x,z,f){
 }
 function bridgeFree(x,z,f){
  if(f<0||f>5)return null;
- const approach=westApproach(x,z,f);if(approach!==null)return approach;
+ const approach=galleryStairAccess(x,z,f);if(approach!==null)return approach;
  if(x>=-28.38&&x< -25.62&&z>=1.62&&z<3.7&&x< -27.6)return false;
  if(x> -28.38||x< -41||z< -9||z>10)return null;
  const [u,v]=bLocal(x,z),w=u-bm*v;
