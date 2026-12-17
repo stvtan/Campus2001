@@ -1,0 +1,86 @@
+// Packed local resource archive. No files or network requests are needed next to the HTML.
+(()=>{
+function unpack(s,n){
+ const data=new Uint8Array(n);
+ let val=0,bits=0,j=0;
+ for(let i=0;i<s.length;i+=2){
+  const a=s.charCodeAt(i),b=s.charCodeAt(i+1);
+  val|=((a-33-(a>60?1:0))+91*(b-33-(b>60?1:0)))<<bits;
+  bits+=13;
+  while(bits>=8){data[j++]=val;val>>>=8;bits-=8}
+ }
+ return data
+}
+// RFC 1951 DEFLATE. Only the embedded code is deflated. Raw blocks and
+// fixed or dynamic canonical Huffman trees all share the same bit reader.
+function inflate(data,n){
+ const out=new Uint8Array(n);let p=0,o=0;
+ function bits(count){
+  let i=p>>>3,v=(data[i]|data[i+1]<<8|data[i+2]<<16) >>> (p&7);
+  p+=count;return v&((1<<count)-1)
+ }
+ function tree(lengths){
+  let max=0,counts=new Uint16Array(16),starts=new Uint16Array(16);
+  for(let i of lengths)if(i){counts[i]++;max=Math.max(max,i)}
+  for(let i=1;i<16;i++)starts[i]=(starts[i-1]+counts[i-1])*2;
+  const tbl=new Uint16Array(1<<max);
+  for(let i=0;i<lengths.length;i++){
+   const k=lengths[i];if(!k)continue;
+   let code=starts[k]++,v=0;
+   for(let j=0;j<k;j++){v=v*2+(code&1);code>>>=1}
+   for(let j=v;j<tbl.length;j+=1<<k)tbl[j]=i*16+k
+  }
+  return ()=>{let x=tbl[bits(max)];if(!x)throw Error('Corrupt archive');p+= (x&15)-max;return x>>>4}
+ }
+ let end;
+ do{
+  end=bits(1);let type=bits(2);
+  if(type===0){
+   p=(p+7)&~7;let size=bits(16);bits(16);out.set(data.subarray(p>>3,(p>>3)+size),o);
+   p+=size*8;o+=size;continue
+  }
+  let lit,dist;
+  if(type===1){
+   lit=tree(Array.from({length:288},(_,i)=>i<144?8:i<256?9:i<280?7:8));dist=tree(Array(32).fill(5))
+  }else if(type===2){
+   const L=257+bits(5),D=1+bits(5),K=4+bits(4),r=Array(19).fill(0),freq=[];
+   for(let j of [16,17,18,0,8,7,9,6,10,5,11,4,12,3,13,2,14,1,15].slice(0,K))r[j]=bits(3);
+   const symbol=tree(r);
+   while(freq.length<L+D){
+    let s=symbol();
+    if(s<16)freq.push(s);
+    else{let b=s===16?freq[freq.length-1]:0,k=s===16?3+bits(2):s===17?3+bits(3):11+bits(7);while(k-->0)freq.push(b)}
+   }
+   lit=tree(freq.slice(0,L));dist=tree(freq.slice(L))
+  }else throw Error('Invalid block');
+  while(true){
+   let s=lit();
+   if(s<256){out[o++]=s;continue}
+   if(s===256)break;
+   let idx=s-257,l=idx<8?idx+3:258;
+   if(idx>=8&&idx<28){let x=(idx>>2)-1;l=((4+(idx&3))<<x)+3+bits(x)}
+   let d=dist(),j=(d>>1)-1;
+   let offset=d<4?d+1:((2+(d&1))<<j)+1+bits(j);
+   if(o<offset||o+l>out.length)throw Error('Invalid back reference');
+   for(let k=0;k<l;k++){out[o]=out[o-offset];o++}
+  }
+ }while(!end);
+ if(o!==n)throw Error('Incomplete code');
+ return out
+}
+try{
+ const bank=document.getElementById('campusPack'),data=unpack(bank.textContent,{{BYTES}});
+ bank.remove();
+ const assets=window.campusMedia=[],types=['image/jpeg','image/png','image/webp'];
+ let p=0;
+ for(const [type,size] of {{SIZES}}){
+  let bytes=data.subarray(p,p+size);p+=size;
+  assets.push(type===3?bytes.slice():URL.createObjectURL(new Blob([bytes],{type:types[type]})))
+ }
+ for(const el of document.querySelectorAll('img[data-part]'))el.src=assets[+el.dataset.part];
+ const js=new TextDecoder().decode(inflate(data.subarray(p),{{SCRIPT_SIZE}}));
+ const t=document.createElement('script');t.textContent=js;document.body.appendChild(t);t.remove();
+}catch(e){
+ console.error(e);document.querySelector('#loading small').textContent='载入失败，请下载完整的 HTML 文件后用浏览器打开'
+}
+})();

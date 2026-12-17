@@ -1,0 +1,54 @@
+# 贵阳实验二中 · 2001 年宅吉校区
+
+**从 V24 继续。** 先双击 [dist/Campus2001.html](dist/Campus2001.html) 看当前场景。页面内含 Three.js、贴图与光照，离线可打开。首次查看建议选择「逐层」，对照 [V24 前院通道定位图](references/plans/Campus2001-v24-Plan.png)。历史版本、原始照片和校友聊天截屏供本地参考。
+
+## 在 Mac 上开始
+
+在 Finder 里打开解压出的 Campus2001 文件夹。终端输入 `cd `，把该文件夹拖进终端，回车。随后执行以下命令。
+
+```sh
+codex
+```
+
+第一次可以直接发给 Codex 这段话。
+
+> 请先读 AGENTS.md、README.md 和 docs 下的交接说明。执行 python3 tools/build.py --baseline 和 node tools/check.cjs，再用 open dist/Campus2001.html 打开预览。若本目录尚不属于任何 Git 仓库，初始化本地 Git，按 README 建立 V24 基准提交。保持 V24 场景原样，告诉我校验情况和待核实的空间关系，等我给出下一处修改。
+
+## 自己运行
+
+构建只需要 Python 3.9 或更高版本的标准库。回归测试需要 Node.js 18 或更高版本。无需 npm install，也不需要启动服务器。若想直接查看现有场景，可以跳过所有命令。
+
+| 时机 | 在项目根目录执行 | 作用 |
+|---|---|---|
+| 首次接手，修改前 | `python3 tools/build.py --baseline` | 与 original 中的 V24 对照，允许压缩字节不同 |
+| 每次改动后 | `python3 tools/build.py --verify` | 重建 dist 并将产物解码，与当前源码、素材逐项比对 |
+| 构建完成后 | `node tools/check.cjs` | 运行 HTML 内置解包器，检查前院的局部通行规则与逐层视点 |
+| 打开页面 | `open dist/Campus2001.html` | 使用 Mac 默认浏览器 |
+| 频繁修改时 | `python3 tools/build.py --watch` | 保存后自动重建，浏览器按 ⌘R 刷新，终端按 Ctrl+C 结束 |
+| 排查光照问题 | `python3 tools/build.py --neutral --verify` | 单独输出 dist/Campus2001-neutral.html，禁用旧间接光图采样 |
+
+`--baseline` 专用于迁移验收。日常改动后的内容会与原件不同，改用 `--verify`。不在 src/index.html 预览，它是模板。单文件交付只需复制 dist/Campus2001.html。
+
+## 可选的本地 Git 基准
+
+在新目录且不属于其他仓库时执行。若已有仓库，先检查 git status 和现有提交。未配置 Git 作者信息时使用自己的姓名和邮箱。以下命令不设置远程地址。
+
+```sh
+git init
+git add .gitattributes .gitignore README.md AGENTS.md docs src tools assets original references/plans archive/history.sha256
+git status --short
+git commit -m "保存实验二中 2001 年校园 V24 迁移基准"
+git tag campus-v24
+```
+
+Git 默认排除了大体积的历史网页、私人照片、聊天截图、音频、图册和构建结果。请单独备份完整迁移包。平面图中也含实景影像，仓库按私人项目管理。
+
+## 查找文件
+
+- [建筑与考证](docs/CAMPUS.md) 记录校友回忆、当前推定和要继续查证的问题。
+- [代码和验收](docs/ENGINEERING.md) 说明模型坐标、函数入口、光照和走查路线。
+- [资料索引](docs/SOURCES.md) 区分实景、标注、旧版推想和 32 个历史页面。
+- [V24 原件](original/Campus2001-v24-Lite.html) 保留迁移前的原始字节。回看它无需构建。
+- [AGENTS.md](AGENTS.md) 为本地 Codex 提供项目上下文。无需依赖先前聊天记录。
+
+迁移于 2026 年 12 月 17 日。原版场景使用 Three.js r160，原 MIT 许可保留在 vendor 文件与页面模板中。

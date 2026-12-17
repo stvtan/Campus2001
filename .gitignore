@@ -1,0 +1,10 @@
+.DS_Store
+__pycache__/
+*.pyc
+/dist/
+/archive/history/
+/references/photos/
+/references/feedback/
+/references/audio/
+/references/*.html
+/private/
