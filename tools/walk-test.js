@@ -53,7 +53,9 @@ for(let f=0;f<=4;f++){
  const eye=frontSurface(f)+1.68;
  for(const x of [...classDoor,washBay.door,...(f?[smallOfficeDoor]:[])]){
   for(let j=0;j<13;j++)assert.ok(nearRooms(x,1.5-j/10,f),'门口被挡 '+[f,x,j]);
-  clear([x,eye,2.41],[x,eye,.29])
+  for(const h of [pupilSize.eye,pupilSize.height,1.68]){
+   const y=frontSurface(f)+h;clear([x,y,2.41],[x,y,.29])
+  }
  }
  for(let j=0;j<=70;j++)assert.ok(nearRooms(-20.4+j/10,.38,f),'教室被隔断');
  assert.equal(nearRooms(-10,1.16,f),f===0);
@@ -65,14 +67,14 @@ for(let f=0;f<=4;f++){
   footing(x,-6.94,frontSurface(f));
   assert.equal(nearRooms(x,-7.65,f),false)
  }
- for(const h of [.45,1.68,2.05]){
+ for(const h of [.45,pupilSize.eye,pupilSize.height,1.68,2.05]){
   const y=frontSurface(f)+h;
   clear([-20.55,y,2.4],[-20.55,y,-6.94]);
   clear([-20.55,y,-6.94],[-13.68,y,-6.94]);
   clear([-13.68,y,-6.94],[-13.68,y,.41]);
   clear([-20.55,y,.41],[-13.31,y,.41])
  }
- for(let x of [-19.92,-16.80,-13.68])clear([x,eye,-6.95],[x,eye,-35]);
+ for(let x of [-19.92,-16.80,-13.68])for(const y of [eye,frontSurface(f)+pupilSize.eye])clear([x,y,-6.95],[x,y,-35]);
  // Locate both real boards and the east lectern.
  const hit=dx=>trace([-13.71,eye,-3.24],[dx,eye,-3.24]);
  assert.ok(hit(-11).point.x> -12.5);
@@ -83,7 +85,7 @@ for(let f=0;f<=4;f++){
  const westExit=[[-13.31,2.31],[-27.1,2.31],[-27.1,-1.55],[-28.60,-1.55]];
  travel(f,westExit);travel(f,westExit.reverse());
  const up=[[-27.1,-1.55],[-27.1,-5.04],[-22.56,-5.04],[-22.56,-6.76],[-27.1,-6.76],[-27.1,-1.55]];
- for(const h of [.27,1.68,2.08]){
+ for(const h of [.27,pupilSize.eye,pupilSize.height,1.68,2.08]){
   const low=frontSurface(f)+h,high=frontSurface(f+1)+h,mid=(low+high)/2;
   clear([-26.25,low,-5.04],[-23.28,mid,-5.04]);
   clear([-22.56,mid,-5.04],[-22.56,mid,-6.76]);
@@ -93,7 +95,7 @@ for(let f=0;f<=4;f++){
 }
 // Check the actual opening between the stairwell and the angled wing even at roof level.
 for(let f=0;f<=5;f++){
- for(const h of [.4,1.68,2.04]){
+ for(const h of [.4,pupilSize.eye,pupilSize.height,1.68,2.04]){
   const y=frontSurface(f)+h;
   clear([-27.1,y,-6.76],[-27.1,y,-1.55]);
   clear([-27.1,y,-1.55],[-28.60,y,-1.55])
@@ -125,7 +127,7 @@ travel(0,linkRoute,1);closeTo(pos.y,5.51);
 for(const p of [[29.2,7.64],[14,4.87],[14,2.22],[19.5,3.56],[21,3.56],[16.3,6],[19.3,6],[24,7.2],[24,10]])
  assert.ok(!free(...p),'可穿过连廊外壁 '+p);
 travel(1,linkRoute.reverse(),0);
-for(const h of [.26,1.68,2.04]){
+for(const h of [.26,pupilSize.eye,pupilSize.height,1.68,2.04]){
  const y=frontSurface(1)+h;
  clear([-2,y,2.9],[17.8,y,2.9]);
  clear([6,y,3.56],[17.8,y,3.56]);
@@ -175,7 +177,7 @@ const checkPath=(path,f)=>{
    const x=a+(c-a)*k/n,z=b+(d-b)*k/n;
    const y=lectureHeight(x,z,f)??(f?eastFloor(f):entryHeight(x,z)??.15);
    footing(x,z,y);
-   if(last)for(const h of [.29,1.67,2.02])clear([last[0],last[1]+h,last[2]],[x,y+h,z]);
+   if(last)for(const h of [.29,pupilSize.eye,pupilSize.height,1.67,2.02])clear([last[0],last[1]+h,last[2]],[x,y+h,z]);
    last=[x,y,z]
   }
  }
@@ -245,12 +247,12 @@ for(let f=0;f<=5;f++){
  for(const side of [-1,1]){
   const u=farRise.mid+side*.96;
   const A=pitchWorld(2,u,-4.72),B=pitchWorld(2,u,-1.73);
-  for(const dy of [.3,1.68,2.01])clear([A[0],h+dy,A[1]],[B[0],h+dy,B[1]])
+  for(const dy of [.3,pupilSize.eye,pupilSize.height,1.68,2.01])clear([A[0],h+dy,A[1]],[B[0],h+dy,B[1]])
  }
  if(f>0)for(let i=0;i<3;i++){
   const door=[pitchWorld(i,eastDoors[i],-4.64),pitchWorld(i,eastDoors[i],-2.84)];
   travel(f,door);travel(f,[...door].reverse());
-  for(const y of [.41,1.68,2.02])clear([door[0][0],h+y,door[0][1]],[door[1][0],h+y,door[1][1]])
+  for(const y of [.41,pupilSize.eye,pupilSize.height,1.68,2.02])clear([door[0][0],h+y,door[0][1]],[door[1][0],h+y,door[1][1]])
  }
  if(f===5)break;
  const n=eastSteps(f);
@@ -260,7 +262,7 @@ for(let f=0;f<=5;f++){
    const v=(i+.5)*farRise.length/n,[x,z]=east(sign*.96,farRise.start+v);
    const y=eastTread(f,sign<0,v);
    footing(x,z,y);
-   if(prev)for(const dy of [.32,1.68,2.01])clear([prev[0],prev[1]+dy,prev[2]],[x,y+dy,z]);
+   if(prev)for(const dy of [.32,pupilSize.eye,pupilSize.height,1.68,2.01])clear([prev[0],prev[1]+dy,prev[2]],[x,y+dy,z]);
    prev=[x,y,z]
   }
  }
@@ -274,7 +276,7 @@ const officeToCourt=[[-.5,2.15],[-.5,-15.45],[-.5,-24.4],[-.5,-26.67],[10,-26.67
 travel(0,officeToCourt);travel(0,[...officeToCourt].reverse());
 checkPath(officeToCourt,0);
 for(let f=1;f<=5;f++)checkPath([...(f===5?outerRoute.slice(1):outerRoute),...eastWalk.slice(1)],f);
-for(let i=0;i<6;i++)for(const dy of [.32,1.68,2.01]){
+for(let i=0;i<6;i++)for(const dy of [.32,pupilSize.eye,pupilSize.height,1.68,2.01]){
  const y=frontSurface(i)+dy,Y=frontSurface(i+1)+dy,half=(y+Y)/2;
  clear([-3.27,y,3.7],[-3.27,half,6.4]);clear([-3.27,half,6.86],[-4.52,half,6.86]);
  clear([-4.52,half,6.4],[-4.52,Y,3.7])
@@ -311,7 +313,7 @@ for(const z of [-54,-90,-115]){
  for(const x of [-3.3,5,6.64,6.66,8.27,9.62,11.44,15]){
   closeTo(fieldY(x,z),fieldRise);footing(x,z,fieldRise);
  }
- for(const h of [.28,1.68,2.01])clear([-3.3,fieldRise+h,z],[15,fieldRise+h,z])
+ for(const h of [.28,pupilSize.eye,pupilSize.height,1.68,2.01])clear([-3.3,fieldRise+h,z],[15,fieldRise+h,z])
 }
 for(const z of [-46,-60,-107])assert.equal(free(8.27,z),false);
 const axis=v=>pitchWorld(1,northBay.u,v);

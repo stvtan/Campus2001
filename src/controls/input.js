@@ -30,8 +30,8 @@ function look(dx,dy,finger=false){
  if(!dx&&!dy)return;
  const sens=gain*clamp(fov/54,.5,1.25);
  const k=(finger?3.48/clamp(innerWidth,350,650):.00216)*sens;
- yaw+=dx*k;
- pitch=clamp(pitch-dy*k*(finger?.8:1),-1.49,1.49);
+ movementInput.look.dx+=dx*k;
+ movementInput.look.dy+=dy*k*(finger?.8:1);
  dirty=true
 }
 function orbitDrag(dx,dy){
@@ -44,11 +44,12 @@ function endStick(){
  stick.style.removeProperty('left');stick.style.removeProperty('top');thumb.style.transform='none'
 }
 function clearMove(){
+ practice.release();
  resetStride();
  keys={};clickToWalk=false;mouseDrag=null;pointers.clear();endStick();body.classList.remove('swiping')
 }
 function pauseInput(){
- landJump();clearMove();
+ clearMove();
  if(requesting)discardRequest=true;
  if(hasLock())try{document.exitPointerLock()}catch{}
 }
@@ -57,7 +58,7 @@ function lockDenied(){
  requesting=false;clearTimeout(waitForMouse);
  if(!discardRequest&&liveWalk()&&Date.now()-lastError>600){
   lastError=Date.now();
-  msg('未能锁定鼠标，可按住左键拖动转向，或稍后再点击画面')
+  msg(practice.active?'可按住右键拖动瞄准，按 Enter 开火':'未能锁定鼠标，可按住左键拖动转向，或稍后再点击画面')
  }
 }
 function enterWalk(){
@@ -81,7 +82,7 @@ document.addEventListener('pointerlockchange',()=>{
  if(on){
   lockedSince=performance.now();
   if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
-  msg('WASD 移动　·　空格跳跃　·　Shift 慢走　·　Esc 返回菜单')
+  if(!practice.active)msg('WASD 移动　·　空格跳跃　·　Shift 冲刺　·　C 蹲下　·　Esc 返回菜单')
  }else{
   clearMove();body.classList.remove('hidden');
   if(liveWalk()&&!document.hidden)msg('已释放鼠标　·　点击画面继续漫游')
@@ -109,7 +110,7 @@ function dragStick(e){
  const distance=Math.hypot(dx,dy),norm=Math.max(distance,1),scale=Math.min(1,r/norm);
  const amount=clamp((distance/r-.105)/.895,0,1);
  speedX=amount*dx/norm;speedY=-amount*dy/norm;
- stickRun=amount>=(stickRun?.91:.99);
+ stickRun=speedY>.55&&Math.abs(speedX)<.6&&amount>=(stickRun?.91:.99);
  stick.classList.toggle('running',stickRun);
  thumb.style.transform='translate('+dx*scale+'px,'+dy*scale+'px)'
 }
@@ -121,9 +122,9 @@ function press(e){
  if(!started||off||modalUp()||hasLock())return;
  hideTip();clickToWalk=false;
  if(e.pointerType==='mouse'){
-  if(e.button!==0)return;
+  if(e.button!==0&&!(practice.active&&e.button===2))return;
   mouseDrag={id:e.pointerId,x:e.clientX,y:e.clientY,firstX:e.clientX,firstY:e.clientY};
-  clickToWalk=mode!=='air';grab(e);
+  clickToWalk=mode!=='air'&&!practice.active;if(!practice.active)grab(e);
   return
  }
  e.preventDefault();
@@ -161,7 +162,7 @@ for(const elem of [world,stick]){
 addEventListener('pointerup',release);addEventListener('pointercancel',release);
 addEventListener('pointermove',e=>{
  if(!mouseDrag||e.pointerId!==mouseDrag.id||hasLock()||modalUp())return;
- if(!(e.buttons&1)){mouseDrag=null;return}
+ if(!(e.buttons&(practice.active?3:1))){mouseDrag=null;return}
  if(clickToWalk&&Math.hypot(e.clientX-mouseDrag.firstX,e.clientY-mouseDrag.firstY)<4)return;
  clickToWalk=false;
  let dx=e.clientX-mouseDrag.x,dy=e.clientY-mouseDrag.y;
@@ -173,9 +174,11 @@ world.addEventListener('wheel',e=>{
  if(off||!started||modalUp())return;e.preventDefault();
  zoom(Math.exp(clamp(e.deltaY*.0013,-.27,.27)))
 },{passive:false});
-const motionCodes=new Set(['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight']);
+const motionCodes=new Set(['KeyW','KeyS','KeyA','KeyD','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ShiftLeft','ShiftRight','KeyC','ControlLeft','ControlRight']);
 addEventListener('keydown',e=>{
- if(modalUp()||!started||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(modalUp()||!started||e.metaKey||e.altKey)return;
+ // Preserve browser shortcuts outside pointer lock. Allow crouch + movement inside.
+ if(e.ctrlKey&&!e.code.startsWith('Control')&&!(hasLock()&&(motionCodes.has(e.code)||e.code==='Space')))return;
  if(e.code==='Space'&&!off&&mode!=='air'){
   e.preventDefault();if(!e.repeat)takeOff();return
  }
@@ -220,14 +223,18 @@ catch(e){console.error(e);useStills()}
 
 
 function toggleActors(){
- if(!started||off)return;
- haveActors=!haveActors;
+ if(!started||off||practice.active)return;
+ showActors(!haveActors);
+ msg(haveActors?'已显示人物':'已隐藏人物');
+}
+function showActors(visible){
+ if(haveActors===visible)return;
+ haveActors=visible;
  scene.traverse(o=>{if(o.userData.kid)o.visible=haveActors});
  $('actors').setAttribute('aria-pressed',String(haveActors));
  $('actors').title=haveActors?'隐藏人物':'显示人物';
  $('actors').setAttribute('aria-label',$('actors').title);
  renderer.shadowMap.needsUpdate=true;dirty=true;
- msg(haveActors?'已显示人物':'已隐藏人物');
 }
 $('actors').onclick=toggleActors;
 addEventListener('keydown',e=>{if(e.code==='KeyP'&&!e.ctrlKey&&!e.metaKey&&!e.repeat&&!document.querySelector('dialog[open]'))toggleActors()});
@@ -237,7 +244,7 @@ $('expose').onclick=async()=>{
  await new Promise(r=>setTimeout(r,85));
  try{
   const W=innerWidth,H=innerHeight,px=Math.min((touch?1920:2560)/Math.max(W,H),Math.sqrt((touch?2600000:5200000)/(W*H)));
-  renderer.setPixelRatio(1);renderer.setSize(Math.round(W*px),Math.round(H*px),false);draw();
+  renderer.setPixelRatio(1);renderer.setSize(Math.round(W*px),Math.round(H*px),false);draw(true);
   const blob=await new Promise(fn=>world.toBlob(fn,'image/jpeg',.965));
   if(!blob)throw Error('image');
   let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='贵阳实验二中_2001_'+poi[place][0]+'_'+['晴日','夕照','阴天'][lit]+'.jpg';body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),30000)

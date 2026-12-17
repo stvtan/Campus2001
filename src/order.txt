@@ -1,5 +1,6 @@
 vendor/three.r160.min.js
 engine/core.js
+vendor/jimao-v1.js
 buildings/lab.js
 buildings/bridge.js
 world/notice-and-rostrum.js
@@ -30,5 +31,7 @@ engine/render.js
 controls/views.js
 controls/walk.js
 controls/input.js
+controls/practice.js
+engine/practice-view.js
 controls/plan.js
 engine/decode-light.js

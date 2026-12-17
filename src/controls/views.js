@@ -154,8 +154,7 @@ function eastFloorButtons(f){
  for(let n=0;n<=farRise.top;n++)sub.children[n].setAttribute('aria-current',String(n===f))
 }
 function select(i,k=0,level=1){
-landJump();
-if(i===6||off)pauseInput();
+if(i===6||off){practice.equip(false);pauseInput()}
 sub.replaceChildren();sub.hidden=!sideViews[i]||off;
 if(!sub.hidden){
  const checking=(i===1&&k===18)||(i===2&&k===19);
@@ -240,7 +239,7 @@ if(off){select(i);return}
 clearMove();if(i===6)pauseInput();clearTimeout(transition);$('veil').style.opacity=.88;
 transition=setTimeout(()=>{select(i,k,level);draw();requestAnimationFrame(()=>$('veil').style.opacity=0)},139)
 }
-function draw(){if(off||!started)return;
+function draw(photo=false){if(off||!started)return;
 let a=camera.aspect;
 if(mode==='air'){
 let r=radius*clamp(.83/a,1,1.60);camera.position.set(hub.x+r*Math.sin(yaw)*Math.cos(pitch),r*Math.sin(pitch),hub.z+r*Math.cos(yaw)*Math.cos(pitch));camera.lookAt(hub);camera.fov=clamp(57+(1-a)*17,55,74);scene.fog.density=lit===2?.0023:.00136;
@@ -249,7 +248,15 @@ placeWalkingCamera();
 camera.fov=clamp(2*Math.atan(Math.tan(fov*pi/360)*(place===7&&subIndex===16?Math.pow(1.372/Math.min(1.49,a),.62):place===7&&subIndex===17?Math.pow(Math.max(1,1.51/a),.43):place===4&&subIndex===3?Math.pow(Math.max(1,1.38/a),.73):place===7&&subIndex===10?Math.pow(Math.max(1,.84/a),.49):place===7&&(subIndex===7||subIndex===9)?Math.pow(Math.max(1,1.31/a),.46):place===7&&subIndex===8?Math.pow(Math.max(1,1.05/a),.83):place===7&&subIndex===0?Math.pow(1.52/Math.min(1.89,a),a<1?.85:.63):place===1&&subIndex===9?Math.pow(Math.max(1,1.919/a),.74):place===1&&subIndex===0?Math.pow(Math.max(1,1.765/a),a<1?.65:1):Math.pow(Math.max(1,1.13/a),.61)))*180/pi,23,102);
 scene.fog.density=[.0045,.0054,.0079][lit];
 }
-camera.near=mode==="air"?1.45:.085;camera.updateProjectionMatrix();sky.position.copy(camera.position);renderer.render(scene,camera);dirty=false;
+const equipped=practice.active&&!photo;
+if(mode!=='air'){
+ const scale=Math.tan(game.camera.fov*pi/360)/Math.tan(jimao.settings.fov*pi/360);
+ camera.fov=2*Math.atan(Math.tan(camera.fov*pi/360)*scale)*180/pi
+}
+if(equipped)practice.frame();
+camera.near=mode==="air"?1.45:.085;camera.updateProjectionMatrix();sky.position.copy(camera.position);renderer.render(scene,camera);
+if(equipped)practice.render();
+dirty=false;
 }
 function zoom(f){if(mode==='air')radius=clamp(radius*f,36,267);else fov=clamp(fov*f,24,88);dirty=true}
 

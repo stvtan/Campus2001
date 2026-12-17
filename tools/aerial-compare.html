@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>航拍比例核对 · 实验二中 V32</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#122120;color:#f6f4ef;font:15px/1.6 -apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif}
+main{width:min(1380px,96%);margin:0 auto;padding:24px 0;display:grid;grid-template-columns:minmax(0,1fr) 278px;gap:26px}
+header{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:16px}
+h1,h2,p{margin:0}h1{font-size:24px;letter-spacing:.04em}h2{font-size:16px;margin-bottom:9px}
+small{font:600 11px/1.5 system-ui;letter-spacing:.14em;color:#99d9c7}p{color:#bfd1cb;font-size:14px;text-wrap:pretty}
+nav{display:flex;gap:4px;flex-wrap:wrap}
+button{background:#243835;color:inherit;border:1px solid #39514c;border-radius:6px;padding:8px 15px;cursor:pointer;font:inherit;font-size:14px}
+button:hover{background:#34504a}button[aria-pressed=true]{color:#132f2a;background:#a5e4ce;border-color:#a5e4ce}
+button:focus-visible,.frame:focus-visible{outline:3px solid #ffd88b;outline-offset:3px}
+.frame{position:relative;aspect-ratio:960/788;overflow:hidden;isolation:isolate;cursor:ew-resize;touch-action:none;user-select:none;border-radius:7px;background:#25302e;--amount:58%}
+.layer,.layer img{position:absolute;pointer-events:none}
+.layer{inset:0;overflow:hidden}
+.layer img{max-width:none;display:block}
+#render img{width:100%;top:0;left:0}
+#real img{width:197.8125%;left:-47.9166667%;top:-18.7817259%}
+#real{clip-path:inset(0 calc(100% - var(--amount)) 0 0)}
+.measure{display:none;position:absolute;inset:0;pointer-events:none}
+.roof .measure{display:block}
+.measure polyline{fill:none;stroke:currentColor;stroke-linecap:round;stroke-width:3;vector-effect:non-scaling-stroke;filter:drop-shadow(0 1px 2px #000)}
+#render .measure,.green{color:#59f7d4}
+#real .measure,.gold{color:#ffd165}
+#divider{height:100%;width:2px;top:0;left:var(--amount);position:absolute;transform:translateX(-50%);background:white;box-shadow:0 0 6px #0008}
+#divider:after{content:"‹　›";display:grid;place-items:center;line-height:1;font-size:18px;font-weight:600;width:37px;height:37px;border-radius:50%;position:absolute;top:51%;left:50%;transform:translate(-50%,-50%);color:#163d36;background:white;box-shadow:0 1px 6px #0004}
+.tag{position:absolute;top:13px;background:#0b191ad9;color:white;padding:4px 11px;letter-spacing:.06em;font-size:12px;border-radius:4px}
+#left{left:13px}#right{right:13px}
+aside section{border-top:1px solid #38524b;padding:18px 0}aside section:first-child{padding-top:0;border:0}
+aside nav{margin:8px 0 12px}aside p+p{margin-top:9px}
+#scope{font-variant-numeric:tabular-nums;color:#e8cf9e}
+@media(min-width:961px){main{max-width:calc((100svh - 165px)*1.2183 + 304px);min-width:min(96%,880px)}}
+@media(max-width:960px){main{grid-template-columns:1fr;width:94%;max-width:800px;gap:17px;padding-top:15px}header{flex-wrap:wrap;gap:10px}h1{font-size:22px}button{padding:7px 12px}aside section{padding:13px 0}aside h2{margin-bottom:5px}}
+</style>
+<main>
+<header><div><small>贵阳实验二中　/　宅吉校区　 V32</small><h1>航拍比例核对</h1></div>
+<nav aria-label="对照区域" id="areas"><button>全校</button><button>主教学楼</button><button>北排屋面</button><button>球场</button><button>阶梯教室</button></nav></header>
+<div class="frame" id="frame" tabindex="0" role="slider" aria-label="航拍占比" aria-valuemin="0" aria-valuemax="100">
+<div class="layer" id="render"><img alt="V32 离线模型同机位渲染" src="@RENDER@"><svg class="measure" viewBox="976 371 246 201.925"><polyline points="@MODEL@"/></svg></div>
+<div class="layer" id="real"><img alt="后期航拍实景" src="@PHOTO@"><svg class="measure" viewBox="976 371 246 201.925"><polyline points="@REAL@"/></svg></div>
+<div id="divider"></div><span id="left" class="tag">航拍实景</span><span id="right" class="tag">V32 模型</span>
+</div>
+<aside>
+<section><h2>同一机位对照</h2><nav id="modes" aria-label="对照方式"><button>实景</button><button>拖动</button><button>叠加</button><button>模型</button></nav>
+<p>左右拖动分界线或按方向键。叠加时拖动可调实景透明度。</p></section>
+<section><h2 id="region"></h2><p id="focus"></p><p id="depth" hidden><b class="gold">实景约 @REAL_PX@ px</b>　<b class="green">模型约 @MODEL_PX@ px</b></p></section>
+<section><h2>比例尺与误差</h2><p>以西篮球场中心为原点，假设篮球场划线为 28 × 15 米。用两块篮球场和足球场共 14 个点估算航拍机位。</p><p id="scope">球场控制点均方根误差约 1.5 像素。楼顶没有参与拟合。</p><p>实景拍摄于 2001 年之后。各处共用一次投影，局部放大时两图同步裁切，楼高和楼间距仍有估算误差。</p></section>
+</aside>
+</main>
+<script>
+const el=id=>document.getElementById(id), frame=el('frame')
+const regions=[
+ [0,0,960,58,'整体轮廓','先对照两块球场的方向和间距，再沿跑道南弯看它与北排西端的距离。'],
+ [395,155,536,54,'主楼与北排','看北排靠操场一端的屋顶、塔楼与西楼折角。对比窗列与外廊间距，注意高差和楼体位置都会影响屋顶投影。'],
+ [516,223,246,53,'北排屋面偏宽','两条色线分别垂直于各自北檐。长度按原图像素计算，实景檐线为手工判读。屋顶与外廊的覆盖关系还需核对。'],
+ [54,59,613,44,'两场间距','对照中圈、四角白线和球门，再看两端弯道。足球场没有套用标准场长，跑道保留原尺寸。'],
+ [630,265,308,55,'两条折廊','对照三角端、南侧圆弧和两条廊顶。玻璃廊下方及室内通行情况需另看实景。']
+]
+let mode=1,amount=58,initial=58
+function mark(group,index){[...el(group).children].forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)))}
+function show(m,a){
+ mode=m;amount=Math.min(100,Math.max(0,a));mark('modes',mode)
+ frame.style.setProperty('--amount',amount+'%')
+ const blend=mode===2
+ el('real').style.clipPath=blend?'none':''
+ el('real').style.opacity=blend?amount/100:1
+ el('divider').hidden=blend||amount===0||amount===100
+ el('left').hidden=!blend&&amount<24;el('right').hidden=blend||amount>76
+ el('left').textContent=blend?'实景 '+Math.round(amount)+'%':'航拍实景'
+ frame.setAttribute('aria-valuenow',Math.round(amount))
+}
+function focusArea(i){
+ const [x,y,w,start,name,tip]=regions[i];initial=start;mark('areas',i)
+ el('region').textContent=name;el('focus').textContent=tip
+ for(const img of document.images){
+  const real=img.parentElement.id==='real'
+  img.style.width=(real?1899:960)*100/w+'%'
+  img.style.left=-(x+(real?460:0))*100/w+'%'
+  img.style.top=-(y+(real?148:0))*100*960/(w*788)+'%'
+ }
+ frame.classList.toggle('roof',i===2);el('depth').hidden=i!==2
+ if(i===2)show(2,50)
+ else show(mode,mode===1?start:amount)
+}
+const bind=(id,fn)=>[...el(id).children].forEach((b,i)=>b.onclick=()=>fn(i))
+bind('areas',focusArea);bind('modes',i=>show(i,[100,initial,50,0][i]))
+function slide(e){const b=frame.getBoundingClientRect();show(mode===2?2:1,(e.clientX-b.left)*100/b.width)}
+frame.onpointerdown=e=>{frame.setPointerCapture(e.pointerId);slide(e)}
+frame.onpointermove=e=>{if(frame.hasPointerCapture(e.pointerId))slide(e)}
+frame.onkeydown=e=>{
+ const a={ArrowLeft:amount-2,ArrowRight:amount+2,Home:0,End:100}[e.key]
+ if(a!==undefined){e.preventDefault();show(mode===2?2:1,a)}
+}
+focusArea(location.hash==="#roof"?2:0)
+</script>
+</html>

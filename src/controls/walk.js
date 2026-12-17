@@ -60,128 +60,131 @@ pos.y=1.68+h;
 }
 dirty=true
 }
-// Exact foot contacts are owned by move(). The camera can settle independently
-// without changing collision queries, the current storey or a preset viewpoint.
-const strideState={vx:0,vz:0,phase:0,weight:0,run:0,lean:0,offset:0,lift:0,buffer:0};
-let steadyView=true;
+// Campus route positions retain the historical 1.68 m eye datum. Never feed
+// the lower first-person camera back into a floor or wall calculation.
+const routeEye=1.68;
+const pupilSize={height:1.60,eye:1.48,crouchEye:.93,crouchHeight:1.03};
+Object.assign(jimao.settings,{height:pupilSize.height,eye:pupilSize.eye,crouchEye:pupilSize.crouchEye});
+Object.assign(jimao.tuning,{standHeight:pupilSize.height,crouchHeight:pupilSize.crouchHeight});
+const naturalMotion={};
+for(const k of ['bobX','bobY','rollStrafe','landDip'])naturalMotion[k]=jimao.tuning[k];
+let steadyView=false;
+const hopButton=$('jump'),duckButton=$('duck');
+const strideState={offset:0,lift:0,jump:false,ready:false,settle:0};
+const movementInput={look:{dx:0,dy:0},move:{x:0,y:0},sprint:false,crouch:false,
+ fire:false,ads:false,pressed:name=>name==='jump'&&strideState.jump};
+const playerEvents=new Map();
+const game={
+ input:movementInput,params:{},camera:new T.PerspectiveCamera(jimao.settings.fov,1,.08,600),
+ physics:{moveCapsule:campusStep},
+ events:{
+  on(name,fn){if(!playerEvents.has(name))playerEvents.set(name,[]);playerEvents.get(name).push(fn)},
+  emit(name,data){for(const fn of playerEvents.get(name)||[])fn(data)}
+ }
+};
+const walker=game.player=jimao.player(game);
+function setComfort(){
+ for(const k in naturalMotion)jimao.tuning[k]=steadyView?0:naturalMotion[k]
+}
 function resetStride(){
  const s=strideState;
- s.vx=s.vz=s.phase=s.weight=s.run=s.lean=s.offset=s.lift=s.buffer=0;
+ s.jump=s.ready=false;s.lift=s.offset=s.settle=0;
+ movementInput.look.dx=movementInput.look.dy=0;
+ movementInput.move.x=movementInput.move.y=0;
+ movementInput.crouch=movementInput.sprint=false;
+ walker.vel.set(0,0,0);walker.speed=0;
+ hopButton.classList.remove('airborne');duckButton.setAttribute('aria-pressed','false');
  dirty=true
 }
-// The same wish speed applies outdoors, in a classroom and on any flight.
-// Fall back to the walking pace only on an explicit precision input.
-const pace={run:5.6,walk:2.5,accel:70,brake:98,counter:145,air:9};
-function strideStep(dt,side,forward,slow){
- const s=strideState,airborne=jumpState.active;
- const wasDirty=dirty,settling=s.offset||s.lift||s.run||s.weight||s.lean;
- const x=pos.x,z=pos.z,eye=pos.y+jumpState.h,co=Math.cos(yaw),si=Math.sin(yaw);
- const input=side!==0||forward!==0;
- const target=slow?pace.walk:pace.run;
- const wantX=(co*side+si*forward)*target,wantZ=(si*side-co*forward)*target;
- const dx=wantX-s.vx,dz=wantZ-s.vz;
- const change=Math.hypot(dx,dz);
- // Reversing direction arrests the old motion faster than releasing the key.
- // In flight preserve takeoff momentum while allowing limited steering.
- const reverse=wantX*s.vx+wantZ*s.vz< -1e-6;
- const rate=airborne?(input?pace.air:0):!input?pace.brake:reverse?pace.counter:pace.accel;
- const scale=change>rate*dt?rate*dt/change:1;
- const vx=s.vx+dx*scale,vz=s.vz+dz*scale;
- if(vx||vz||s.vx||s.vz)move((s.vx+vx)*dt*.5,(s.vz+vz)*dt*.5);
- const ax=pos.x-x,az=pos.z-z;
- s.vx=Math.abs(ax)<1e-9?0:vx;s.vz=Math.abs(az)<1e-9?0:vz;
- if(!airborne&&!settling&&ax===0&&az===0&&pos.y===eye){
-  dirty=wasDirty;return
+function startWalker(){
+ setComfort();
+ walker.reset({pos:new T.Vector3(pos.x,pos.y-routeEye,pos.z),yaw:-yaw});
+ walker.pitch=pitch;walker.invulnerable=true;
+ game.camera.rotation.set(pitch,-yaw,0,'YXZ');
+ strideState.ready=true
+}
+function campusStep(foot,vel,dt){
+ // The original player applies a half gravity step before and after this call.
+ // move() resolves the campus walls and stair transitions in horizontal slices.
+ const x=pos.x,z=pos.z,ground=pos.y-routeEye,s=strideState;
+ const priorDirty=dirty;
+ if(vel.x||vel.z){
+  move(vel.x*dt,vel.z*dt);
+  if(Math.abs(x-pos.x)<1e-9)vel.x=0;
+  if(Math.abs(z-pos.z)<1e-9)vel.z=0
  }
- const distance=Math.hypot(ax,az),speed=distance/dt;
- const impact=jumpState.v;
- flyStep(dt);
- const landed=airborne&&!jumpState.active;
- // Critically damped vertical response, integrated exactly between footfalls.
- // Only ground contact changes the target. Jumps keep their ballistic path.
- if(!jumpState.active){
-  s.offset+=eye-pos.y;
-  if(landed&&!steadyView)s.lift-=Math.min(1.48,Math.max(0,-impact)*.4)
+ const floorNow=pos.y-routeEye;
+ if(x===pos.x&&z===pos.z&&ground===floorNow)dirty=priorDirty;
+ const oldY=foot.y;
+ const grounded=(walker.onGround&&vel.y<=0)||oldY+vel.y*dt<=floorNow;
+ foot.set(pos.x,grounded?floorNow:oldY+vel.y*dt,pos.z);
+ if(grounded){
+  vel.y=0;s.offset+=oldY-floorNow
  }
+ // Smooth only the discrete height of a tread. Landing, crouch, head bob,
+ // camera roll and recoil belong to the imported player controller.
  const w=23,term=s.lift+w*s.offset,decay=Math.exp(-w*dt);
- s.offset=(s.offset+term*dt)*decay;
- s.lift=(s.lift-w*term*dt)*decay;
+ s.offset=(s.offset+term*dt)*decay;s.lift=(s.lift-w*term*dt)*decay;
  if(Math.abs(s.offset)<.00005&&Math.abs(s.lift)<.001)s.offset=s.lift=0;
- const walking=!steadyView&&!airborne&&speed>.06;
- const follow=1-Math.exp(-13*dt),run=walking?clamp((speed-pace.walk)/(pace.run-pace.walk),0,1):0;
- s.run+=(run-s.run)*(1-Math.exp(-8*dt));
- s.weight+=((walking?Math.min(1,speed/pace.walk):0)-s.weight)*follow;
- s.lean+=((walking?clamp((ax*co+az*si)/(dt*pace.run),-1,1):0)-s.lean)*follow;
- if(walking)s.phase=(s.phase+pi*distance/(.56+.19*speed+.22*s.run))%tw;
- if(s.weight<.001&&!walking)s.weight=s.phase=0;
- if(s.run<.001&&!run)s.run=0;
- if(Math.abs(s.lean)<.001&&!walking)s.lean=0;
- if(s.buffer>0){
-  s.buffer=Math.max(0,s.buffer-dt);
-  if(landed&&s.buffer>0){s.buffer=0;takeOff()}
- }
- dirty=true
+ return {onGround:grounded,surface:'concrete'}
+}
+function takeOff(){
+ if(!liveWalk()||$('veil').style.opacity==='0.88')return;
+ hideTip();strideState.jump=true
 }
 function advanceWalk(dt){
- if(dt<=0)return;
- const s=strideState;
+ const s=strideState,input=movementInput;
  const forward=speedY+(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0);
  const side=speedX+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0);
  if(mode==='air'){
   if(side||forward){yaw+=side*dt;zoom(Math.exp(-.72*forward*dt))}
   return
  }
- if(!forward&&!side&&!s.vx&&!s.vz&&!s.offset&&!s.lift&&!s.weight&&!s.run&&!s.lean&&!jumpState.active)return;
- const den=Math.max(1,Math.hypot(side,forward)),slow=keys.ShiftLeft||keys.ShiftRight;
- // Limit the physics interval even on a slow frame. Draw just once afterwards.
+ if(!s.ready)startWalker();
+ const den=Math.max(1,Math.hypot(side,forward));
+ input.move.x=side/den;input.move.y=forward/den;
+ input.sprint=!!(keys.ShiftLeft||keys.ShiftRight||stickRun);
+ input.crouch=!!(keys.KeyC||keys.ControlLeft||keys.ControlRight||keys.duck);
+ const turning=input.look.dx||input.look.dy;
+ if(!practice.active&&!side&&!forward&&!walker.speed&&!s.jump&&walker.onGround&&
+    !turning&&!s.settle&&!s.offset&&!s.lift&&input.crouch===walker.crouching)return;
  const n=Math.max(1,Math.ceil(dt*120-1e-8));
- for(let j=0;j<n;j++)strideStep(dt/n,side/den,forward/den,slow)
+ const dx=input.look.dx,dy=input.look.dy;
+ const crouched=walker.crouching,air=!walker.onGround,moving=walker.speed;
+ for(let j=0;j<n;j++){
+  walker.update(dt/n);s.jump=false;
+  input.look.dx=input.look.dy=0
+ }
+ yaw=-walker.yaw;pitch=walker.pitch;
+ if(air===walker.onGround)hopButton.classList.toggle('airborne',!walker.onGround);
+ if(crouched!==walker.crouching)duckButton.setAttribute('aria-pressed',String(walker.crouching));
+ if(moving||walker.speed||air||!walker.onGround||turning||crouched!==walker.crouching||s.offset)s.settle=1.4;
+ if(s.settle>0){s.settle=Math.max(0,s.settle-dt);dirty=true}
+ if(practice.active){
+  input.look.dx=dx;input.look.dy=dy;
+  practice.step(dt);
+  input.look.dx=input.look.dy=0;
+  yaw=-walker.yaw;pitch=walker.pitch
+ }
 }
 function placeWalkingCamera(){
- const s=strideState;
- const weight=s.weight*(1+.48*s.run);
- const sway=.006*weight*Math.sin(s.phase);
- camera.position.copy(pos);
- camera.position.x+=Math.cos(yaw)*sway;
- camera.position.z+=Math.sin(yaw)*sway;
- camera.position.y+=jumpState.h+s.offset-.011*weight*Math.cos(2*s.phase);
- camera.rotation.set(pitch,-yaw,-.003*s.lean,'YXZ')
+ if(!strideState.ready)startWalker();
+ camera.position.copy(walker.eye);camera.position.y+=strideState.offset;
+ camera.quaternion.copy(game.camera.quaternion)
 }
 function tick(ms){
  const dt=prevTime?clamp((ms-prevTime)*.001,0,.09):0;prevTime=ms;
  if(!off&&started&&!modalUp()){
-  advanceWalk(dt);
-  adaptDrawing(ms);
+  advanceWalk(dt);adaptDrawing(ms);
   if(dirty)draw()
  }
  if(!off)requestAnimationFrame(tick)
 }
-// pos.y follows the ground and walkable stair treads. The airborne eye follows its
-// own trajectory, so climbing a step meets the ground sooner, descending takes longer.
-const hopButton=$('jump'),jumpState={active:false,h:0,eye:0,v:0};
-function landJump(){
- if(!jumpState.active)return;
- jumpState.active=false;jumpState.h=jumpState.v=0;
- hopButton.classList.remove('airborne');dirty=true
-}
-function takeOff(){
- if(!liveWalk()||$('veil').style.opacity==='0.88')return;
- if(jumpState.active){if(jumpState.v<0)strideState.buffer=.11;return}
- hideTip();
- jumpState.active=true;jumpState.eye=pos.y;jumpState.v=3.16;jumpState.h=0;
- hopButton.classList.add('airborne');dirty=true
-}
-function flyStep(dt){
- if(!jumpState.active)return;
- if(mode==='air'||off){landJump();return}
- if(dt<=0)return;
- const g=10.25;
- jumpState.eye+=(jumpState.v-.5*g*dt)*dt;
- jumpState.v-=g*dt;
- jumpState.h=Math.max(0,jumpState.eye-pos.y);
- if(jumpState.h<=.00001)landJump();
- dirty=true
-}
+duckButton.onclick=()=>{
+ if(!liveWalk())return;
+ keys.duck=!keys.duck;
+ duckButton.setAttribute('aria-pressed',String(keys.duck))
+};
 hopButton.addEventListener('pointerdown',e=>{
  if(e.button!==0)return;
  e.preventDefault();e.stopPropagation();
@@ -192,4 +195,3 @@ hopButton.addEventListener('click',e=>{
  e.preventDefault();if(e.detail===0&&!e.pointerType&&!e.sourceCapabilities?.firesTouchEvents)takeOff()
 });
 hopButton.oncontextmenu=e=>e.preventDefault();
-

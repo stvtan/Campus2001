@@ -3,7 +3,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#172827">
-<title>贵阳实验二中 · 2001 ｜ 宅吉校区 · 教学楼轻量版 V31</title>
+<title>贵阳实验二中 · 2001 ｜ 宅吉校区 · 教学楼轻量版 V32</title>
 <style>{{STYLE}}</style></head>
 <body>
 <img id="relief" hidden alt="" data-part="0">
@@ -14,14 +14,25 @@
 <header><h1>贵阳实验二中 <span class="year">2001</span></h1><div class="meta">宅吉校区<span>·</span>校园漫游</div></header>
 <div id="tools">
 <button id="light" class="glass" title="切换光线" aria-label="切换光线"></button>
+<button id="equip" class="glass" title="装备 PAC-9（G）" aria-label="装备 PAC-9" aria-keyshortcuts="G" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.5"/><path d="M2 12h5m10 0h5M12 2v5m0 10v5"/><circle cx="12" cy="12" r=".8"/></svg><span>装备</span></button>
 <button id="actors" class="glass" title="隐藏人物" aria-label="隐藏人物" aria-pressed="true"><svg viewBox="0 0 24 24"><circle cx="10" cy="7" r="3.25"/><path d="M3 20v-1a6.9 5.3 0 0 1 13.8 0v1M16 4a3.25 3.25 0 0 1 0 6.3M18 14c2.2.8 3 2.3 3 4.4V20"/><path class="through" d="M3 3L21 21"/></svg></button>
 <button id="how" class="glass" title="漫游说明" aria-label="漫游说明"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.2 9a2.8 2.8 0 0 1 5.6 0c0 2-2.8 2.3-2.8 4.2M12 16.5v.2"/></svg></button>
 <button id="full" class="glass" title="全屏" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg></button>
 <button id="hide" class="glass" title="隐藏界面 H" aria-label="隐藏界面"><svg viewBox="0 0 24 24"><path d="M2 12Q12-3 22 12 12 27 2 12Z"/><circle cx="12" cy="12" r="3.4"/></svg></button>
 </div>
 <button class="glass" id="restore" aria-label="显示界面"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+<div id="practiceHud">
+ <div id="sight" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+ <div id="ammo"><div><b id="rounds">30</b><span id="spare">150</span></div><small id="weaponState">PAC-9　/　全自动</small><div id="loadTrack"><i></i></div></div>
+ <div id="triggers">
+  <button id="aim" aria-pressed="false" aria-label="瞄准"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M2 12h6m8 0h6M12 2v6m0 8v6"/></svg>瞄准</button>
+  <button id="fire" aria-label="开火"><svg viewBox="0 0 24 24"><path d="m4 16 11-11 5-1-1 5-11 11zM7 13l4 4M14 6l4 4"/></svg>开火</button>
+  <button id="reload" aria-label="换弹"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2-5l2 2m0-6v6h-6"/></svg>换弹</button>
+ </div>
+</div>
 <div id="focusDot" aria-hidden="true"></div>
 <div id="lockBadge" aria-hidden="true"><kbd>Esc</kbd> 返回菜单</div>
+<button id="duck" title="蹲下（C）" aria-label="蹲下" aria-pressed="false"><svg viewBox="0 0 24 24"><circle cx="16" cy="4" r="2"/><path d="M4 21h16M5 18h7l-5-5 5-6 3 5h5M7 13l7 2 2 3"/></svg>蹲下</button>
 <button id="jump" title="跳跃（空格）" aria-label="跳跃" aria-keyshortcuts="Space" type="button">
 <svg viewBox="0 0 28 28" aria-hidden="true"><path d="M3 25.5h22M5 13.5V3.8M1.5 7.4 5 3.8 8.5 7.4"/><circle cx="16.8" cy="4" r="2.3"/><path d="m9 12 5.3-3.4 4.2 1.9 5-5.4M14.3 8.6l-.8 7.2 6.3-2.3 4.2 4.9m-10.5-2.6-3.8 5.1L4 18.7"/></svg>
 <span>跳跃</span></button>
@@ -40,11 +51,12 @@
 <h2>回到 2001 年</h2>
 <section id="controlsInfo">
 <h3>第一人称漫游</h3>
-<p><strong>电脑</strong>　点击场景或按 F 锁定鼠标，移动鼠标转向。WASD 或方向键默认跑动，室内外同速。按住 Shift 慢走，空格键跳跃，滚轮变焦。按 Esc 释放鼠标。</p>
-<p><strong>手机</strong>　左半屏轻推慢走，推满摇杆快跑。右半屏滑动转向，双指在右边捏合变焦。点右侧「跳跃」可以原地跳，也能边跑边跳。</p>
+<p><strong>电脑</strong>　点击场景或按 F 锁定鼠标，移动鼠标转向。WASD 或方向键移动，室内外同速。按住 Shift 向前冲刺，C 或 Ctrl 蹲下，空格键跳跃，滚轮变焦。按 Esc 释放鼠标。</p>
+<p><strong>手机</strong>　左半屏摇杆移动，向前推满冲刺，点「蹲下」切换姿势。右半屏滑动转向，双指在右边捏合变焦。点右侧「跳跃」可以原地跳，也能边跑边跳。</p>
+<p><strong>空校练习</strong>　按 G 或点右上角准星装备、收起 PAC-9。左键点射或按住连发，右键按住瞄准，R 换弹。无法锁定鼠标时可拖动转向，按住 Enter 开火。手机按住「开火」拖动跟瞄，点「瞄准」切换。收起时清除弹痕、补满弹药并恢复人物设置。</p>
 <div class="adjust"><label for="sensitivity">转向灵敏度</label><output id="gain" for="sensitivity">100%</output><button id="resetLook">恢复默认</button></div>
 <input type="range" min="25" max="250" step="5" value="100" id="sensitivity">
-<label class="comfort"><input type="checkbox" id="steadyView"><span><strong>稳定镜头</strong>关闭脚步起伏、侧倾和落地回弹，保留台阶缓冲。</span></label>
+<label class="comfort"><input type="checkbox" id="steadyView"><span><strong>稳定镜头</strong>关闭脚步起伏、侧倾和落地回弹，保留台阶缓冲与瞄准动作。</span></label>
 </section>
 <div id="overviewSlot"><span>按 7 查看低分辨率鸟瞰，点底栏地点返回地面。</span></div>
 <button id="expose"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>保存当前画面</button>
