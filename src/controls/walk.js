@@ -63,31 +63,28 @@ dirty=true
 // Exact foot contacts are owned by move(). The camera can settle independently
 // without changing collision queries, the current storey or a preset viewpoint.
 const strideState={vx:0,vz:0,phase:0,weight:0,run:0,lean:0,offset:0,lift:0,buffer:0};
-let steadyView=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let steadyView=true;
 function resetStride(){
  const s=strideState;
  s.vx=s.vz=s.phase=s.weight=s.run=s.lean=s.offset=s.lift=s.buffer=0;
  dirty=true
 }
-function indoorPace(){
- if(mode!=='walk')return true;
- const {x,z}=pos;
- return (x>-28.2&&x<12.3&&z>=-28.1&&z<10.4)||
-        (x< -34&&z> -8&&z<29.42)||passageY(x,z,0)!==null||
-        westHeight(x,z)!==null||lectureHeight(x,z,0)!==null
-}
-// A bounded change of velocity makes a quick tap useful at a narrow door.
-// Resolve the actual displacement before advancing the stride (no walking in place).
-function strideStep(dt,side,forward,fast){
+// The same wish speed applies outdoors, in a classroom and on any flight.
+// Fall back to the walking pace only on an explicit precision input.
+const pace={run:5.6,walk:2.5,accel:70,brake:98,counter:145,air:9};
+function strideStep(dt,side,forward,slow){
  const s=strideState,airborne=jumpState.active;
  const wasDirty=dirty,settling=s.offset||s.lift||s.run||s.weight||s.lean;
  const x=pos.x,z=pos.z,eye=pos.y+jumpState.h,co=Math.cos(yaw),si=Math.sin(yaw);
  const input=side!==0||forward!==0;
- const indoors=indoorPace(),walk=indoors?1.95:3.6;
- const target=walk*(fast?1.65:1)*(1+.16*Math.min(forward,0));
- const dx=(co*side+si*forward)*target-s.vx,dz=(si*side-co*forward)*target-s.vz;
+ const target=slow?pace.walk:pace.run;
+ const wantX=(co*side+si*forward)*target,wantZ=(si*side-co*forward)*target;
+ const dx=wantX-s.vx,dz=wantZ-s.vz;
  const change=Math.hypot(dx,dz);
- const rate=airborne?9:!input?(indoors?36:46):indoors?21:31;
+ // Reversing direction arrests the old motion faster than releasing the key.
+ // In flight preserve takeoff momentum while allowing limited steering.
+ const reverse=wantX*s.vx+wantZ*s.vz< -1e-6;
+ const rate=airborne?(input?pace.air:0):!input?pace.brake:reverse?pace.counter:pace.accel;
  const scale=change>rate*dt?rate*dt/change:1;
  const vx=s.vx+dx*scale,vz=s.vz+dz*scale;
  if(vx||vz||s.vx||s.vz)move((s.vx+vx)*dt*.5,(s.vz+vz)*dt*.5);
@@ -111,10 +108,10 @@ function strideStep(dt,side,forward,fast){
  s.lift=(s.lift-w*term*dt)*decay;
  if(Math.abs(s.offset)<.00005&&Math.abs(s.lift)<.001)s.offset=s.lift=0;
  const walking=!steadyView&&!airborne&&speed>.06;
- const follow=1-Math.exp(-13*dt),run=walking&&fast?clamp((speed/walk-1)/.65,0,1):0;
+ const follow=1-Math.exp(-13*dt),run=walking?clamp((speed-pace.walk)/(pace.run-pace.walk),0,1):0;
  s.run+=(run-s.run)*(1-Math.exp(-8*dt));
- s.weight+=((walking?Math.min(1,speed/walk):0)-s.weight)*follow;
- s.lean+=((walking?clamp((ax*co+az*si)/(dt*walk),-1,1):0)-s.lean)*follow;
+ s.weight+=((walking?Math.min(1,speed/pace.walk):0)-s.weight)*follow;
+ s.lean+=((walking?clamp((ax*co+az*si)/(dt*pace.run),-1,1):0)-s.lean)*follow;
  if(walking)s.phase=(s.phase+pi*distance/(.56+.19*speed+.22*s.run))%tw;
  if(s.weight<.001&&!walking)s.weight=s.phase=0;
  if(s.run<.001&&!run)s.run=0;
@@ -135,10 +132,10 @@ function advanceWalk(dt){
   return
  }
  if(!forward&&!side&&!s.vx&&!s.vz&&!s.offset&&!s.lift&&!s.weight&&!s.run&&!s.lean&&!jumpState.active)return;
- const den=Math.max(1,Math.hypot(side,forward)),fast=keys.ShiftLeft||keys.ShiftRight||stickRun;
+ const den=Math.max(1,Math.hypot(side,forward)),slow=keys.ShiftLeft||keys.ShiftRight;
  // Limit the physics interval even on a slow frame. Draw just once afterwards.
  const n=Math.max(1,Math.ceil(dt*120-1e-8));
- for(let j=0;j<n;j++)strideStep(dt/n,side/den,forward/den,fast)
+ for(let j=0;j<n;j++)strideStep(dt/n,side/den,forward/den,slow)
 }
 function placeWalkingCamera(){
  const s=strideState;

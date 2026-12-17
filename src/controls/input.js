@@ -81,7 +81,7 @@ document.addEventListener('pointerlockchange',()=>{
  if(on){
   lockedSince=performance.now();
   if(document.activeElement instanceof HTMLElement)document.activeElement.blur();
-  msg('WASD 移动　·　空格跳跃　·　Shift 加速　·　Esc 返回菜单')
+  msg('WASD 移动　·　空格跳跃　·　Shift 慢走　·　Esc 返回菜单')
  }else{
   clearMove();body.classList.remove('hidden');
   if(liveWalk()&&!document.hidden)msg('已释放鼠标　·　点击画面继续漫游')
@@ -109,7 +109,7 @@ function dragStick(e){
  const distance=Math.hypot(dx,dy),norm=Math.max(distance,1),scale=Math.min(1,r/norm);
  const amount=clamp((distance/r-.105)/.895,0,1);
  speedX=amount*dx/norm;speedY=-amount*dy/norm;
- stickRun=speedY>.60&&-dy>(stickRun?1.23:1.53)*r;
+ stickRun=amount>=(stickRun?.91:.99);
  stick.classList.toggle('running',stickRun);
  thumb.style.transform='translate('+dx*scale+'px,'+dy*scale+'px)'
 }
