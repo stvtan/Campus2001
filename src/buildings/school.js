@@ -299,7 +299,7 @@ function wings(p){
  let l=-d+2.17,r=d-(front?2.17:.19),start=west?6.11:0;
 
  if(!f&&field&&i===1){
-   // Keep this bay separate so the unverified ground passage can be compared in place.
+   // The first-floor opening is aligned with the landing at the bend.
    run(1.87,3.57,l,r,ivory,0,northBay.left);
    run(1.87,3.57,l,r,ivory,northBay.right);
    buildCrossing(q,0);
@@ -363,8 +363,19 @@ function wings(p){
  for(let j=0;j<count;j++){
  let t=a0+(j+.5)*w;
  if(!f&&pass&&Math.abs(t-5.8)<3.8)continue;
- if(!f&&field&&i===1&&t+w*.47>northBay.left&&t-w*.47<northBay.right)continue;
- if(pitch&&first&&j<2&&f){
+ if(!f&&field&&i===1){
+  const halfWidth=(rail&&j%2) ? .72 : w*.47;
+  if(t+halfWidth>northBay.left&&t-halfWidth<northBay.right)continue
+ }
+ if(!f&&pitch&&(i>0||t>courtFlight.west)){
+  // Cills and door thresholds follow the raised gallery, not the courtyard.
+  const top=i?courtFlight.level:galleryTop(t);
+  if(j%2&&(i||t>=courtFlight.westTop)){
+   const bay=group(q,t,top,fac-.059,pi);
+   bay.scale.y=(H-.19-top)/2.5;
+   frontDoor(bay,0,0,0,0,0)
+  }else windowAt(q,t,top+1.29,fac-.08,Math.min(2.56,w*.62),1.49,pi,(i+j)%4)
+ }else if(pitch&&first&&j<2&&f){
   // Darker recessed end of the gallery before the corner stair.
   box(q,t,y+1.81,fac-.061,w+.015,3.255,.053,0x656965);
   if(j===1)windowAt(q,t+.27,y+1.91,fac-.131,2.32,1.94,pi,3);
@@ -379,7 +390,7 @@ function wings(p){
  for(let j=0;j<=count*2;j++){
  let t=a0+(b0-a0)*j/(2*count);
  if(!f&&pass&&Math.abs(t-5.8)<3.55)continue;
- if(!f&&field&&i===1&&Math.abs(t-northBay.u)<northBay.half+.24)continue;
+ if(!f&&pitch&&(i||t>=courtFlight.west))continue;
  if(pitch){
   if(j===0&&first||j===2*count&&last||!f&&j%4===0)
    box(q,t,y+1.84,outer+.61,.371,H,.41,ivory);
@@ -412,6 +423,7 @@ function wings(p){
  }
  }
  stretch(backLine,6,5.94,0);stretch(frontLine,6,5.75,1);
+ buildCourtSteps(p);
  // The field stair has two flat returns and one curved glazed corner.
  // Its north wall ends before the passage through the teaching block.
  {

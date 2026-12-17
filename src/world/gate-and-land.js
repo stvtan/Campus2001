@@ -202,19 +202,22 @@ function land(){
   floor(p,-8.8,-.015,-8.9,76,19.36,slate);
   floor(p,-17.3,-.008,-8.82,7.2,39.8,pathTile);
   floor(p,-21.93,-.018,-22.54,60.5,12.42,ash);
-  floor(p,11.44,-.013,-87.7,5.64,119.65,pathTile);
-  for(let x of [8.71,14.16])box(p,x,-.003,-87.7,.101,.018,119.74,0xb7aa93);
-  floor(p,30.68,-.014,-89.19,32.7,7.87,slate);
-  floor(p,18.85,-.019,-119,8.02,56.5,slate);
-  floor(p,31.25,-.015,-41.57,33.2,5.3,pathTile);
+  const sports=group(p,0,fieldRise,0);
+  const length=southApron.top+147.53,mid=southApron.top-length/2;
+  floor(sports,11.44,.006,mid,5.64,length,pathTile);
+  for(let x of [8.71,14.16])box(sports,x,.008,mid,.101,.018,length,0xb7aa93);
+  floor(sports,30.68,.006,-89.19,32.7,7.87,slate);
+  floor(sports,18.85,.006,-119,8.02,56.5,slate);
+  floor(p,29.04,-.012,-35.53,39.2,14.86,pathTile);
   // White capped, low garden beds. Clear gaps retain access to the running lanes.
   function bed(x,z,w,d){
+    const p=group(scene,0,fieldY(x,z),0);
     box(p,x,.118,z,w,.287,d,redtile);
     box(p,x,.266,z,w+.06,.089,d+.061,0xd9d2bc);
     box(p,x,.323,z,w-.21,.034,d-.21,0x71804e)
   }
-  bed(-19,12.3,10,5);bed(5.8,14,3,3.5);bed(30,-46,22,3);
-  for(let [a,b] of [[-135,-117],[-113,-92],[-88,-56],[-52,-43]])bed(7.65,(a+b)/2,1.4,b-a);
+  bed(-19,12.3,10,5);bed(5.8,14,3,3.5);bed(32,-46,18,3);
+  for(let [a,b] of avenueBeds)bed(7.65,(a+b)/2,1.4,b-a);
   // Low vine trellis running along the east courtyard.
   for(let i=0;i<3;i++){
     let x=8.5+i*3.1;

@@ -91,9 +91,9 @@ function frontDoor(p,x,y,z,f,j){
  box(g,0,.576,.10,.873,.87,.022,0x3c544e);
  box(g,-.435,.94,.123,.061,.204,.051,0xa8a295);cyl(g,-.435,.959,.189,.046,.046,.077,0xb69970,9).rotation.x=pi/2
 }
-// Estimated from the two different stair flights in the later courtyard photos.
+// The forecourt flight is the V24 estimate. The photographed long flight faces the basketball courts.
 // Positive run points out of the building. The last tread meets the lower paving.
-const forecourt={level:.98,count:7,run:.31,edge:3.698,inner:-3.50,innerCount:6};
+const forecourt={level:.60,count:4,run:.318,edge:3.698,inner:-4.29,innerCount:3};
 const portal={level:.45,count:3,run:.36,edge:11.14};
 function treadTop(flight,i){return flight.level*(1-i/flight.count)}
 function buildFoyer(p){
@@ -152,13 +152,9 @@ function buildFoyer(p){
  }
  for(let z of [-7.82,-11.97,-15.98])box(p,-.35,3.425,z,5.17,.226,.235,0xd9d7cb);
  slab(-2.95,-1.62,-1.36,1.25,.6,.45);
- // The portal, office passage and front gallery are at three distinct levels.
- slab(-28,-2.61,1.25,forecourt.edge,high,high);
- for(let i=0;i<3;i++){
-  const x=-1.62-(i+1)*.33,top=lobby+(high-lobby)*(i+1)/3;
-  slab(x,x+.33,1.25,forecourt.edge,top,top);
-  for(const d of [.04,.07])box(p,x+.33-d,top+.002,2.47,.013,.005,2.33,base)
- }
+ // One rise from the portal to the front gallery, flush with the office walk.
+ slab(-28,-1.62,1.25,forecourt.edge,high,high);
+ for(const d of [.04,.07])box(p,-1.62-d,high+.002,2.47,.013,.005,2.33,base);
  slab(-12,-8,forecourt.inner,1.25,high,high);
  for(let i=0;i<forecourt.innerCount;i++){
   const z=forecourt.inner-i*forecourt.run,t=high-(high-.15)*i/forecourt.innerCount;

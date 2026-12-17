@@ -33,27 +33,17 @@ function northStrip(x,z,w){
  }
  return false
 }
-let trialPassage=false;
+let crossingOpen=true;
 function setPassage(open){
- trialPassage=open;
+ crossingOpen=open;
  scene.traverse(o=>{if(o.userData.infill)o.visible=!open});
  if(renderer)renderer.shadowMap.needsUpdate=true;
  dirty=true
 }
 function buildCrossing(q,f){
+ if(!f)return buildGroundCrossing(q);
  // On the upper floor q already includes frontSurface(1).
- const g=group(q,northBay.u,f?0:lecture.base,0),w=2*northBay.half;
- if(!f){
-  const infill=group(g);
-  box(infill,0,1.713,1.01,w+.005,3.426,9.53,ivory);
-  windowAt(infill,0,1.78,5.84,1.99,1.89,0,2);
-  windowAt(infill,0,1.77,-3.84,1.91,1.79,pi,1);
-  infill.traverse(o=>{if(o.isMesh)o.userData.infill=true});
-  for(const s of [-1,1]){
-   box(g,s*(w/2+.044),1.72,1.015,.09,3.44,9.59,ivory);
-   box(g,s*(w/2-.01),.54,1.015,.04,1.08,9.36,0x93afa2)
-  }
- }
+ const g=group(q,northBay.u,0,0),w=2*northBay.half;
  box(g,0,.005,0,w,.012,11.87,hallStone());
  for(const z of [-3.61,1,5.72]){
   box(g,0,3.265,z,w,.36,.26,ivory);
@@ -284,10 +274,15 @@ function buildLecture(p){
 // Keep both floors on the same footprint. Walking under the bridge never
 // inherits the upper glazing or the height of the tiered room.
 function northWalk(x,z,f){
- if(x<20||x>46||z< -38||z>12.6||f>1)return null;
+ if(x<2.8||x>46||z< -42||z>12.6||f>1)return null;
+ if(f&&x<20)return null;
  const [u,v]=pitchLocal(1,x,z),a=Math.abs(u-northBay.u);
- if(a<northBay.half+.21&&v<=6.29&&v>=(f?-3.91:-6.34)){
-  return (f===1||trialPassage)&&a<northBay.half-.32
+ if(!f){
+  const y=courtSurface(x,z);
+  if(y!==null)return y!==false
+ }
+ if(a<northBay.half+.21&&v<=6.29&&v>=(f?-3.91:-4.14)){
+  return (f===1||crossingOpen||Math.abs(v-5.63)>.43)&&a<northBay.half-.32
  }
  const [t,d]=sideUV(x,z),L=lecture;
  if(Math.abs(t-L.doorT)<1.36&&d>=-1.23&&d<.46)
@@ -330,12 +325,16 @@ function onLectureStair(x,z){
  return t>=lecture.stairStart&&t<=stairEnd()&&d>=lecture.outer&&d<=lecture.inner
 }
 function lectureHeight(x,z,f){
- if(x<20||x>46||z< -38||z>12.6||f>1)return null;
+ if(x<2.8||x>46||z< -42||z>12.6||f>1)return null;
+ if(f&&x<20)return null;
  const L=lecture,[u,v]=pitchLocal(1,x,z),[t,d]=sideUV(x,z);
  if(onLectureStair(x,z))
   return L.base+(L.floor-L.base)*Math.min(L.count,1+Math.floor((t-L.stairStart)/L.step))/L.count;
  if(!f){
-  if(northStrip(x,z,L.half+.14)||trialPassage&&Math.abs(u-northBay.u)<L.half&&Math.abs(v)<=5.94||
+  const y=courtSurface(x,z);
+  if(typeof y==='number')return y;
+  if(Math.abs(u-northBay.u)<northBay.half&&v>=-4.14&&v<5.94)return crossingTop(v);
+  if(northStrip(x,z,L.half+.14)||
     z<-.17&&d>=0&&z>=nose&&(z-nose)*sideX+(x-mx)*sideZ>=0)return L.base;
   return null
  }
@@ -347,7 +346,7 @@ function lectureHeight(x,z,f){
 }
 function lectureStep(f){
  const {x,z}=pos;
- if(x<20||z< -38||z>12.6||f>1)return false;
+ if(x<2.8||z< -42||z>12.6||f>1)return false;
  const [t]=sideUV(x,z);
  if(onLectureStair(x,z)){
   f=t>=(lecture.stairStart+stairEnd())/2?1:0;

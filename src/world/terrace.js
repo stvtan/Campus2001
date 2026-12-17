@@ -1,34 +1,44 @@
-// Raised athletic terrace. West stairs are anchored to the sprint lanes in the north-facing school photograph.
-// The heights and the connections at the other sides are estimates.
+// Both sports grounds are on the same terrace. Only its south edge drops
+// to the teaching block. The absolute height and ramp length are estimates.
 const fieldRise=1.42;
-const fieldAccess=[
- // Upper landing x,z. Last flag means descending east instead of south.
- [-40.8,-23.8,1.53,0],[0,-32.97,2.18,0],
- [6.65,-54,1.68,1],[6.65,-90,1.68,1],[6.65,-115,1.68,1]
-];
+const southApron={x:6.65,top:-43,bottom:-35.72,right:22.8,end:26.62};
+const fieldAccess=[[-40.8,-23.8,1.53],[0,-32.97,2.18]];
+const avenueBeds=[[-135,-117],[-113,-92],[-88,-56],[-52,-43]];
+function slopeEdge(z){
+ const a=southApron;
+ return a.right+(a.end-a.right)*clamp((z-a.top)/(a.bottom-a.top),0,1)
+}
 function insideField(x,z){
- return x>=-54.8&&x<=6.65&&z>=-150.9&&z<=(x < -10?-23.8:Math.abs(x)<2.18?-32.97:-30)
+ return x>=-54.8&&x<=49.4&&z>=-150.9&&z<=(x>southApron.x?southApron.top:x< -10?-23.8:Math.abs(x)<2.18?-32.97:-30)
 }
 function fieldY(x,z){
  if(insideField(x,z))return fieldRise;
- for(let [X,Z,w,e] of fieldAccess){
-  let t=e?x-X:z-Z,u=e?Z-z:x-X;
-  if(Math.abs(u)<=w&&t>=0&&t<=2.97)return fieldRise*(1-t/2.97);
+ const a=southApron;
+ if(z>a.top&&z<a.bottom&&x>a.x&&x<=slopeEdge(z))return fieldRise*(a.bottom-z)/(a.bottom-a.top);
+ for(const [X,Z,w] of fieldAccess){
+  const t=z-Z;
+  if(Math.abs(x-X)<=w&&t>=0&&t<2.97)return fieldRise*(9-Math.floor(t/.33))/9
  }
  return 0
 }
 function fieldStop(x,z){
- if(x>10.1||z> -20.35)return false;
- if(Math.abs(z+25.45)<.51&&[-35.5,-28.5,-21.5,-14.5].some(c=>Math.abs(x-c)<3.08))return true;
- for(let [X,Z,w,e] of fieldAccess){
-  let t=e?x-X:z-Z,b=Math.abs(e?z-Z:x-X);
-  if(t>=-.4&&t<=3.28&&Math.abs(b-w)<.37)return true
+ if(z> -20.35)return false;
+ const a=southApron;
+ // The boards and raised beds sit between the two level playing surfaces.
+ if(x>=6.71&&x<=8.64&&avenueBeds.some(([l,r])=>z>l-.30&&z<r+.30))return true;
+ if(x>a.x+.36){
+  if(Math.abs(z-a.top)<.32&&x>a.right-.30)return true;
+  if(z>=a.top&&z<a.bottom+.18&&Math.abs(x-slopeEdge(z))<.33)return true;
+  return false
  }
- // Retaining wall and fence line, minus the five landings.
+ if(Math.abs(z+25.45)<.51&&[-35.5,-28.5,-21.5,-14.5].some(c=>Math.abs(x-c)<3.08))return true;
+ for(let [X,Z,w] of fieldAccess){
+  if(z-Z>=-.4&&z-Z<=3.28&&Math.abs(Math.abs(x-X)-w)<.37)return true
+ }
  if(x<= -9.72&&Math.abs(z+23.8)<.43&&Math.abs(x+40.8)>1.16)return true;
  if(Math.abs(x+10)<.39&&z>=-30.35&&z<=-23.52)return true;
  if(x>=-10.32&&x<=7&&Math.abs(z+30)<.37&&Math.abs(x)>1.81)return true;
- if(Math.abs(x-6.65)<.37&&z<=-29.72&&Math.min(Math.abs(z+115),Math.abs(z+90),Math.abs(z+54))>1.31)return true;
+ if(Math.abs(x-a.x)<.37&&z<=-29.72&&z>=a.top-.27)return true;
  return false
 }
 function raiseField(){
@@ -94,18 +104,36 @@ function raiseField(){
  edge(-10,-23.8,-10,-30);
  edge(-10,-30,-2.18,-30);
  edge(2.18,-30,6.65,-30);
- for(let [a,b] of [[-30,-52.32],[-55.68,-88.32],[-91.68,-113.32],[-116.68,-150.89]])edge(6.65,a,6.65,b);
+ // The path past the noticeboards and gym continues at track level.
+ const a=southApron;
+ const top=(a.top-150.9)/2;
+ box(g,(49.4+a.x)/2,(h-.16)/2,top,49.4-a.x,h+.12,a.top+150.9,ash);
+ floor(g,(49.4+a.x)/2,h,top,49.4-a.x,a.top+150.9,pathTile);
+ edge(a.x,-30,a.x,a.top);
+ edge(a.right,a.top,49.35,a.top);
+ // A single paved descent. The east kerb follows the diagonal to the steps.
+ const geo=new T.BoxGeometry(1,1,1),v=geo.attributes.position;
+ for(let j=0;j<v.count;j++){
+  const z=v.getZ(j)>0?a.bottom:a.top;
+  v.setXYZ(j,v.getX(j)<0?a.x:slopeEdge(z),v.getY(j)<0?-.05:z===a.top?h:0,z)
+ }
+ geo.computeVertexNormals();mesh(g,geo,pathTile);
+ for(let j=0;j<=7;j++){
+  const z=a.top+j*(a.bottom-a.top)/7,y=h*(1-j/7);
+  box(g,slopeEdge(z),y+.47,z,.062,1.05,.062,blue)
+ }
+ for(const dy of [.08,.52,1])rod(g,a.right,h+dy,a.top,a.end,dy,a.bottom,.032,bar);
  // Reproduce the narrow transverse strip at the end of the west straight.
  floor(g,-34,h+.021,-29.34,40,.91,0xa26452);
  for(let z of [-29.79,-28.89])floor(g,-34,h+.025,z,40,.044,0xeadfcb);
- for(let [x,z,w,e] of fieldAccess){
-  let q=group(g,x,0,z,e?pi/2:0);
+ for(let [x,z,w] of fieldAccess){
+  let q=group(g,x,0,z);
   for(let i=0;i<9;i++){
    let t=i*.33+.165,y=h*(9-i)/9;
    box(q,0,(y-.07)/2,t,2*w,y+.07,.33,0xbcb8ab);
    box(q,0,y-.02,t+.016,2*w,.04,.34,rim);
    box(q,0,y+.003,t+.1,2*w-.02,.008,.044,0x6b726e);
-   if(!e)for(let s of [-1,1]){
+   for(let s of [-1,1]){
     box(q,s*(w-.26),y+.004,t,.34,.01,.31,0x64635e);
     box(q,s*(w-.26),y-.083,t+.166,.34,.117,.013,0x545853);
    }
@@ -116,10 +144,6 @@ function raiseField(){
     box(q,w*s,y+.46,t,.067,1.09,.066,blue);
    }
    for(let y of [.48,1])rod(q,w*s,y+h,0,w*s,y,2.97,.034,bar,8);
-   if(e)for(let j=0;j<9;j++){
-    let y=h*(9-j)/9;
-    box(q,w*s,(y-.07)/2,j*.33+.165,.13,y+.07,.33,tile)
-   }
   }
  }
  seed0=oldSeed

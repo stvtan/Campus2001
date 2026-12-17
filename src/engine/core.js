@@ -35,7 +35,7 @@ function tiledUV(g,m){if(!m.userData?.len)return;const a=g.attributes.position,b
 function batch(){
 unwrapDaylight();
 const packets=new Map(),trash=new Set(),merged=new T.Group();const white=new T.Color(1,1,1);let selector=0;
-scene.traverse(o=>{if(!o.isMesh||!o.visible)return;let geo=o.geometry;trash.add(geo);
+scene.traverse(o=>{if(!o.isMesh||(!o.visible&&!o.userData.infill))return;let geo=o.geometry;trash.add(geo);
 let list=Array.isArray(o.material)?geo.groups:[{start:0,count:geo.index?.count||geo.attributes.position.count}];
 for(let part of list){let m=Array.isArray(o.material)?o.material[part.materialIndex]:o.material;if(!m)continue;
 let simple=solids.get(m.color?.getHex())===m&&!m.map&&!m.transparent&&!m.vertexColors&&m.side===T.FrontSide;
@@ -57,7 +57,7 @@ if(norm[j*3+1]<-.55)strength*=.49;
 }col[j*3]=strength*.985;col[j*3+1]=strength;col[j*3+2]=Math.min(1,strength+.015)
 }else clr.toArray(col,j*3)}}
 for(let i=part.start;i<part.start+part.count;i++)idx[v++]=u+(g.index?g.index.getX(i):i);u+=P.count}
-let g=new T.BufferGeometry();for(let [name,buf,dim] of [['position',pos,3],['normal',norm,3],['bounceUV',unlit,2],['uv',uv,2],['color',col,3]])if(buf)g.setAttribute(name,new T.BufferAttribute(buf,dim));g.setIndex(new T.BufferAttribute(idx,1));tiledUV(g,m);let out=mesh(merged,g,m);out.userData.kid=items[0][0].userData.kid;out.userData.infill=items[0][0].userData.infill;out.castShadow=cast&&m!==groundGlaze;out.receiveShadow=rec;selector+=ni/3}
+let g=new T.BufferGeometry();for(let [name,buf,dim] of [['position',pos,3],['normal',norm,3],['bounceUV',unlit,2],['uv',uv,2],['color',col,3]])if(buf)g.setAttribute(name,new T.BufferAttribute(buf,dim));g.setIndex(new T.BufferAttribute(idx,1));tiledUV(g,m);let out=mesh(merged,g,m);out.userData.kid=items[0][0].userData.kid;out.userData.infill=items[0][0].userData.infill;if(out.userData.infill)out.visible=!crossingOpen;out.castShadow=cast&&m!==groundGlaze;out.receiveShadow=rec;selector+=ni/3}
 scene.clear();scene.add(merged);for(let g of trash)g.dispose();caches.clear();console.log('Campus geometry',selector,'triangles',packets.size,'batches')
 }
 const shadeMap=paint(128,128,(c,w,h)=>{let g=c.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(29,24,17,.65)');g.addColorStop(.53,'rgba(36,30,26,.31)');g.addColorStop(1,'rgba(30,36,27,0)');c.fillStyle=g;c.fillRect(0,0,w,h)});

@@ -100,7 +100,7 @@ function tree(p,x,y,z,h,n=0,fan=1){
  }
  shade(p,x,y+.016,z,h*.83,h*.71);
  shade(p,x,y+.017,z,1.44,1.27);
- if(y<.01||Math.abs(y-1.42)<.1)treePit(p,x,y,z,h)
+ if(y<.01||Math.abs(y-fieldRise)<.1)treePit(p,x,y,z,h)
 }
 function treePit(p,x,y,z,h){
  let g=group(p,x,y,z),r=h*.039+.147;
@@ -246,7 +246,7 @@ function gardenAccents(p){
 // Obstructions use eye height to separate exterior, stepped seating and upper galleries.
 const lifeBounds=[],lifeBeds=[];
 function lifeBlocked(x,z,y=1.68){
- if(y<3)for(let b of lifeBeds)if(x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])return true;
+ if(y-fieldY(x,z)<3)for(let b of lifeBeds)if(x>b[0]&&x<b[1]&&z>b[2]&&z<b[3])return true;
  for(let a of haveActors?lifeBounds:lifeBounds.slice(0,actorStart))if(Math.abs(x-a[0])<a[2]&&y>a[3]&&y<a[4]&&(x-a[0])**2+(z-a[1])**2<a[2]*a[2])return true;
  return false
 }
@@ -262,22 +262,22 @@ function flora(){
  }
  function bed(x1,x2,z1,z2){lifeBeds.push([x1-.2,x2+.2,z1-.2,z2+.2])}
  // Four elongated planters and the avenue between the gym and the track.
- for(let [a,b] of [[-135,-117],[-113,-92],[-88,-56],[-52,-43]]){
+ for(let [a,b] of avenueBeds){
    bed(6.95,8.35,a,b);
    let n=Math.ceil((b-a)/6.95);
    for(let i=0;i<n;i++)plant(7.30,a+(i+.5)*(b-a)/n,5.1+rand()*1.49,i%3,.34,.91);
-   row(7.29,a+.6,7.29,b-.6,Math.ceil((b-a)/1.09),.59,.59)
+   row(7.29,a+.6,7.29,b-.6,Math.ceil((b-a)/1.09),fieldRise+.59,.59)
  }
  for(let z of [-127,-120,-103,-95])plant(17.52,z,6.24+rand()*1.91,3);
  for(let z of [-77,-68.5,-60.4,-52,-45.9])plant(48.86,z,6.8+rand()*1.7,0);
  for(let x of [24,29.9,42.7])plant(x,-88.72,4.71+rand(),1,0,.82);
- bed(19,41,-47.5,-44.5);
- for(let x of [20.8,27.4,34.3,39.4])plant(x,-46,6.3+rand()*1.22,0,.34);
- row(19.46,-45.35,40.3,-45.35,24,.71,.81);
+ bed(23,41,-47.5,-44.5);
+ for(let x of [24.1,29.4,34.3,39.4])plant(x,-46,6.3+rand()*1.22,0,.34);
+ row(23.46,-45.35,40.3,-45.35,24,fieldRise+.71,.81);
  for(let x of [-46,-38,-31,-23,-15,-8,2,10,19])plant(x,-149.93+rand()*.47,5.96+rand()*2.8,3);
  for(let z of [-133,-116,-104,-69,-45])plant(-54.23,z,7.2+rand()*1.7,3);
  for(let x of [-49,-44.7,-35,-28,-21])plant(x,-27.62,4.88+rand()*1.5,0);
- for(let [x,z] of [[-31,-15],[-23,-14],[-12,-15],[27,-36],[28.32,-40.4],[46,-37],[46,-14],[46,-4],[45.9,1.1],[39,14],[30,19]])plant(x,z,6+rand()*1.4,1);
+ for(let [x,z] of [[-31,-15],[-23,-14],[-12,-15],[30.58,-37],[29.92,-40.4],[46,-37],[46,-14],[46,-4],[45.9,1.1],[39,14],[30,19]])plant(x,z,6+rand()*1.4,1);
  // The two front garden beds frame the uninterrupted view from the road.
  bed(-24,-14,9.8,14.8);bed(4.3,7.3,12.25,15.75);
  plant(-21.55,12.4,7.32,1,.34);plant(-16,12,6.45,0,.34);

@@ -16,8 +16,7 @@ function entryHeight(x,z){
  if(x> -5.33&&x< -2.47&&z>3.625&&z<3.708)return high;
  if(x> -12&&x< -8&&z>=edge&&z<=edge+count*run)
   return treadTop(forecourt,Math.floor((z-edge)/run));
- if(x>=-28&&x< -1.62&&z>=1.25&&z<=edge)
-  return lobby+(high-lobby)*clamp(Math.ceil((-1.62-x)/.33),0,3)/3;
+ if(x>=-28&&x< -1.62&&z>=1.25&&z<=edge)return high;
  if(z<=-1.36&&z>=-5.46&&x>=-2.95&&x<=.86)return .60;
  if(z<=-5.46&&z>=-16.16&&x>=-2.94001&&x<=2.97){
   if(z<=-11.735||x>=-1.62)return .60;
@@ -222,7 +221,8 @@ function passageY(x,z,f){
  let [u,v]=bLocal(x,z);
  if(u-bm*v<-.141||v>5.91||v< -5.84)return null;
  const a=frontSurface(f),d=wy+H*f-a;
- return a+d*clamp((-v-3.57)/(f?1.884:.314)+1,0,1)
+ const n=bridgeSteps(f);
+ return a+d*clamp(n-Math.floor((v+3.57)/.314),0,n)/n
 }
 function transferFloor(){
  const f=seamFloor(),h=passageY(pos.x,pos.z,f);

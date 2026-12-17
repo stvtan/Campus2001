@@ -2,6 +2,7 @@
 const bx=36.8033984,bz=4.2203511,ba=Math.atan2(-bz-2.05,bx-28),bc=Math.cos(ba),bs=Math.sin(ba),bm=Math.tan((ba-labAngle)/2),bl=Math.hypot(bx-28,bz+2.05);
 function bLocal(x,z){return [(x+bx)*bc+(z-bz)*bs,-(x+bx)*bs+(z-bz)*bc]}
 function bWorld(u,v){return [-bx+bc*u-bs*v,bz+bs*u+bc*v]}
+function bridgeSteps(f){return Math.max(1,Math.ceil((wy+f*H-frontSurface(f)-.0001)/.15))}
 function buildBridge(q,L,u,v,run){
  const {mint,lime,stone,tube,walnut,plywood,iron,brass}=westFin;
  const ink=0x395b53,trim=0x8b928e,grey=0x898984,sill=0xcac6ba;
@@ -45,7 +46,7 @@ function buildBridge(q,L,u,v,run){
   box(side,.09,.057,1.06,.037,.114,9.53,thin);
   box(side,0,h+.2,1,.152,1.77,9.55,lime);
   // The datum difference is taken up at the rear, leaving the main classroom door level.
-  const delta=Y-y,N=f?6:1;
+  const delta=Y-y,N=bridgeSteps(f);
   for(const [l,r] of [[0,.42],[1.98,L]]){
    run(y+(h+delta)/2,h+delta,-3.663,-3.486,lime,l,r);
    run(y+.518,1.036,-3.671,-3.473,mint,l,r);

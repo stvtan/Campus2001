@@ -169,7 +169,7 @@ function buildGrounds() {
   const screen=group(scene,0,fieldRise,0),green=0x34745f;
   const grid=new T.MeshStandardMaterial({color:0x285d49,alphaMap:netMask,side:T.DoubleSide,transparent:true,depthWrite:false});
   grid.forceSinglePass=true;
-  for(const [x,z,X,Z] of [[-10,-23.83,-10,-30],[-10,-30,-2.21,-30],[2.21,-30,6.65,-30],[6.65,-30,6.65,-52.29]]){
+  for(const [x,z,X,Z] of [[-10,-23.83,-10,-30],[-10,-30,-2.21,-30],[2.21,-30,6.65,-30],[6.65,-30,6.65,southApron.top]]){
     const L=Math.hypot(X-x,Z-z),n=Math.ceil(L/2.25),p=group(screen,x,0,z,-Math.atan2(Z-z,X-x));
     // In local coordinates, the wire mesh faces towards negative z on the field side.
     const d=-.062;

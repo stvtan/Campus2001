@@ -60,7 +60,7 @@ h=rostrumY(x,z)??h;h+=fieldY(x,z);
 if(passageY(x,z,0)!==null){pos.y=passageY(x,z,0)+1.68;dirty=true;return}
 if(westHeight(x,z)!==null){pos.y=1.68+westHeight(x,z);dirty=true;return}
 // Track short flights even if the player releases the key on a tread.
-if(h2!==null)pos.y=1.68+h;
+if(h2!==null||fieldY(x,z)>0||z<=southApron.bottom)pos.y=1.68+h;
 else pos.y+=(1.68+h-pos.y)*.48
 }
 dirty=true
@@ -69,7 +69,7 @@ function tick(ms){let dt=clamp((ms-prevTime)*.001,0,.089);prevTime=ms;
 if(!off&&started&&!document.querySelector('dialog[open]')){
 let f=speedY+(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),s=speedX+(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),den=Math.max(1,Math.hypot(s,f));
 if(mode==='air'){if(s||f){yaw+=s*dt;zoom(Math.exp(-.72*f*dt))}}
-else if(s||f){let v=(mode==='climb'||mode==='upper'||(mode==='walk'&&pos.z>=-5.71&&pos.z<12.2&&pos.x> -28&&pos.x<10.9)||mode==='hall'||mode==='stair'||mode==='wstair'||mode==='wdeck'||(pos.x< -34&&pos.z> -8&&pos.z<29.42)||(pos.x-mx)**2+(pos.z-mz)**2<65?1.94:4.35)*((keys.ShiftLeft||keys.ShiftRight||stickRun)?1.8:1)*dt/den;move((Math.sin(yaw)*f+Math.cos(yaw)*s)*v,(-Math.cos(yaw)*f+Math.sin(yaw)*s)*v)}
+else if(s||f){let v=(mode==='walk'&&courtSurface(pos.x,pos.z)!==null||mode==='climb'||mode==='upper'||(mode==='walk'&&pos.z>=-5.71&&pos.z<12.2&&pos.x> -28&&pos.x<10.9)||mode==='hall'||mode==='stair'||mode==='wstair'||mode==='wdeck'||(pos.x< -34&&pos.z> -8&&pos.z<29.42)||(pos.x-mx)**2+(pos.z-mz)**2<65?1.94:4.35)*((keys.ShiftLeft||keys.ShiftRight||stickRun)?1.8:1)*dt/den;move((Math.sin(yaw)*f+Math.cos(yaw)*s)*v,(-Math.cos(yaw)*f+Math.sin(yaw)*s)*v)}
 flyStep(dt);if(dirty)draw()
 }
 if(!off)requestAnimationFrame(tick)}

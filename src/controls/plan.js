@@ -104,3 +104,67 @@ $('wingClose').onclick=()=>$('wingPlan').close();
 $('wingGo').onclick=()=>goWing(6);
 $('wingSvg').onclick=e=>{if(e.target.hasAttribute('data-k'))goWing(+e.target.dataset.k)};
 
+
+// This diagram shares the model's X/Z coordinates (north up). The first-floor
+// court route is independent of the upper gallery and its floor selector.
+function showSiteRoute(){
+ clearMove();
+ const a=southApron,c=courtFlight,at=v=>pitchWorld(1,northBay.u,v);
+ const pts=path=>path.map(pair=>pair.join(',')).join(' ');
+ const teal='#126b64',oak='#aa512e',ink='#294742';
+ let svg='';
+ const patch=(path,fill,edge='#7f998b')=>{
+  svg+='<polygon points="'+pts(path)+'" stroke-width=".16" stroke="'+edge+'" fill="'+fill+'"/>'
+ };
+ const stroke=(path,color,width=.53,dash='')=>{
+  svg+='<polyline points="'+pts(path)+'" stroke="'+color+'" stroke-width="'+width+'" fill="none" stroke-dasharray="'+dash+'" stroke-linecap="round"/>'
+ };
+ const text=(x,z,name,size=2.25,color=ink,angle=0)=>{
+  svg+='<text transform="translate('+x+' '+z+') rotate('+angle+')" text-anchor="middle" font-weight="600" fill="'+color+'" font-size="'+size+'">'+name+'</text>'
+ };
+ const rect=(x,z,X,Z,color)=>patch([[x,z],[X,z],[X,Z],[x,Z]],color);
+ rect(-47,-75,5,-32,'#b3d2bd');rect(-39,-75,-4,-46,'#90c0a2');
+ for(const x of [15.3,32.1]){
+  rect(x,-75,x+15.8,-50,'#abd1be');rect(x+4.8,-57,x+11,-50,'#e7b19c')
+ }
+ for(const [l,r] of avenueBeds)if(r>=-76)rect(7,Math.max(-75,l),8.5,r,'#7d8d73');
+ text(-45,-70,'↑ 北');text(-21,-62,'足球场',3.6);text(31,-62,'篮球场',3.6);
+ stroke([[-30,-54],[19,-54]],teal,.85);
+ for(let x of [0,14])stroke([[x-1,-55],[x,-54],[x-1,-53]],teal);
+ text(-18,-49,'两场同高',2.7,teal);
+ patch([[a.x,a.top],[a.right,a.top],[a.end,a.bottom],[a.x,a.bottom]],'#e9dac1');
+ for(let i=0;i<3;i++){
+  const p=pitchParts[i],q=(u,v)=>pitchWorld(i,u,v);
+  patch([-5.94,5.94].map(v=>q(p.left*v,v)).concat([5.94,-5.94].map(v=>q(p.len-p.right*v,v))),'#d7ded9')
+ }
+ rect(-28,-7.8,12,3.7,'#d7ded9');rect(-3,-16.16,3,-7.8,'#cbd3c9');
+ rect(-12,-5.46,-8,3.7,'#fff7e2');
+ stroke([[-10,8],[-10,-11.8]],oak,.7);
+ text(-18.9,9,'前院台阶',2.2,oak);text(-20,-1.1,'教室');text(-12,-13,'内院');text(-20,-22,'西侧下阶',2.35,oak);
+ stroke([[-40.8,-32],[-40.8,-21]],oak,.8);
+ stroke([[-40.8,-21],[-33,-21]],oak,.46);
+ text(3,-21.4,'教学楼',2.65);
+ patch(musicFootprint(),'#cbd9ca');text(mx,6.8,'阶梯教室',2.15);
+ patch([...northSide(lecture.half),...northSide(-lecture.half).reverse()],'#a9cfcf');
+ patch([pitchWorld(1,northBay.left,-3.77),pitchWorld(1,northBay.right,-3.77),pitchWorld(1,northBay.right,5.94),pitchWorld(1,northBay.left,5.94)],'#fff7e2');
+ for(let j=0;j<c.count;j++){
+  const v=c.edge-j*c.run,b=pitchParts[1];
+  stroke([pitchWorld(1,c.left,v),pitchWorld(1,b.len-b.right*v,v),pitchWorld(2,c.right,v)],oak,.18)
+ }
+ stroke([[19,-54],at(-22),at(-14.23),at(-3.77)],oak,.76);
+ stroke([at(-3.77),northPath[0]],oak,.67,'1.05 .86');
+ stroke(northPath,teal,.61);
+ text(14.1,-38.6,'下坡',2.2,oak);text(19.8,-30.8,'长阶',2.2,oak);
+ text(40.21,-25.1,'推定出口',2.23,oak);text(30,-12.8,'北廊下',2.15,teal);
+ for(const [x,z] of [[19,-54],at(-14.23),at(-3.77),...northPath]){
+  svg+='<circle cx="'+x+'" cy="'+z+'" r=".76" fill="#fff" stroke="'+oak+'" stroke-width=".4"/>'
+ }
+ $('siteSvg').innerHTML=svg;
+ const stops=$('siteStops');stops.replaceChildren();
+ for(const [name,i,k] of [['两场之间',5,3],['下坡',5,4],['长阶',5,5],['台阶顶',5,6],['廊下',8,7],['北门',8,8],['前院',1,12]]){
+  const b=document.createElement('button');b.textContent=name;
+  b.onclick=()=>{$('sitePlan').close();jump(i,k)};stops.append(b)
+ }
+ $('sitePlan').showModal()
+}
+$('siteClose').onclick=()=>$('sitePlan').close();

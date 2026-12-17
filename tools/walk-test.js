@@ -23,7 +23,7 @@ function footing(x,z,y){
 function travel(f,points,last=f){
  mode=f===0?'walk':f===1?'hall':'upper';passageFloor=f;stairRun=null;
  const [X,Z]=points[0];
- const ground=lectureHeight(X,Z,f)??passageY(X,Z,f)??(f?frontSurface(f):entryHeight(X,Z)??0);
+ const ground=lectureHeight(X,Z,f)??passageY(X,Z,f)??(f?frontSurface(f):entryHeight(X,Z)??fieldY(X,Z));
  pos.set(X,1.68+ground,Z);
  for(const [x,z] of points.slice(1)){
   const dx=x-pos.x,dz=z-pos.z,n=Math.ceil(Math.hypot(dx,dz)/.071);
@@ -59,7 +59,7 @@ for(let f=0;f<=4;f++){
  assert.equal(nearRooms(-10,1.16,f),f===0);
  const pose=frontCheck(f);
  assert.equal(pose[0],frontCheck(0)[0]);assert.equal(pose[2],frontCheck(0)[2]);
- closeTo(pose[1],f?1.83+3.68*f:2.66);
+ closeTo(pose[1],f?1.83+3.68*f:2.28);
  // Cross the old notch along both axes, including at desk and head heights.
  for(let x of [-20.55,-18.42,-13.67]){
   footing(x,-6.94,frontSurface(f));
@@ -103,14 +103,14 @@ console.log('通过 · 五层矩形教室、东西双门、北窗视线、办公
 for(let j=0;j<60;j++)assert.ok(nearRooms(-10,1.5-j/10,0));
 assert.ok(entryHeight(-10,4.8)<entryHeight(-10,3));
 assert.ok(entryHeight(-10,-5.2)<entryHeight(-10,0));
-for(const [x,stair,n,top] of [[-10,forecourt,7,.98],[0,portal,3,.45]]){
+for(const [x,stair,n,top] of [[-10,forecourt,4,.60],[0,portal,3,.45]]){
  assert.equal(stair.count,n);
  for(let i=0;i<n;i++){
   const z=stair.edge+(i+.5)*stair.run,y=top*(n-i)/n;
   closeTo(entryHeight(x,z),y);footing(x,z,y)
  }
 }
-for(let i=0;i<6;i++){
+for(let i=0;i<forecourt.innerCount;i++){
  const z=forecourt.inner-(i+.5)*forecourt.run;
  footing(-10,z,entryHeight(-10,z))
 }
@@ -118,7 +118,7 @@ const crossGallery=[[0,14],[0,2.31],[-13.31,2.31],[-13.31,.41],[-20.55,.41],[-20
 travel(0,crossGallery);travel(0,crossGallery.reverse());
 const court=[[-10,8],[-10,-9]];
 travel(0,court);travel(0,court.reverse());
-console.log('通过 · 前院长阶、门厅短阶、一楼内院通道，踏面与脚下高度一致');
+console.log('通过 · 前院四级、门厅三级、一楼内院通道，踏面与脚下高度一致');
 const elbows=[[6.22,2.86],[6.22,3.56],[17.8,3.56],[17.8,8.6],[28.55,8.6]];
 const linkRoute=[[0,14],[0,2.18],[-3.27,2.18],[-3.27,6.86],[-4.52,6.86],[-4.52,2.86],...elbows];
 travel(0,linkRoute,1);closeTo(pos.y,5.51);
@@ -203,15 +203,18 @@ for(let j=0;j<2;j++){
 for(const [x,z] of [[18,-.6],[26,-7.6],[30,-11],[32,-5]]){
  clear([x,13,z],[x,.48,z]);assert.ok(free(x,z))
 }
-mode='walk';assert.ok(!free(...cross));
+mode='walk';assert.ok(crossingOpen&&free(...cross));
 const solidBlocks=built.filter(o=>o.userData.infill);
 assert.ok(solidBlocks.length>0);
 setPassage(true);
 assert.ok(solidBlocks.every(o=>!o.visible));
-const testPassage=[outside,fieldEnd,cross,depart,under];
+const testPassage=[pitchWorld(1,northBay.u,-14),outside,fieldEnd,cross,depart,under];
 travel(0,testPassage);travel(0,[...testPassage].reverse());
 checkPath(testPassage.slice(1),0);
-setPassage(false);assert.ok(!free(...cross));
+const exitPoint=pitchWorld(1,northBay.u,5.63);
+setPassage(false);assert.ok(free(...cross)&&!free(...exitPoint));
+assert.ok(trace([cross[0],1.72,cross[1]],[under[0],1.72,under[1]]));
+setPassage(true);assert.ok(free(...exitPoint));
 built=originalMeshes;
 console.log('通过 · 两条二楼连廊、南讲台北后排、北门侧梯与廊下往返，穿楼对照开关');
 assert.equal(window.campusMedia[36].length,60842*8);
@@ -225,3 +228,67 @@ scene.traverse(o=>{
 });
 assert.ok(mappedFaces>5000,'缺少 V24 光照坐标');
 console.log('通过 · V24 原有表面光照坐标匹配，已检查建筑网格',mappedFaces);
+
+// V28. Include the real beds, court equipment, walls and terrace meshes.
+const added=scene.children.length;
+buildGrounds();buildGym();flora();raiseField();actorStart=lifeBounds.length;
+scene.updateMatrixWorld(true);
+built=originalMeshes.filter(o=>o.visible);
+for(const g of scene.children.slice(added))g.traverse(o=>{
+ if(o.isMesh&&!o.material.transparent&&!o.material.userData?.plant)built.push(o)
+});
+built=built.filter(o=>{
+ const b=new T.Box3().setFromObject(o);
+ return b.max.y>=-.02&&b.min.y<4.2&&b.max.z>=-119&&b.min.z<-15
+});
+for(const z of [-54,-90,-115]){
+ const route=[[-3.3,z],[11,z],[z===-54?19:15,z]];
+ travel(0,route);travel(0,[...route].reverse());
+ for(const x of [-3.3,5,6.64,6.66,8.27,9.62,11.44,15]){
+  closeTo(fieldY(x,z),fieldRise);footing(x,z,fieldRise);
+ }
+ for(const h of [.28,1.68,2.01])clear([-3.3,fieldRise+h,z],[15,fieldRise+h,z])
+}
+for(const z of [-46,-60,-107])assert.equal(free(8.27,z),false);
+const axis=v=>pitchWorld(1,northBay.u,v);
+const approach=[axis(-25.4),axis(-14.23),axis(-10),axis(-5.08),cross,depart,under,corner,northDoor];
+const all=[[-3.3,-54],[15,-54],...approach];
+travel(0,all);travel(0,[...all].reverse());
+for(let n=0;n<=8;n++){
+ const z=southApron.top+(southApron.bottom-southApron.top)*n/8;
+ const y=fieldRise*(1-n/8);
+ closeTo(fieldY(19,z),y);footing(19,z,y)
+}
+for(let n=0;n<courtFlight.count;n++){
+ const v=courtFlight.edge-(n+.5)*courtFlight.run;
+ for(const [x,z] of [axis(v),pitchWorld(2,2.69,v)]){
+  const y=treadTop(courtFlight,n);
+  closeTo(lectureHeight(x,z,0),y);footing(x,z,y)
+ }
+}
+for(let n=0;n<courtFlight.inside;n++){
+ const [x,z]=axis(courtFlight.descent+(n+.5)*courtFlight.run);
+ footing(x,z,courtDrop(n+1))
+}
+// The landing, not the floor at courtyard level, connects the two sides of the bend.
+for(const [part,u] of [[1,courtFlight.left],[2,courtFlight.right]]){
+ assert.equal(free(...pitchWorld(part,u,courtFlight.edge-1.2)),false);
+ assert.equal(free(...pitchWorld(part,u,courtFlight.edge+.9)),true)
+}
+for(let j=0;j<courtFlight.westCount;j++){
+ const u=courtFlight.west+(j+.5)*courtFlight.run,[x,z]=pitchWorld(0,u,-4.85);
+ closeTo(lectureHeight(x,z,0),galleryTop(u));footing(x,z,galleryTop(u))
+}
+const sideTrip=[axis(-5.08),pitchWorld(1,2,-5.08),pitchWorld(0,25,-5.08),pitchWorld(0,10.8,-5.08)];
+travel(0,sideTrip);travel(0,[...sideTrip].reverse());
+const westFlight=[[-40.8,-26],[-40.8,-24],[-40.8,-20]];
+travel(0,westFlight);travel(0,[...westFlight].reverse());
+for(let j=0;j<9;j++){
+ const z=-23.8+.33*(j+.5);
+ footing(-40.8,z,fieldY(-40.8,z))
+}
+for(const [name,[x,y,z]] of sideViews[5]){
+ assert.ok(free(x,z),'球场视点 '+name+' 被挡');
+ closeTo(y,1.68+(lectureHeight(x,z,0)??fieldY(x,z)))
+}
+console.log('通过 · 两场三个平层开口、篮球场下坡、楼前折阶、穿楼至北门、西侧下阶，双向通行与实际踏面');

@@ -1,5 +1,6 @@
 function buildGym(){
-  const shell=group(scene,35,0,-115),p=group(shell,-44.5,0,56);
+  const sports=group(scene,0,fieldRise,0);
+  const shell=group(sports,35,0,-115),p=group(shell,-44.5,0,56);
   shell.scale.set(22/21,1,38/32);
   const west=group(p,34,0,-56,-pi/2),south=group(p,44.5,0,-40);
   south.scale.z=1.11;
@@ -145,7 +146,7 @@ function buildGym(){
   shade(p,44.3,.015,-39.15,28,6.1);
 
   // The hall has a shallow pitched sheet-metal roof and a low attached northern block.
-  const roof=group(scene,35,13.7,-115);
+  const roof=group(sports,35,13.7,-115);
   for(const a of [-1,1]){
     const half=group(roof,a*5.38,.437,0);
     half.rotation.z=-a*.079;
@@ -154,7 +155,7 @@ function buildGym(){
       box(half,0,.092,i,10.8,.044,.056,0xc1c4bc);
   }
   box(roof,0,.923,0,.33,.11,37.74,chrome);
-  const annex=group(scene,35,0,-140);
+  const annex=group(sports,35,0,-140);
   box(annex,0,2.18,0,21.91,4.36,12.04,ivory);
   box(annex,0,.35,0,21.99,.7,12.09,slate);
   box(annex,0,4.39,0,22.15,.22,12.28,concrete);
@@ -205,11 +206,11 @@ function buildGym(){
     for(let i=0;i<a.length;i+=4){let v=(rng()-.5)*28;a[i]+=v;a[i+1]+=v;a[i+2]+=v}c.putImageData(d,0,0)
   });
   const courtPaint=mapped(tile),board=new T.MeshStandardMaterial({color:0xc8dbcf,transparent:true,opacity:.42,roughness:.27,depthWrite:false,side:T.DoubleSide});
-  const walk=group(scene,31.6,0,-65.4);
+  const walk=group(sports,31.6,0,-65.4);
   floor(walk,0,.023,-17.63,32.6,4.26,0xa45c51);
   floor(walk,0,.023,0,1,31,pathTile);
   for(const cx of [23.2,40]){
-    const court=group(scene,cx,.025,-65.4,-pi/2);
+    const court=group(sports,cx,.025,-65.4,-pi/2);
     floor(court,0,0,0,31,15.8,courtPaint);
     const z=cx<30?7.76:-7.76;
     box(court,0,.006,z,30.8,.014,.21,gray);
