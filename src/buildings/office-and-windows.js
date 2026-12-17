@@ -265,7 +265,7 @@ function buildWindowBay(p){
   outline.lineTo(R*Math.cos(a),-R*Math.sin(a))
  }
  outline.closePath();
- const deck=new T.ExtrudeGeometry(outline,{depth:.39,bevelEnabled:false});
+ const deck=new T.ExtrudeGeometry(outline,{depth:portal.level,bevelEnabled:false});
  deck.rotateX(-pi/2);mesh(g,deck,paving);
  arcBand(.003,R+.066,3.525,3.813,0xeeeae0);
  // Open side of the bay joins the outdoor terrace.
@@ -296,7 +296,7 @@ function buildWindowBay(p){
  // Three shelves between radial dividers. The inner radius is 2.545 m.
  let a=.148,b=1.521,span=(b-a)/7;
  arcBand(2.886,2.91,.435,1.446,0x8d816c,a,b);
- arcBand(2.61,2.89,.39,.474,0x483829,a,b);
+ arcBand(2.61,2.89,portal.level,portal.level+.084,0x483829,a,b);
  for(let j=0;j<4;j++){
   const y=.474+j*.321;
   arcBand(j===3?2.516:2.545,2.907,y-.014,y+.016,cream,a,b);
@@ -359,7 +359,7 @@ function buildWindowBay(p){
    }
  }
  // Desk and high-back wooden chair face the middle aisle.
- const desk=group(p,2.70,.39,5.34,-pi/2);desk.scale.x=1.20;
+ const desk=group(p,2.70,portal.level,5.34,-pi/2);desk.scale.x=1.20;
  beveled(desk,0,.768,0,1.56,.084,.72,.011,walnut);
  beveled(desk,0,.719,0,1.496,.038,.682,.007,glaze);
  box(desk,0,.424,.122,1.032,.519,.051,walnut);
@@ -372,7 +372,7 @@ function buildWindowBay(p){
  box(desk,-.438,.822,-.032,.322,.021,.232,0x414e38);
  box(desk,-.438,.837,-.032,.307,.009,.222,0xeee5cf);
  rod(desk,-.555,.848,-.023,-.353,.848,-.038,.006,0x3e4b54,7);
- const chair=group(p,3.43,.39,5.35,-pi/2);
+ const chair=group(p,3.43,portal.level,5.35,-pi/2);
  for(let s of [-1,1]){
   for(let t of [-1,1])beveled(chair,s*.252,t>0?.329:.562,t*.238,.056,t>0?.658:1.124,.054,.009,walnut);
   beveled(chair,s*.249,.674,.008,.065,.052,.54,.012,glaze);

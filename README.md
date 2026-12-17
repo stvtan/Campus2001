@@ -1,6 +1,8 @@
 # 贵阳实验二中 · 2001 年宅吉校区
 
-**从 V24 继续。** 先双击 [dist/Campus2001.html](dist/Campus2001.html) 看当前场景。页面内含 Three.js、贴图与光照，离线可打开。首次查看建议选择「逐层」，对照 [V24 前院通道定位图](references/plans/Campus2001-v24-Plan.png)。历史版本、原始照片和校友聊天截屏供本地参考。
+**当前工作版 V25，基准标签为 `campus-v24`。** 选「教室」看东侧讲台、西墙黑板报和北窗。选「二楼走廊 → 玻璃廊」从主楼向东走到圆楼。两处台阶和西梯定位的推定见 [建筑记录](docs/CAMPUS.md)。当前版本请用 `python3 tools/build.py --verify` 和 `node tools/check.cjs`，下文首次迁移流程仅适用于未修改的 V24 包。
+
+**V24 初始迁移说明。** 先双击 [dist/Campus2001.html](dist/Campus2001.html) 看当前场景。页面内含 Three.js、贴图与光照，离线可打开。首次查看建议选择「逐层」，对照 [V24 前院通道定位图](references/plans/Campus2001-v24-Plan.png)。历史版本、原始照片和校友聊天截屏供本地参考。
 
 ## 在 Mac 上开始
 

@@ -1,6 +1,29 @@
 // Precomputed diffuse visibility atlas. Pack each continuous surface from its physical dimensions,
 // including non-square grid meshes and trapezoidal paving. Rebuilt identically at startup.
 const bakeSize=4096, offlineBake=typeof window.collectDaylight==='function';
+// Match the original chart by its four world corners and normal, in atlas
+// order. A changed face gets zero UVs and uses the neutral shader fallback.
+function surfaceKey(values){
+ let a=2166136261,b=5381;
+ for(let i=0;i<15;i++){
+  const v=Math.round(Math.fround(values[i])*1000);
+  a=Math.imul(a^v,16777619);
+  b=Math.imul(b,33)^v
+ }
+ return (a>>>0)+(b&1023)*4294967296
+}
+function originalSlots(bytes){
+ const slots=new Map(),data=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+ let x=2,y=2,inc=0;
+ for(let i=0;i<data.byteLength;i+=8){
+  const dims=data.getUint32(i+4,true),W=(dims>>>11)&2047,H=dims&2047;
+  if(x+W+1>bakeSize){x=2;y+=inc;inc=0}
+  const id=data.getUint32(i,true)+(dims>>>22)*4294967296;
+  slots.set(id,{x,y,W,H});
+  x+=W+2;inc=Math.max(inc,H+2)
+ }
+ return slots
+}
 function unwrapDaylight(){
  const V=T.Vector3, slots=[], all=[], geom=new Map();
  scene.updateMatrixWorld(true);
@@ -14,7 +37,7 @@ function unwrapDaylight(){
    slots.push({data,a,b,c,d,n:new V(0,1,0),ux:423,vy:423,sn:serial++,round:A,NN:g.attributes.normal});return;
   }
   if(g.type!=='PlaneGeometry'&&g.type!=='BoxGeometry'&&A.count!==4)return;
-  if(o.userData.outside)return;
+  if(o.userData.outside||!offlineBake&&o.userData.noBounce)return;
   const pt=i=>new V().fromBufferAttribute(A,i).applyMatrix4(o.matrixWorld);
   const C=new V().setFromMatrixPosition(o.matrixWorld);
   let data;
@@ -44,8 +67,9 @@ function unwrapDaylight(){
    }
   }else face(0,1,3,2)
  });
- let scale=1;
- for(;;scale*=.935){
+ const atlas=offlineBake?null:originalSlots(window.campusMedia[36]);
+ const corners=new Float32Array(15);
+ if(offlineBake)for(let scale=1;;scale*=.935){
   for(let r of slots){
    let u=1+Math.min(2046,Math.ceil(r.ux*scale-.0001)),v=1+Math.min(2046,Math.ceil(r.vy*scale-.0001));
    r.W=Math.max(u,v);r.H=Math.min(u,v);r.rot=u<v;
@@ -60,6 +84,18 @@ function unwrapDaylight(){
  }
  for(let r of slots){
   let {x,y,W,H,data,i,j,k,l,cols,rows,idx,rot}=r;
+  if(atlas){
+   r.a.toArray(corners,0);r.b.toArray(corners,3);r.c.toArray(corners,6);
+   r.d.toArray(corners,9);r.n.toArray(corners,12);
+   let chart=atlas.get(surfaceKey(corners));
+   rot=!chart;
+   if(rot){
+    r.c.toArray(corners,3);r.b.toArray(corners,6);
+    chart=atlas.get(surfaceKey(corners))
+   }
+   if(!chart)continue;
+   ({x,y,W,H}=chart)
+  }
   function set(a,u,v){
    data[2*a]=(x+.5+(W-1)*(rot?v:u))/bakeSize;
    data[2*a+1]=(y+.5+(H-1)*(rot?u:v))/bakeSize;

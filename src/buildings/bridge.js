@@ -5,7 +5,7 @@ function bWorld(u,v){return [-bx+bc*u-bs*v,bz+bs*u+bc*v]}
 function buildBridge(q,L,u,v,run){
  const {mint,lime,stone,tube,walnut,plywood,iron,brass}=westFin;
  const ink=0x395b53,trim=0x8b928e,grey=0x898984,sill=0xcac6ba;
- run(.28,.61,-5.75,5.75,stone);
+ run((frontSurface(0)-.02)/2,frontSurface(0)-.02,-5.75,5.75,stone);
  const beam=0xa3a19a,thin=0x5e6767;
  for(let f=0;f<=6;f++){
   const y=f===6?22.24:frontSurface(f),Y=wy+f*H;
@@ -45,7 +45,7 @@ function buildBridge(q,L,u,v,run){
   box(side,.09,.057,1.06,.037,.114,9.53,thin);
   box(side,0,h+.2,1,.152,1.77,9.55,lime);
   // The datum difference is taken up at the rear, leaving the main classroom door level.
-  const delta=Y-y,N=f?6:3;
+  const delta=Y-y,N=f?6:1;
   for(const [l,r] of [[0,.42],[1.98,L]]){
    run(y+(h+delta)/2,h+delta,-3.663,-3.486,lime,l,r);
    run(y+.518,1.036,-3.671,-3.473,mint,l,r);
@@ -100,7 +100,7 @@ function buildBridge(q,L,u,v,run){
   for(let h0 of [1.14,1.763,2.174])wall(-.818,y+h0,-.2,1.401,.082,.098,ink);
   wall(-1.359,y+.952,-.12,.139,.053,.08,brass);
   card(G,-.819,y+1.678,-.197,1.285,.979,groundGlaze);
-  if(!f)wall(0,.28,0,.18,.56,11.50/bc,stone);
+  if(!f)wall(0,y/2,0,.18,y,11.50/bc,stone);
   wall(.115,y+h/2,6.376,.095,h+.23,1.51,ivory);
   wall(.10,y+h/2,-6.375,.106,h+.23,1.51,ivory);
   if(f===5)wall(.118,y+h/2,4.422,.106,h+.23,2.48,ivory);

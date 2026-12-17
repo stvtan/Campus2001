@@ -50,11 +50,11 @@ def read_sources(neutral=False):
             raise ValueError('请检查 materials.js 中的间接光采样表达式')
         js = js.replace(key, b'.886')
     files = sorted(f for f in ASSETS.iterdir() if f.suffix in EXT)
-    if [f.stem for f in files] != ['%02d'%i for i in range(len(files))] or len(files)<36:
+    if [f.stem for f in files] != ['%02d'%i for i in range(len(files))] or len(files)<37:
         raise ValueError('assets 的编号须从 00 开始连续排列')
     items = [(EXT.index(f.suffix),f.read_bytes()) for f in files]
-    if items[5][0]!=3 or any(not blob for _,blob in items):
-        raise ValueError('请检查 05.bin 和资源文件长度')
+    if items[5][0]!=3 or items[36][0]!=3 or len(items[36][1])!=60842*8 or any(not blob for _,blob in items):
+        raise ValueError('请检查 05.bin、36.bin 和资源文件长度')
     return js,items
 
 def assemble(js,items):

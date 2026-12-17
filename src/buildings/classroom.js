@@ -1,51 +1,7 @@
-function buildRoom(){
-const finish=joinery(),{mint:moss,lime:wall,iron,beveled,curtain}=finish;
-const p=group(scene,-16.82,3.847,-3.70),base=0x586859,wood=finish.plywood[1],trim=finish.glaze;
-p.scale.x=.988;const k0=seed0;seed0=1773;
-const b=(...a)=>box(p,...a);
-const terrazzo=paint(768,768,(c,w,h)=>{
- c.fillStyle='#b4ada1';c.fillRect(0,0,w,h);
- for(let i=0;i<39000;i++){
-  let x=rand()*w,y=rand()*h,s=.5+rand()*2.2,a=rand()*tw;
-  c.fillStyle=['#ece4d4','#90897c','#9b968c','#bdb4a1','#d8d6d2','#79736d'][i%6];
-  c.beginPath();
-  for(let j=0;j<5;j++){
-   let theta=a+1.2566*j,r=s*(.55+rand()*.75);
-   c.lineTo(x+r*Math.cos(theta),y+r*Math.sin(theta))
-  }
-  c.closePath();c.fill()
- }
- for(let k=0;k<4;k++)for(let j=0;j<4;j++){
-  c.fillStyle='rgba(90,70,47,'+rand()*.07+')';c.fillRect(k*192,j*192,192,192);
-  c.strokeStyle='#786e62';c.lineWidth=1.2;c.strokeRect(k*192,j*192,192,192);
-  c.strokeStyle='#d3cbbd';c.lineWidth=1;c.strokeRect(k*192+1,j*192+1,189,189)
- }
- noise(c,w,h,16)
-});
-terrazzo.wrapS=terrazzo.wrapT=T.RepeatWrapping;
-const floorMat=mapped(terrazzo,{bumpMap:terrazzo,bumpScale:.00065,roughness:.564});floorMat.userData.len=1.73;
-b(-1.49,-.031,2.355,12.48,.076,4.87,floorMat);
-// Teacher's platform and wooden lectern
-b(-7.118,.061,2.37,1.28,.119,4.6,trim);
-b(-7.118,.122,2.37,1.28,.019,4.6,finish.boards);
-b(-6.96,.595,2.30,.467,.948,1.05,trim);
-beveled(p,-6.96,1.074,2.30,.607,.062,1.17,.011,wood,true);
-for(let h of [.18,.86,1.1])b(-6.687,h,2.30,.096,.085,1.116,trim);
-b(-6.706,.525,2.3,.057,.557,.892,wood);
- for(let i of [-1,1]){
-  b(-6.667,.512,2.3+i*.43,.035,.578,.034,trim);
-  b(-6.667,.512+.26*i,2.3,.035,.033,.839,trim)
- }
-b(-6.95,1.126,2.15,.23,.042,.32,0x954031);
-b(-6.96,1.142,2.155,.218,.035,.306,0xfff7d3);
-b(-6.96,1.16,2.155,.226,.008,.319,0xa23d2d);
-b(-6.98,1.186,2.69,.061,.161,.059,0xaa8063);
-cyl(p,-6.98,1.22,2.69,.041,.037,.2,0xfcf4dd,10);
-cyl(p,-6.98,1.309,2.69,.046,.046,.034,0x565047,10);
-function slateBoard(front){
- let g=group(p,front?-7.706:4.684,1.744,2.33,front?pi/2:-pi/2);
- box(g,0,0,0,4.18,1.50,.078,trim);
- box(g,0,0,.021,4.09,1.41,.054,0x233e39);
+let bulletinMaterial;
+function bulletinBoard(){return bulletinMaterial??=chalkBoard(false)}
+function chalkBoard(front){
+ const saved=seed0,finish=joinery();seed0=front?1773:815;
  const t=paint(1536,520,(c,W,H)=>{
  c.fillStyle='#234039';c.fillRect(0,0,W,H);
  for(let i=0;i<680;i++){c.fillStyle='rgba(230,250,244,.013)';c.beginPath();c.ellipse(rand()*W,rand()*H,30+rand()*137,2+rand()*21,rand()-.5,0,tw);c.fill()}
@@ -79,7 +35,59 @@ function slateBoard(front){
  }
  finish.chalkDust(c,W,H);noise(c,W,H,30)
  });
- card(g,0,0,.052,4.05,1.371,mapped(t,{emissiveMap:t,emissive:0x62625a}));
+ seed0=saved;
+ return mapped(t,{emissiveMap:t,emissive:0x62625a})
+}
+function buildRoom(){
+const finish=joinery(),{mint:moss,lime:wall,iron,beveled,curtain}=finish;
+const p=group(scene,-19.81,frontSurface(1)+.017,-.91,pi),base=0x586859,wood=finish.plywood[1],trim=finish.glaze;
+p.scale.x=.988;const k0=seed0;seed0=1773;
+const b=(...a)=>box(p,...a);
+const terrazzo=paint(768,768,(c,w,h)=>{
+ c.fillStyle='#b4ada1';c.fillRect(0,0,w,h);
+ for(let i=0;i<39000;i++){
+  let x=rand()*w,y=rand()*h,s=.5+rand()*2.2,a=rand()*tw;
+  c.fillStyle=['#ece4d4','#90897c','#9b968c','#bdb4a1','#d8d6d2','#79736d'][i%6];
+  c.beginPath();
+  for(let j=0;j<5;j++){
+   let theta=a+1.2566*j,r=s*(.55+rand()*.75);
+   c.lineTo(x+r*Math.cos(theta),y+r*Math.sin(theta))
+  }
+  c.closePath();c.fill()
+ }
+ for(let k=0;k<4;k++)for(let j=0;j<4;j++){
+  c.fillStyle='rgba(90,70,47,'+rand()*.07+')';c.fillRect(k*192,j*192,192,192);
+  c.strokeStyle='#786e62';c.lineWidth=1.2;c.strokeRect(k*192,j*192,192,192);
+  c.strokeStyle='#d3cbbd';c.lineWidth=1;c.strokeRect(k*192+1,j*192+1,189,189)
+ }
+ noise(c,w,h,16)
+});
+terrazzo.wrapS=terrazzo.wrapT=T.RepeatWrapping;
+const floorMat=mapped(terrazzo,{bumpMap:terrazzo,bumpScale:.00065,roughness:.564});floorMat.userData.len=1.73;
+b(-1.51,-.031,2.31,12.45,.076,8.58,floorMat);
+// Teacher's platform and wooden lectern
+b(-7.118,.061,2.37,1.28,.119,4.6,trim);
+b(-7.118,.122,2.37,1.28,.019,4.6,finish.boards);
+b(-6.96,.595,2.30,.467,.948,1.05,trim);
+beveled(p,-6.96,1.074,2.30,.607,.062,1.17,.011,wood,true);
+for(let h of [.18,.86,1.1])b(-6.687,h,2.30,.096,.085,1.116,trim);
+b(-6.706,.525,2.3,.057,.557,.892,wood);
+ for(let i of [-1,1]){
+  b(-6.667,.512,2.3+i*.43,.035,.578,.034,trim);
+  b(-6.667,.512+.26*i,2.3,.035,.033,.839,trim)
+ }
+b(-6.95,1.126,2.15,.23,.042,.32,0x954031);
+b(-6.96,1.142,2.155,.218,.035,.306,0xfff7d3);
+b(-6.96,1.16,2.155,.226,.008,.319,0xa23d2d);
+b(-6.98,1.186,2.69,.061,.161,.059,0xaa8063);
+cyl(p,-6.98,1.22,2.69,.041,.037,.2,0xfcf4dd,10);
+cyl(p,-6.98,1.309,2.69,.046,.046,.034,0x565047,10);
+function slateBoard(front){
+ let g=group(p,front?-7.706:4.684,1.744,2.33,front?pi/2:-pi/2);
+ box(g,0,0,0,4.18,1.50,.078,trim);
+ box(g,0,0,.021,4.09,1.41,.054,0x233e39);
+ const boardMaterial=front?chalkBoard(true):bulletinBoard();
+ card(g,0,0,.052,4.05,1.371,boardMaterial);
  box(g,0,-.754,.06,4.18,.04,.159,wood);
  box(g,.91,-.705,.097,.16,.065,.083,0xa47642);
  for(let k=0;k<3;k++)box(g,.57+k*.09,-.719,.092,.059,.021,.016,k===1?0xf9d898:0xfffbee,.19*k);
@@ -93,7 +101,7 @@ function slateBoard(front){
  }else label(g,0,1.116,.012,3.08,.284,'勤学善思    自强不息','#fff7e7','#af3423');
 }
 slateBoard(true);slateBoard(false);
-let tv=group(p,-7.448,2.575,.021,1.169);
+let tv=group(p,-7.376,2.575,4.99,1.89);
 box(tv,0,-.297,0,.81,.047,.642,iron);box(tv,0,0,0,.741,.569,.512,0x3d4140);
 box(tv,-.039,0,.266,.557,.426,.037,0x151e23);
 let tubeFace=paint(256,192,(c,w,h)=>{
@@ -107,9 +115,9 @@ for(let i=0;i<12;i++)box(tv,.296,.136-i*.017,.26,.093,.007,.018,0x191f20);
 for(let i=0;i<3;i++)box(tv,.264+i*.029,-.176,.268,.021,.025,.023,0x8e948a);
 for(let k of [-.26,.26])rod(tv,k,-.3,-.229,k,.884,-.229,.021,iron);
 let duty=paint(360,450,(c,w,h)=>{c.fillStyle='#fff8d8';c.fillRect(0,0,w,h);c.textAlign='center';for(let [t,Y,S,C] of [['2001 年  9 月',72,42,'#ab2f21'],['星期三',144,46,'#1d5346'],['今日值日',261,42,'#ab2f21'],['第 三 组',356,49,'#204d3e']]){c.fillStyle=C;c.font='bold '+S+'px serif';c.fillText(t,180,Y)}c.fillRect(20,190,320,3)});
-card(p,-7.743,1.581,4.133,.526,.656,mapped(duty),pi/2);
+card(p,-7.743,1.581,5.78,.526,.656,mapped(duty),pi/2);
 const tube=new T.MeshBasicMaterial({color:0xfffbe8});
-for(let x of [-5.80,-2.77,.29,3.37])for(let z of [1.04,3.42]){
+for(let x of [-5.80,-2.77,.29,3.37])for(let z of [-.23,2.33,4.89]){
  for(let s of [-.45,.45])b(x,3.258,z+s,.011,.516,.012,iron);
  b(x,3.008,z,.174,.08,1.307,0xc7c8bc);
  for(let s of [-.053,.053])rod(p,x+s,2.937,z-.625,x+s,2.937,z+.625,.025,tube,8);
@@ -140,8 +148,9 @@ const bookTop=covers.map((color,i)=>{
  for(let j=0;j<uv.count;j++)uv.setXY(j,(i%3+.005+uv.getX(j)*.99)/3,(1-~~(i/3)+.005+uv.getY(j)*.99)/2);
  return sheet
 });
-for(let i=0;i<9;i++)for(let z of [1.28,3.04]){
- let X=-5.20+.884*i,g=group(p,X,0,z,(rand()-.5)*.03),t=tops[~~(rand()*4)];
+for(let i=0;i<classroom.count;i++)for(let row of classroom.rows){
+ const z=p.position.z-row;
+ let X=(p.position.x-classroom.first+classroom.pitch*i)/p.scale.x,g=group(p,X,0,z,(rand()-.5)*.03),t=tops[~~(rand()*4)];
  shade(g,.175,.006,0,1.45,1.719);
  beveled(g,0,.752,0,.448,.046,1.224,.009,t,true);
  for(let side of [-1,1]){box(g,side*.221,.749,0,.009,.004,1.198,trim);

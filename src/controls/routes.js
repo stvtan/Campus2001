@@ -2,16 +2,22 @@
 // stacked runs without a position jump at either landing.
 const routes9=[
  {name:'主楼',mid:-3.90,half:1.01,gap:.269,sign:1,start:3.70,length:2.70,bottom:-.296,turn:2.985,stop:3.32,top:6},
- {name:'连廊西端',mid:-5.86,half:1.343,gap:.344,sign:-1,start:-25.62,length:3.41,bottom:0,turn:3.79,stop:5.268,top:5,along:true}
+ {name:'连廊西端',mid:galleryStair.mid,half:1.343,gap:.344,sign:1,start:galleryStair.start,length:3.41,bottom:0,turn:3.79,stop:5.268,top:5,along:true}
 ];
 let passageFloor=0, stairRun=null, stairBase=0;
 function entryHeight(x,z){
- if(z>=-5.46&&z<1.25&&((x>=-24.65&&x< -12)||(x> -8&&x< -3.11)))return .60;
- if(x>5.12&&x<7.85&&z<.3&&z> -5.6)return .15+.24*clamp((z+.69)/.41,0,1);
-
- if(x> -28&&x< -24.63&&z>=-7.76&&z<1.26||x> -5.33&&x< -2.47&&z>3.625&&z<3.708)return .60;
- if(x< -8&&x> -12&&z>3.67&&z<5.05)return .60*clamp((5.02-z)/1.25,0,1);
- if(x>=-28&&x< -2.51&&z>=1.25&&z<=3.698)return .60;
+ const {level:high,edge,run,count,inner,innerCount}=forecourt;
+ const lobby=portal.level;
+ if(x>=classroom.west&&x<classroom.east&&z>=classroom.north&&z<1.25)
+  return high+platformHeight(x,z);
+ if(z>=-5.46&&z<1.25&&x> -8&&x< -3.11)return high;
+ if(x>5.12&&x<7.85&&z<.3&&z> -5.6)return z<-.69?.15:z<-.37?.30:lobby;
+ if(x>=-33&&x< -24.63&&z>=-15.16&&z<1.26&&westApproach(x,z,0)===true)return high;
+ if(x> -5.33&&x< -2.47&&z>3.625&&z<3.708)return high;
+ if(x> -12&&x< -8&&z>=edge&&z<=edge+count*run)
+  return treadTop(forecourt,Math.floor((z-edge)/run));
+ if(x>=-28&&x< -1.62&&z>=1.25&&z<=edge)
+  return lobby+(high-lobby)*clamp(Math.ceil((-1.62-x)/.33),0,3)/3;
  if(z<=-1.36&&z>=-5.46&&x>=-2.95&&x<=.86)return .60;
  if(z<=-5.46&&z>=-16.16&&x>=-2.94001&&x<=2.97){
   if(z<=-11.735||x>=-1.62)return .60;
@@ -20,17 +26,31 @@ function entryHeight(x,z){
  }
  if(z< -16.16&&z>=-17.22&&x>=-2.58&&x<=.86)return .15+.45*clamp((z+17.18)/.998,0,1);
  if(x> -12&&x< -8&&z<1.25&&z>=-5.47)
-  return .15+.45*clamp((z+5.30)/1.025,0,1);
+  return high-(high-.15)*clamp(Math.floor((inner-z)/run),0,innerCount)/innerCount;
  if(x>=.86&&x<=5.05&&z>=-5.40&&z< -1.5)return .60;
- if(x< -1.62&&x>=-2.51&&z>=1.24&&z<=3.70)return .39+.21*clamp((-1.6-x)/.59,0,1);
- if(x>=-1.62&&x<=.86&&z>=-1.36&&z<-.70)return .39+.21*clamp((-.70-z)/.61,0,1);
- if(x>=-1.62&&x<5.12&&z>=-1.50&&z<=3.70)return .39;
- if(x>=5.12&&x<10.84&&z>=.30&&z<=4.69)return .39;
- if(x>=6.965&&x<10.84&&z>4.69&&z<5.71)return .39*clamp((5.71-z)/1.02,0,1);
- if(x>=10.84&&x<=11.86&&z>=1.45&&z<=4.69)return .39*clamp((11.86-x)/1.02,0,1);
- if(z>=3.698&&z<8.16&&x> -2.49&&x<6.965&&(x<2.37&&z<7.78||z<=4.69||Math.hypot((x-2.33)/1.5,(z-4.69)/1.12)<3.09))return .39;
- if(z>=7.73&&z<=12.25&&Math.abs(x)<3.92)return .39*clamp((12.20-z)/.923,0,1);
+ if(x>=-1.62&&x<=.86&&z>=-1.36&&z<-.70)return z< -1.03?.60:(lobby+.60)/2;
+ if(x>=-1.62&&x<5.12&&z>=-1.50&&z<=3.70)return lobby;
+ if(x>=5.12&&x<10.84&&z>=.30&&z<=4.69)return lobby;
+ if(x>=6.965&&x<10.84&&z>4.69&&z<5.71)return treadTop(portal,Math.floor((z-4.69)/.34));
+ if(x>=10.84&&x<11.86&&z>=1.45&&z<=4.69)return treadTop(portal,Math.floor((x-10.84)/.34));
+ if(z>=3.698&&z<8.16&&x> -2.49&&x<6.965&&(x<2.37&&z<7.78||z<=4.69||Math.hypot((x-2.33)/1.5,(z-4.69)/1.12)<3.09))return lobby;
+ if(z>=7.76&&z<=portal.edge+portal.count*portal.run){
+  const i=Math.max(0,Math.floor((z-portal.edge)/portal.run));
+  if(Math.abs(x)<=3.62+.14*i)return treadTop(portal,i)
+ }
  return null
+}
+function platformHeight(x,z){
+ return x> -13.32&&x< -12&&Math.abs(z+3.24)<2.23?.13:0
+}
+function linkFree(x,z,f){
+ if(f!==1||x<-.52||x>31||z<.72||z>5.4||x<2.57&&z>3.28)return null;
+ if(x<5.09&&z<=1.604&&x>=-.28)return false;
+ if(x<-.28)return z>1.604&&z<3.28?true:null;
+ if(x<5.09)return z>1.604&&z<3.24&&(x<4.64||z>2.54);
+ if(z<link2.z-link2.half+.32||z>link2.z+link2.half-.32)return false;
+ if(x<5.74&&z>3.24)return false;
+ return x<link2.door-.40
 }
 function routeRoom(x,z){
  if(mode==='climb'){
@@ -40,12 +60,12 @@ function routeRoom(x,z){
  let junction=bridgeFree(x,z,seamFloor());if(junction!==null)return junction;
  if(mode!=='walk'&&mode!=='hall' &&mode!=='upper')return null;
  let f=mode==='hall'?1:mode==='walk'?0:passageFloor;
- // Real floor openings. The end well approaches north, the entrance well south.
+ const link=linkFree(x,z,f);if(link!==null)return link;
+ // The west stair rises east on its first flight, the main stair south.
  for(let r of routes9){
   const [u,t]=rUV(r,x,z);
   if(f>=(r.low||0)&&f<=r.top&&Math.abs(u)<r.half+.427&&t>=r.bottom&&t<r.stop+.421){
    if(Math.abs(u)>=r.half)return false;
-   if(t<-.05&&r.sign<0&&t<-.33)return true;
    if(t>=.105)return false;
    return Math.abs(u)>r.gap&&(u>0?f<r.top:f>(r.low||0))
   }
@@ -69,10 +89,10 @@ function routeRoom(x,z){
     if(f===1&&x<11.91)return null;
     return false
   }
-  if(x>=-.29&&z<3.32)return officeRoom(x,z,0)
+  if(x>=-.29&&z<3.32)return officeRoom(x,z,0);
+  if(f===1&&x>=5.09&&z>1.6)return false
  }
- if(!f&&x>=-25.62&&x< -19.78&&z< -3.48&&z>=-8.17)return false;
- if(!f&&z>=-5.74&&z<=1.604&&((x>=-24.65&&x< -12)||(x> -8&&x< -3.11)))return nearRooms(x,z,0);
+ if(!f&&z<=1.604&&((x>=-24.65&&x< -12&&z>=-7.91)||(x> -8&&x< -3.11&&z>=-5.74)))return nearRooms(x,z,0);
  // Front gallery meeting both stair mouths.
  if(x>-28.28&&x<(f?-.29:-2.35)&&z>=1.24&&z<=3.697){
    if(x< -27.52||f&&x>-.366)return false;
@@ -119,8 +139,9 @@ function routeRoom(x,z){
   }
   if(x>=7.78&&x<=11.12&&z<-.08)return null;
   if(x>=.63&&x<12.35&&z>=-5.46&&z<.56)return false;
-  if(x>=-28&&x< -5.41&&z>3.693&&z<4.05)return x> -11.367&&x< -8.633;
-  if(x< -8.33&&x> -11.71&&z>3.67&&z<5.03)return x> -11.39&&x< -8.61;
+  if(x>=-28&&x< -5.41&&z>3.693&&z<4.05)return x> -11.30&&x< -8.70;
+  if(x< -8.02&&x> -11.98&&z>3.67&&z<forecourt.edge+forecourt.run*forecourt.count+.15)
+   return x> -11.30&&x< -8.70;
   if(z<1.25&&z> -5.85&&x>-24.15&&x< -2.92)return false;
  }
  if(mode==='upper'){
@@ -145,7 +166,7 @@ function routeStep(){
    }
   }
  }
- if(mode==='upper'){pos.y=frontSurface(passageFloor)+1.68;return true}
+ if(mode==='upper'){pos.y=frontSurface(passageFloor)+1.68+platformHeight(x,z);return true}
  if(mode!=='climb')return false;
  let r=stairRun,[u,d]=rUV(r,x,z),down=u<0;
  if(d<=0){
@@ -162,18 +183,27 @@ function routeStep(){
 function seamFloor(){
  return mode==='wdeck'?westStorey:mode==='walk'?0:mode==='hall'?1:mode==='upper'?passageFloor:-1
 }
-function bridgeFree(x,z,f){
- if(f<0||f>5)return null;
- if(x>=-28.38&&x< -24.63&&z>=-8.0&&z<1.62){
+function westApproach(x,z,f){
+ if(x>=-28.38&&x< -24.63&&z>=-9.30&&z<1.62){
   if(mode==='wdeck')return false;
   if(x< -27.63)return Math.abs(z+1.55)<.478;
-  if(z< -7.18||f===5&&(z>-.56||x> -26.01&&z> -3.94))return false;
-  if(z>=-3.57)return x< -25.04;
-  if(x>=-25.62)return null;
-  if(x>-25.99&&z> -4.514)return false;
-  if(x>-25.99&&!(Math.abs(z+5.86)>.347&&(z> -5.86?f<5:f>0)))return false;
+  return x< -25.04&&(f<5||z<-.56)
+ }
+ const {start,mid}=galleryStair;
+ if(z< -9.30&&z>mid-2.19&&x>start-2.7&&x< -24.41){
+  if(f===0&&(z<mid-1.98||x<start-2.51||x> -24.51))return null;
+  if(mode==='wdeck'||x<=start-2.01||x>=-25.04)return false;
+  if(z>mid+2.18)return x> -27.63||z< -9.65;
+  if(x>=start)return z>mid+1.78?false:null;
+  if(z<mid-1.34)return false;
+  if(x>start-.37)return Math.abs(z-mid)<1.34&&Math.abs(z-mid)>.347&&(z>mid?f<5:f>0);
   return true
  }
+ return null
+}
+function bridgeFree(x,z,f){
+ if(f<0||f>5)return null;
+ const approach=westApproach(x,z,f);if(approach!==null)return approach;
  if(x>=-28.38&&x< -25.62&&z>=1.62&&z<3.7&&x< -27.6)return false;
  if(x> -28.38||x< -41||z< -9||z>10)return null;
  const [u,v]=bLocal(x,z),w=u-bm*v;
@@ -193,7 +223,7 @@ function passageY(x,z,f){
  let [u,v]=bLocal(x,z);
  if(u-bm*v<-.141||v>5.91||v< -5.84)return null;
  const a=frontSurface(f),d=wy+H*f-a;
- return a+d*clamp((-v-3.57)/(f?1.884:.942)+1,0,1)
+ return a+d*clamp((-v-3.57)/(f?1.884:.314)+1,0,1)
 }
 function transferFloor(){
  const f=seamFloor(),h=passageY(pos.x,pos.z,f);

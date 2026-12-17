@@ -54,7 +54,7 @@ if(inEastLocal(x,pos.z))mode='stair';
 if(mode==='stair'&&d<=2.22){mode=x<8?'walk':'hall';if(mode==='hall'){msg('二楼 · 经办公室可到中间走廊');place=2;buttons.forEach((b,i)=>b.setAttribute('aria-current',i===2?'true':'false'))}else{msg('一楼 · 操场');place=1;buttons.forEach((b,i)=>b.setAttribute('aria-current',i===1?'true':'false'))}}
 if(mode==='stair'){
 let q=clamp((d-baseStep)/(endStep-baseStep),0,1);pos.y=1.83+(x<8?q:2-q)*H/2
-}else if(mode==='hall')pos.y=5.47
+}else if(mode==='hall')pos.y=frontSurface(1)+1.68+platformHeight(pos.x,pos.z)
 }
 
 

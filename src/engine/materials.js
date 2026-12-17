@@ -86,7 +86,7 @@ function surfaceFinish(){
     float light4=vBake.x>0.0?texture2D(indirectMap,vBake).r:.886;
     vec3 vMusic=pt4-vec3(35.31,0.,3.65);
     float music4=(1.-smoothstep(5.1,5.65,length(vMusic.xz)))*(1.-smoothstep(3.52,3.77,pt4.y));
-    float room4=(1.-smoothstep(6.05,6.34,abs(pt4.x+18.315)))*(1.-smoothstep(4.13,4.36,abs(pt4.z+3.225)))*(1.-smoothstep(18.12,18.5,pt4.y))*(1.-(1.-smoothstep(-20.,-19.7,pt4.x))*(1.-smoothstep(-4.,-3.7,pt4.z)));
+    float room4=(1.-smoothstep(6.05,6.34,abs(pt4.x+18.315)))*(1.-smoothstep(4.13,4.36,abs(pt4.z+3.225)))*(1.-smoothstep(18.12,18.5,pt4.y));
     float inside4=max(room4,music4);
     float gallery4=(1.-smoothstep(1.02,1.66,abs(pt4.z-2.44)))*(1.-smoothstep(12.7,13.18,abs(pt4.x+15.)));
     float entry4=(1.-smoothstep(6.0,7.2,abs(pt4.z-1.39)))*(1.-smoothstep(7.88,8.25,abs(pt4.x-2.575)))*(1.-smoothstep(3.43,3.58,pt4.y));
@@ -98,7 +98,7 @@ function surfaceFinish(){
     #include <aomap_fragment>
     float shadow4=clamp(pow(max(.025,light4),2.08),.05,1.);
     float occ4=mix(.085,1.,shadow4);
-    float aperture4=smoothstep(-5.6,.85,pt4.z);
+    float aperture4=max(smoothstep(-5.6,.85,pt4.z),.86*(1.-smoothstep(-7.6,-2.4,pt4.z)));
     // Skylight reaches the desks through the window wall. Gentle diffuse return from the floor.
     float indoor4=room4*(.29+.58*aperture4)+music4*(.38+smoothstep(1.,5.7,length(vMusic.xz))*.41);
     indoor4*=(1.-.37*max(-n4.y,0.));
@@ -168,6 +168,8 @@ function surfaceFinish(){
       ${m===groundGlaze?`
        outgoingLight=outgoingLight*.52+glassLight*(.62+shineGlass*.30);
        diffuseColor.a=clamp(.28+shineGlass*.33-music4*.24,.045,.67);
+       if(room4>.25 && pt4.z < -7.45 && cameraPosition.z > -7.62)
+         diffuseColor.a=.105+.13*shineGlass;
        if(pt4.z>28.90&&pt4.z<29.07&&abs(pt4.x+44.)<2.38){
           outgoingLight=glassLight*vec3(.38,.552,.717)+outgoingLight*.165;
           diffuseColor.a=cameraPosition.z>29.0?.38:.17;

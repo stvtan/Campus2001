@@ -339,14 +339,33 @@ function buildMusic(p){
  // The link above the trellis has slender bronze sashes, red masonry posts
  // and a deep shadow beneath a shallow pitched metal roof.
  const bridge=group(p),m=0x674538,metal=0x493c36;
- const x0=5.05,x1=29.84,z=3.56,L=x1-x0,mid=(x0+x1)/2,bay=L/8;
- for(let [y,h,b,d] of [[3.61,.184,ivory,3.016],[4.026,.667,ivory,2.81],[4.376,.058,0xc6baaa,2.895],
-                       [6.695,.128,metal,3.064],[6.814,.123,m,3.386],[6.9,.053,0x755244,3.413]])
-  box(bridge,mid,y,z,L,h,d,b);
+ const {start:x0,end:x1,z,half,door}=link2,L=x1-x0,mid=(x0+x1)/2,bay=L/8;
+ const deckY=frontSurface(1);
+ // One level deck from the public landing, with a clear central aisle.
+ box(bridge,mid,deckY-.159,z,L,.318,3.016,ivory);
+ box(bridge,mid,deckY+.006,z,L,.012,2.67,hallStone());
+ box(bridge,x0/2,deckY+.006,2.34,x0,.012,2.32,hallStone());
+ for(const [y,h,b,d] of [[6.695,.128,metal,3.064],[6.814,.123,m,3.386],[6.9,.053,0x755244,3.413]])
+  box(bridge,mid+.11,y,z,L-.22,h,d,b);
+ // Lintel and jambs frame the opening where the gallery meets the stair tower.
+ box(bridge,5.05,6.925,2.85,.26,1.35,1.55,ivory);
+ for(const s of [-1,1])box(bridge,5.05,5.05,2.85+.697*s,.23,2.45,.11,m);
+ label(bridge,4.913,6.50,2.85,1.16,.29,'二 楼 连 廊','#275548','#fff8d2',-pi/2);
+ // Only the first-floor music room is documented. Stop at the upper entrance.
+ const endDoor=group(bridge,door,deckY,z,-pi/2);
+ box(endDoor,0,1.42,0,2.65,2.84,.16,ivory);
  for(let side of [-1,1]){
-  const front=z+1.341*side;
+  box(endDoor,.55*side,1.165,.108,1.084,2.33,.08,m);
+  box(endDoor,.55*side,1.551,.159,.922,1.344,.019,smoke);
+  box(endDoor,.11*side,1.06,.21,.042,.376,.056,cap);
+ }
+ label(endDoor,0,2.56,.094,1.38,.307,'圆 楼  ·  二 楼','#275548','#fff8d2');
+ for(let side of [-1,1]){
+  const front=z+half*side;
+  box(bridge,mid,(deckY+4.38)/2,front,L,4.38-deckY,.183,ivory);
+  box(bridge,mid,4.376,front,L,.058,.262,0xc6baaa);
   box(bridge,mid,3.514,z+1.308*side,L,.105,.229,0xc3b6a0);
-  box(bridge,mid,6.632,front,L,.111,.133,metal);
+  box(bridge,mid+.11,6.632,front,L-.22,.111,.133,metal);
   for(let h of [4.428,5.943,6.097])
    box(bridge,mid,h,front,L,h===5.943?.035:.061,.075,metal);
   for(let i=0;i<=8;i++){
@@ -365,7 +384,7 @@ function buildMusic(p){
    for(let s of [-1,1])box(bridge,x+bay/2+s*(bay/2-.211),5.51,front,.034,2.209,.074,metal);
    box(bridge,x+bay/2,5.505,front-.038*side,bay-.092,2.201,.027,groundGlaze);
    box(bridge,x+bay/2,6.344,front-.111*side,bay-.092,.478,.026,smoke);
-   box(bridge,x+bay/2,6.956,z+side*.829,bay,.091,1.739,0x63574c).rotation.x=side*.062;
+   box(bridge,x+bay/2+(i?0:.11),6.956,z+side*.829,i?bay:bay-.22,.091,1.739,0x63574c).rotation.x=side*.062;
   }
  }
  // The lower trellis posts, climbing stems and foliage share these six axes.

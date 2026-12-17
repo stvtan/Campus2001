@@ -12,9 +12,9 @@ function school(){
 let p=group(scene),grid=32/8;
 for(let f=0;f<=5;f++){
 let y=f*H;
-// Cut a well at the blind end of the gallery, separate from the existing eastern stairs.
+// The west stair has its own footprint beyond the rectangular block.
 if(f>0&&f<=5){
- for(let [a,b,lo,hi] of [[-28,-19.83,3.92,11.5],[-19.83,5.1,0,11.5],[10.9,12.1,0,11.5]])curved(p,a,b,y+.035,.23,lo,hi,ivory);
+ for(let [a,b,lo,hi] of [[-28,5.1,0,11.5],[10.9,12.1,0,11.5]])curved(p,a,b,y+.035,.23,lo,hi,ivory);
  if(f===1){curved(p,5.1,7.87,y+.035,.23,2.42,8,ivory);curved(p,5.1,10.9,y+.035,.23,0,2.42,ivory);curved(p,5.1,10.9,y+.035,.23,8,11.5,ivory)}
  else curved(p,5.1,10.9,y+.035,.23,0,11.5,ivory);
 }else curved(p,-28.1,12.1,y+.035,.23,0,11.5,ivory);
@@ -27,14 +27,15 @@ if(s===1){
   curved(p,7.847,7.936,1.86,3.55,2.34,8.045,ivory);
   curved(p,10.9,r,.44,.61,2.302,2.37,0xb1ae9f)
  }else if(f===1){
-  curved(p,5.054,5.1,y+1.86,3.55,2.34,11.2,ivory);curved(p,10.9,r,y+1.86,3.55,2.34,11.2,ivory);
-  curved(p,5.1,10.9,y+1.86,3.55,8.01,11.2,ivory)
+  // The public second-floor passage runs south of the first office.
+  for(const [a,b,t] of [[5.054,5.1,2.34],[10.9,r,2.34],[5.1,10.9,8.01]])
+   curved(p,a,b,y+1.86,3.55,t,9.97,ivory)
  }else curved(p,5.05,r,y+1.86,3.55,2.34,11.2,ivory);
 }else{
  if(!f){ curved(p,-12,-8,y+3.361,.536,2.34,9.05,ivory);
  // V20 passage jambs stay at -12 and -8. The occupied rooms are on either side.
- curved(p,-28,-19.83,.361,.477,3.92,9.05,ivory);
- for(const [l,r] of [[-19.83,-12],[-8,-2.95]])curved(p,l,r,.361,.477,2.34,9.05,ivory);
+ for(const [a,b,lo] of [[-28,-12,0],[-8,-2.95,2.34]])
+  curved(p,a,b,forecourt.level/2,forecourt.level,lo,9.05,ivory);
  }
 }
 if(f>0&&s>0){
@@ -58,25 +59,30 @@ if(s===-1&&j>0&&j<5){
  if(j%2)windowAt(p,x,y+1.94+dd*.62,d+9.21,2.7,1.87,ry,3);
  else if(f)frontDoor(p,x,y+.15+dd,d+9.105,f,j);
 }
-if(s===1&&j>0)windowAt(p,x,y+1.92,d+11.29,3.42,2.02,ry,(f*3+j)%4);
+if(s===1&&j>0&&f!==1)windowAt(p,x,y+1.92,d+11.29,3.42,2.02,ry,(f*3+j)%4);
 }
 }
 for(let i=-7;i<=3;i++){
 let x=i*4,z=arc(x);if(i===0&&f===0)continue;
-if(!f||x>5){box(p,x,y+1.84,z+.58,.41,3.65,.5,ivory);if(f>0)box(p,x,y+1.19,z+.107,.06,.215,.07,steel);}
+if(!f&&x>=-12||x>5){box(p,x,y+1.84,z+.58,.41,3.65,.5,ivory);if(f>0)box(p,x,y+1.19,z+.107,.06,.215,.07,steel);}
 if(i< -1){box(p,x,y+1.84,z+10.84,.42,3.65,.42,ivory);if(f>0)box(p,x,y+1.15,z+11.38,.05,.3,.062,steel)}
 }
 if(f>0)for(let x=-27;x<12;x+=2){if(x>5.05)box(p,x,y+1.19,arc(x)+.107,.04,.21,.056,steel);if(x< -5.48)box(p,x,y+1.17,arc(x)+11.35,.045,.31,.05,steel)}
-curved(p,5.3,12,y+.15,.42,11.18,11.7,0xc7c1ae);
+if(f!==1)curved(p,5.3,12,y+.15,.42,11.18,11.7,0xc7c1ae);
 }
 
 for(let s of [-1,1]){
-curved(p,-28,s===1?-5.5:12,18.81,.79,s===1?11.28:0,s===1?11.53:.23,ivory);if(s===1)curved(p,2.48,12,18.81,.79,11.28,11.53,ivory);
+curved(p,s===1?-28:classroom.west,s===1?-5.5:12,18.81,.79,s===1?11.28:0,s===1?11.53:.23,ivory);if(s===1)curved(p,2.48,12,18.81,.79,11.28,11.53,ivory);
 }
-curved(p,-19.83,12,18.58,.08,.22,11.24,0x868584);curved(p,-28,-19.83,18.58,.08,3.92,11.24,0x868584);
-curved(p,-27.95,11.95,19.25,.088,-.03,.26,0xc3c0b5);
-box(p,11.95,9.56,-2.05,.26,19.12,11.5,ivory);
-for(let i=-27;i<12;i+=4){box(p,i,19.47,arc(i)+.15,.039,.45,.051,steel);along(p,i,Math.min(i+4,12),19.72,.16,.05,.05,steel)}
+curved(p,-28,12,18.58,.08,.22,11.24,0x868584);
+curved(p,classroom.west,11.95,19.25,.088,-.03,.26,0xc3c0b5);
+// Leave a full-height opening into the glass link on level two only.
+box(p,11.95,9.56,-2.815,.26,19.12,9.97,ivory);
+for(const [a,b] of [[0,frontSurface(1)],[6.67,19.12]])
+ box(p,11.95,(a+b)/2,2.935,.26,b-a,1.53,ivory);
+// Stop the parapet at the side of the west landing, clear of the exit.
+along(p,classroom.west,-23,19.72,.16,.05,.05,steel);
+for(let i=-23;i<12;i+=4){box(p,i,19.47,arc(i)+.15,.039,.45,.051,steel);along(p,i,Math.min(i+4,12),19.72,.16,.05,.05,steel)}
 // Raised shallow roof of the front gallery
 const tile=brick('#894b3d','#733c2e',28,12,3.42,22);
 for(let j of [-1,1])box(p,-12.657,19.28,-2.04+j*2.66,14.06,.18,5.47,tile).rotation.x=.15*j;
@@ -285,6 +291,7 @@ function wings(p){
  run(y+(field?1.001:.71),.082,-d-.04,-d+.29,band);run(y+.71,.082,d-.29,d+.04,band);
  break}
  let l=-d+(low?.2:2.17),r=d-(front?2.17:.19),start=west?6.11:0;
+ if(low&&f===1&&i<=1)r=2.43;
  if(!f&&pass){run(1.87,3.57,l,r,ivory,0,3.03);run(1.87,3.57,l,r,ivory,8.57);
  for(let h of [2.99,8.61]){box(q,h,1.89,0,.22,3.6,2*d,ivory);box(q,h,.52,0,.26,.91,2*d,base)}
  for(let t of [-4,0,4]){box(q,5.8,3.51,t,5.6,.24,.35,band);box(q,5.8,3.35,t,1.24,.1,.27,0xf9eed8)}
@@ -340,7 +347,7 @@ function wings(p){
    run(y+1.312,.041,outer-.025,outer+.025,railing)
   }
  }
- if(!rail){run(y+.116,.288,outer-.093,outer+.093,low?0x574638:band)}
+ if(!rail&&!(low&&f===1&&s>0&&i<=1)){run(y+.116,.288,outer-.093,outer+.093,low?0x574638:band)}
  let a0=start+u*fac+.07,b0=L-v*fac-.07,count=Math.max(1,Math.round((b0-a0)/3.82)),w=(b0-a0)/count;
  for(let j=0;j<count;j++){
  let t=a0+(j+.5)*w;
@@ -384,7 +391,7 @@ function wings(p){
   windowAt(q,L-1.49,top+1.791,-5.945,1.037,1.31,pi,3)
  }
  if(front&&last)box(p,-27.94,21.026,-2.05,.25,4.06,11.5,ivory);
- if((first&&!pass||last&&!front)&&!west){
+ if((first&&!pass||last&&!front)&&!west&&!(low&&first)){
  let e=first&&!pass?0:L,side=e===0?-1:1;
  box(q,e,n*H*.5+.41,0,.23,n*H+.8,d*2,ivory);
  for(let f=0;f<n;f++)for(let b of [-1,1])windowAt(q,e+side*.16,f*H+1.98,b*d*.43,d*.58,1.84,side*pi/2,2)

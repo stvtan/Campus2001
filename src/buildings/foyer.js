@@ -91,6 +91,11 @@ function frontDoor(p,x,y,z,f,j){
  box(g,0,.576,.10,.873,.87,.022,0x3c544e);
  box(g,-.435,.94,.123,.061,.204,.051,0xa8a295);cyl(g,-.435,.959,.189,.046,.046,.077,0xb69970,9).rotation.x=pi/2
 }
+// Estimated from the two different stair flights in the later courtyard photos.
+// Positive run points out of the building. The last tread meets the lower paving.
+const forecourt={level:.98,count:7,run:.31,edge:3.698,inner:-3.50,innerCount:6};
+const portal={level:.45,count:3,run:.36,edge:11.14};
+function treadTop(flight,i){return flight.level*(1-i/flight.count)}
 function buildFoyer(p){
  const old=seed0;seed0=11092001;
  const stone=hallStone(),base=0x737268,edge=0x9d9488,wood=joinery().glaze,moss=0xb2bfac,iron=0x576760,
@@ -103,17 +108,17 @@ function buildFoyer(p){
   b(l,r,z-.017,z+.017,top-.041,.061,edge);
   for(let i of [.044,.072])box(p,(l+r)/2,top+.002,z+i*u,r-l-.085,.005,.012,base)
  }
- // Three shallow outer risers, a full-width landing, then the two smaller inner risers.
- for(let i=0;i<3;i++){
-  let z=12.13-.355*i,w=3.9-.141*i;
-  tread(-w,w,i===2?7.76:z-.355,z,.13*(i+1));
+ const high=forecourt.level,lobby=portal.level;
+ // Three broad, shallow steps under the entrance canopy.
+ for(let i=0;i<portal.count;i++){
+  const z=portal.edge+i*portal.run,w=3.62+.14*i;
+  tread(-w,w,i?z:7.76,z+portal.run,treadTop(portal,i))
  }
- // The lobby stays level between the front landing and the two inner steps.
- slab(-2.424,2.37,4.69,7.76,.39,.4);
- slab(-2.424,10.84,3.698,4.69,.39,.39);
- slab(-1.62,5.12,-.70,3.698,.39,.39);
- slab(.86,5.12,-1.50,-.70,.39,.39);
- tread(-1.62,.86,-1.03,-.70,.495);
+ slab(-2.424,2.37,4.69,7.76,lobby,lobby);
+ slab(-2.424,10.84,3.698,4.69,lobby,lobby);
+ slab(-1.62,5.12,-.70,3.698,lobby,lobby);
+ slab(.86,5.12,-1.50,-.70,lobby,lobby);
+ tread(-1.62,.86,-1.03,-.70,(lobby+.60)/2);
  tread(-1.62,.86,-1.36,-1.03,.60);
  slab(-2.95,.86,-5.46,-1.36,.60,.455);
  // Continuous raised walk alongside the office, with the existing upper link above.
@@ -147,23 +152,27 @@ function buildFoyer(p){
  }
  for(let z of [-7.82,-11.97,-15.98])box(p,-.35,3.425,z,5.17,.226,.235,0xd9d7cb);
  slab(-2.95,-1.62,-1.36,1.25,.6,.45);
- slab(-28,-2.28,1.25,3.698,.6,.45);
- slab(-2.28,-1.95,1.25,3.698,.6,.45);
- slab(-1.95,-1.62,1.25,3.698,.495,.415);
- for(let x of [-1.66,-1.99])for(let d of [0,.04])box(p,x-d,x< -1.9?.602:.497,2.47,.013,.005,2.33,base);
- slab(-12,-8,-4.29,1.25,.6,.45);
- for(let [l,r] of [[-12,-8]]){
-  for(let i=0;i<3;i++)tread(l,r,-4.29-.352*(i+1),-4.29-.352*i,.6-.15*i,.15*(3-i),true);
+ // The portal, office passage and front gallery are at three distinct levels.
+ slab(-28,-2.61,1.25,forecourt.edge,high,high);
+ for(let i=0;i<3;i++){
+  const x=-1.62-(i+1)*.33,top=lobby+(high-lobby)*(i+1)/3;
+  slab(x,x+.33,1.25,forecourt.edge,top,top);
+  for(const d of [.04,.07])box(p,x+.33-d,top+.002,2.47,.013,.005,2.33,base)
+ }
+ slab(-12,-8,forecourt.inner,1.25,high,high);
+ for(let i=0;i<forecourt.innerCount;i++){
+  const z=forecourt.inner-i*forecourt.run,t=high-(high-.15)*i/forecourt.innerCount;
+  tread(-12,-8,z-forecourt.run,z,t,t-.15,true)
  }
  // Low parapet along the raised section.
  b(-1.75,-1.62,-5.46,1.25,.822,.772,0xd3cfc2);
  b(-1.77,-1.60,-5.46,1.25,1.22,.05,base);
  for(let j=0;j<7;j++)cyl(p,-1.68,1.46,1.19-1.08*j,.023,.023,.46,iron,10);
  for(let y of [1.38,1.63])rod(p,-1.68,y,1.21,-1.68,y,-5.34,.033,iron);
- slab(5.12,10.84,.30,3.698,.39,.39);
+ slab(5.12,10.84,.30,3.698,lobby,lobby);
  for(let i=0;i<3;i++){
-  tread(6.965,10.84,4.69+i*.34,5.03+i*.34,.39-.13*i);
-  slab(10.84+i*.34,11.18+i*.34,1.45,4.69,.39-.13*i,.39-.13*i)
+  tread(6.965,10.84,4.69+i*.34,5.03+i*.34,treadTop(portal,i));
+  slab(10.84+i*.34,11.18+i*.34,1.45,4.69,treadTop(portal,i),treadTop(portal,i))
  }
  for(let [x,z,w,d] of [[2.436,7.86,.17,.42],[4.05,2.74,.58,.58]]){
   box(p,x,1.97,z,w,3.161,d,0xe8e5dd);
@@ -172,8 +181,8 @@ function buildFoyer(p){
  }
  for(let [a,y] of [[.72,3.445],[.85,3.493]])box(p,4.05,y,2.74,a,.053,a,0xeeeae2);
  // Narrow planted strip by the east stair. Two shallow steps to the rear walk.
- slab(5.12,7.85,-.37,.30,.39,.39);
- tread(5.12,7.85,-.69,-.37,.27,.12,true);
+ slab(5.12,7.85,-.37,.30,lobby,lobby);
+ tread(5.12,7.85,-.69,-.37,.30,.15,true);
  box(p,7.405,.36,-2.52,.84,.42,3.66,0xd1cfc0);
  box(p,7.405,.573,-2.52,.73,.029,3.55,0x615b48);
  tree(p,7.32,.59,-1.82,2.44,0,.91);
@@ -222,9 +231,9 @@ function buildFoyer(p){
  b(-2.96,-1.51,1.049,1.265,3.358,.498,shell);
  b(-2.774,-1.375,1.191,1.296,3.017,.381,shell);
  for(let f=0;f<=4;f++){
-  let yy=f?f*H+.15:.6,ceil=(f+1)*H-.097;
+  let yy=frontSurface(f),ceil=(f+1)*H-.097;
   if(!f)for(let [x,s] of [[-12,1],[-8,-1]]){
-   box(p,x+.066*s,yy+.497,-2.114,.135,1,6.71,moss);
+   box(p,x+.066*s,yy+.087,-2.114,.135,1.82,6.71,moss);
    box(p,x+.087*s,yy+1.01,-2.11,.142,.055,6.71,iron)
   }
   if(f){
@@ -243,20 +252,32 @@ function buildFoyer(p){
   if(!f)for(let x of [-12,-8])box(p,x,ceil-.21,1.218,.28,.43,.168,0xc2c6b8);
   if(!f)box(p,-10,ceil-.19,1.204,4.003,.383,.089,ivory)
  }
- // First-storey railing and the opening onto the front court at the far end.
+ // Stone facing and railings either side of the open cross-passage.
  for(let [a,e] of [[-27.8,-11.68],[-8.33,-5.42]]){
   let z=3.573;
-  b(a,e,z-.067,z+.069,.738,.275,0xb3b1a2);
-  for(let h of [.934,1.195,1.526])rod(p,a,h,z,e,h,z,.025,iron);
-  for(let i=0;i<=Math.ceil(e-a);i++)cyl(p,a+(e-a)*i/Math.ceil(e-a),1.183,z,.021,.021,.762,iron,8)
+  b(a,e,z-.128,z+.148,(high+.22)/2,high+.22,westFin.stone);
+  b(a,e,z-.16,z+.17,high+.24,.055,0xb3b1a2);
+  for(let h of [.47,.69,.91])rod(p,a,high+h,z,e,high+h,z,.028,iron);
+  for(let i=0;i<=Math.ceil(e-a);i++)cyl(p,a+(e-a)*i/Math.ceil(e-a),high+.59,z,.024,.024,.69,iron,9)
  }
- for(let i=0;i<4;i++){
-  let z=3.694+i*.318; tread(-11.714,-8.286,z,z+.318,.60-.15*i)
+ const {edge:topZ,count,run}=forecourt;
+ for(let i=0;i<count;i++){
+  const z=topZ+i*run;
+  tread(-11.714,-8.286,z,z+run,treadTop(forecourt,i))
  }
- for(let s of [-1,1]){
-  let x=-10+1.673*s;
-  for(let j=0;j<4;j++)cyl(p,x,1.01-.15*j,3.79+.318*j,.023,.023,.84,iron,9);
-  rod(p,x,1.48,3.72,x,.95,4.901,.034,iron)
+ for(const side of [-1,1]){
+  const x=-10+1.673*side,len=count*run;
+  // Side walls follow the stringer. Metal rails meet the horizontal return.
+  const wall=box(p,x,0,topZ+len/2,.225,1,len,westFin.stone);
+  wall.geometry=cube.clone();
+  const v=wall.geometry.attributes.position;
+  for(let i=0;i<v.count;i++)v.setY(i,v.getY(i)>0?.34+high*(.5-v.getZ(i)):0);
+  wall.geometry.computeVertexNormals();
+  for(let j=0;j<=count;j++){
+   let z=topZ+j*run,y=high*(1-j/count);
+   cyl(p,x,y+.626,z,.026,.026,.585,iron,9)
+  }
+  for(let h of [.47,.69,.91])rod(p,x,high+h,topZ,x,h,topZ+len,.029,iron)
  }
  const plaster=new T.MeshStandardMaterial({color:0xf6f5ed,roughness:.79,emissive:0x565653,emissiveIntensity:.42});
  b(-2.458,2.37,3.698,7.768,3.598,.143,plaster);
@@ -281,7 +302,7 @@ function buildFoyer(p){
  }
  seed0=old
 }
-function frontSurface(f){return f===0?.60:f*H+(f===5?.235:.15)}
+function frontSurface(f){return f===0?forecourt.level:f*H+(f===5?.235:.15)}
 function buildTowerStairs(p){
  const saved=seed0;seed0=400;
  const stone=hallStone(), plaster=0xe9e5d6,trim=0x496259,moss=0x98b2a1,wood=joinery().walnut,
@@ -291,7 +312,7 @@ function buildTowerStairs(p){
  const a=-5.276,b=-2.513,mid=-3.90,st=3.70,ed=6.40,dep=.27;
  // Only the west portion of the tower contains the folded flights.
  // The adjacent blue-glass bays form a lit return corridor on the upper storeys.
- slab(a,b,3.69,7.414,.60,.441,stone);
+ slab(a,b,3.69,7.414,frontSurface(0),frontSurface(0),stone);
  slab(a,mid+.012,3.714,6.422,2.022,1.469,moss);
  slab(a,mid+.005,3.718,3.796,2.209,.117,trim);
  box(p,-4.56,1.324,3.696,1.13,1.412,.053,0x4a544b);
@@ -308,6 +329,7 @@ function buildTowerStairs(p){
   if(f===5)slab(-5.40,2.361,1.418,3.703,y,.042,stone);
   landing(-2.446,2.375,3.681,7.531,y);
   if(f<5)box(p,1.159,y+1.737,3.586,2.329,3.51,.11,plaster);
+  if(f===1)box(p,3.79,y+1.737,3.586,3.01,3.51,.11,plaster);
   box(p,-.042,y+.404,7.399,4.673,.828,.104,0xb6c6c0);
   box(p,-.04,y+.847,7.396,4.676,.07,.183,0x8a8373);
   box(p,2.25,y+1.806,5.589,.166,3.60,3.97,plaster);

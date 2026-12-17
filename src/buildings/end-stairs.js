@@ -1,5 +1,6 @@
 function buildEndStairs(p){
- const g=group(p,-25.25,0,-5.86,-pi/2),saved=seed0;g.scale.x=.94;
+ const {start:mouth,mid}=galleryStair;
+ const g=group(p,mouth+.37,0,mid,-pi/2),saved=seed0;g.scale.x=.94;
  seed0=20011206;
  const levels=[0,1,2,3,4,5].map(frontSurface),start=.37,finish=-3.04;
  const plaster=0xe6e0ce,dado=0x95b4a6,base=0x526c63,trim=0x738c80,
@@ -55,17 +56,33 @@ function buildEndStairs(p){
  for(let s of [-1,1])b(1.89*s,11.09,-2.545,.21,21.89,5.83,plaster);
  b(-1.888,11.09,1.56,.22,21.89,2.38,plaster);
  b(0,22.13,-1.37,4.12,.26,8.28,ivory);
- // Continue the top landing through to the bridge door.
- box(p,-25.64,20.31,-2.09,.18,3.75,3.99,ivory);
- box(p,-26.82,20.31,-.146,2.48,3.75,.166,ivory);
- box(p,-26.82,22.13,-2.07,2.48,.26,4.028,ivory);
- box(p,-26.82,18.55,-2.04,2.48,.33,4.13,stone);
- box(p,-26.86,21.92,-2.15,.99,.075,.16,lamp);
- b(1.89,20.345,-2.5,.19,3.68,5.8,ivory);
+ // The approach runs north beside the classroom, then west to the stair mouth.
+ // The west wall of the bridge ends at z = -9.11. Keep its classroom door clear.
+ const west=mouth-2.38,turn=mid+1.89*.94;
+ const span=(l,r,n,s,a,h,m)=>box(p,(l+r)/2,a+h/2,(n+s)/2,r-l,h,s-n,m);
+ span(-24.71,-24.55,turn-.14,-7.61,0,22,ivory);
+ span(-28.10,-27.93,-9.36,-9.05,0,22,ivory);
+ span(west,-28,-9.36,-9.19,0,22,ivory);
+ span(west-.08,west+.08,mid-1.78,-9.2,0,22,ivory);
+ span(-24.71,-24.55,-7.8,-.12,levels[5],22-levels[5],ivory);
+ span(-28,-24.61,-.21,-.05,levels[5],22-levels[5],ivory);
+ span(-28,-24.61,-7.8,-.05,22,.26,ivory);
+ span(-28,-24.61,-7.8,-.05,levels[5]-.085,.085,stone);
+ for(const y of [...levels,22.26]){
+  const h=y===levels[0]?y:.23;
+  span(-28,-24.63,-9.29,-7.8,y-h,h,stone);
+  span(west,-24.63,turn,-9.29,y-h,h,stone);
+  if(y<22){
+   box(p,-26.52,y+2.34,-9.31,.98,.054,.139,lamp);
+   box(p,-30.66,y+2.34,-10.35,.98,.054,.139,lamp);
+   label(p,-28.57,y+1.72,-9.386,1.02,.32,'西 梯  →','#275548','#fff8d2',pi)
+  }
+ }
+
  b(0,-.02,1.56,3.95,.34,2.38,ivory);
  // Enclose the floor-level dead space under the lower flight.
  b(0,.37,-1.336,.144,.445,3.412,plaster);
- b(0,levels[0]+1.484,.305,.144,2.968,.132,plaster);
+ b(0,levels[0]+1.28,.305,.144,2.56,.132,plaster);
  b(0,levels[0]+.539,.377,.145,1.078,.019,dado);
  b(0,levels[0]+.054,.386,.145,.108,.017,base);
  b(0,levels[0]+1.077,.380,.145,.024,.021,trim);
@@ -81,16 +98,17 @@ function buildEndStairs(p){
  b(0,11.09,-5.38,3.82,21.89,.16,plaster);
  for(let j=0;j<6;j++){
    const y=levels[j],ceiling=j===5?22.01:levels[j+1]-.23;
-   // Short gallery extensions over each flight; the overhead lintel leaves 2.65 m clear.
-   const h=j?.23:.45;
+   // Short gallery extensions over each flight; the lintel follows the reduced ground-floor clearance.
+   const h=j?.23:y;
    b(0,y-h*.5,1.56,4.02,h,2.38,stone);
-   b(0,y+2.65+(ceiling-y-2.65)*.5,.49,3.74,ceiling-y-2.65,.246,plaster);
-   plate(j,0,y+2.823,.633);plate(j,0,y+2.823,.352,pi);
+   const head=j?2.65:2.26;
+   b(0,(y+head+ceiling)*.5,.49,3.74,ceiling-y-head,.246,plaster);
+   plate(j,0,y+head+.169,.633);plate(j,0,y+head+.169,.352,pi);
    tube(ceiling,1.62);
    skirting(-1,start,2.74,y,y);
    if(j<5){
-    b(1.89,y+2.81,1.56,.22,.36,2.37,plaster);
-    plate(j,2.021,y+2.802,1.56,pi/2);
+    b(1.89,y+head+.16,1.56,.22,.32,2.37,plaster);
+    plate(j,2.021,y+head+.16,1.56,pi/2);
    }
    if(!j||j===5){
     const x=j===0?-.941:.941;

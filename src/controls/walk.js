@@ -59,7 +59,9 @@ let h2=entryHeight(x,z);if(h2!==null)h=h2;
 h=rostrumY(x,z)??h;h+=fieldY(x,z);
 if(passageY(x,z,0)!==null){pos.y=passageY(x,z,0)+1.68;dirty=true;return}
 if(westHeight(x,z)!==null){pos.y=1.68+westHeight(x,z);dirty=true;return}
-pos.y+=(1.68+h-pos.y)*.48
+// Track short flights even if the player releases the key on a tread.
+if(h2!==null)pos.y=1.68+h;
+else pos.y+=(1.68+h-pos.y)*.48
 }
 dirty=true
 }
