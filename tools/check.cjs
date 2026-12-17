@@ -22,7 +22,8 @@ const expected = text('src/order.txt').split(/\r?\n/).filter(x=>x&&!x.startsWith
 assert.ok(body===expected,'页面自带解包器未能还原 JS');
 new vm.Script(body);
 assert.equal(env.window.campusMedia.length,fs.readdirSync(path.join(root,'assets')).filter(f=>/\.(jpg|webp|png|bin)$/.test(f)).length);
-console.log('通过 · HTML 内置解包器、脚本语法、资源数量');
+assert.ok(env.window.campusMedia[37] && fs.readFileSync(path.join(root,'assets/37.webp')).toString('ascii',8,12)==='WEBP','缺少晴天云层贴图');
+console.log('通过 · HTML 内置解包器、脚本语法、资源数量与晴天贴图');
 
 
 // Run the actual collision and stepping code against the generated building meshes.

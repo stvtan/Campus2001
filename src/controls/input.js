@@ -184,6 +184,7 @@ addEventListener('keydown',e=>{
  }
  if(e.code==='Escape'){pauseInput();body.classList.remove('hidden');return}
  if(e.code==='KeyF'&&!e.repeat){if(hasLock())pauseInput();else enterWalk();return}
+ if(e.code==='KeyV'&&!e.repeat&&!off){toggleArtStyle();return}
  if(e.code==='KeyH'&&!e.repeat){hideUI();return}
  if(e.key>='1'&&e.key<='9'&&e.key.length===1&&!e.repeat){jump(Number(e.key)-1);return}
  if(!motionCodes.has(e.code)||off)return;
@@ -204,6 +205,16 @@ $('how').onclick=()=>{clearMove();$('help').showModal()};$('close').onclick=()=>
 $('help').onclick=e=>{if(e.target===$('help')){let r=$('help').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('help').close()}};
 if(!document.fullscreenEnabled)$('full').style.display='none';
 $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{msg('请使用浏览器的全屏功能')}};
+function toggleArtStyle(){
+ if(!started||off)return;
+ illustrated.value=1-illustrated.value;
+ const on=!!illustrated.value,btn=$('artStyle');
+ btn.setAttribute('aria-pressed',String(on));
+ btn.querySelector('span').textContent=on?'动画':'原景';
+ btn.title=on?'切换到原景（V）':'切换到动画（V）';
+ mood()
+}
+$('artStyle').onclick=toggleArtStyle;
 function lightCaption(){
 let labels=['晴日','夕照','阴天'],icons=['M16 12a4 4 0 1 1-8 0 4 4 0 1 1 8 0M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5','M6 16a6 6 0 1 1 12 0M2 17h20M5 21h14M12 3v3M3 7l2 2m16-2-2 2','M6.5 18a4.5 4.5 0 0 1-.8-8.94A6.3 6.3 0 0 1 17.9 11a3.5 3.5 0 1 1 .6 7z'];
 $('light').innerHTML=svg(icons[lit])+'<span>'+labels[lit]+'</span>';$('light').title='切换为'+labels[(lit+1)%3];$('light').setAttribute('aria-label',$('light').title)}

@@ -41,6 +41,43 @@ assets/00 为浮雕，01 为彩绘，02 至 04 为天空，05.bin 为 4096 × 40
 
 增加墙体或改变几何顺序可能改变全局图集布局，使未改的区域也出现旧阴影。修改后比较正常版和 `--neutral` 调试版。后者只将间接光采样替换成固定值，实时光影仍保留。若出现错位，先确认旧图集能否复用。源码保留 unwrapDaylight、sendBake 和 collectDaylight 的接口线索。重新计算与编码图集仍需单独开发。
 
+## V34 前院光影样板
+
+2026 年 12 月 18 日。以 V33（`a2792a1`）为原景。新增「校门 → 仰望」，V 或山景图标切换风格，刷新后默认动画。学校各处共享天空、远山、光线和材质，重点在前院验图。建筑比例、通行、移动和装备逻辑沿用 V33。色彩与天气为美术试验，不作为历史考证依据。
+
+- `engine/illustration.js` 定义三种天气的光色、树冠明暗、山体层次与玻璃反射。使用已有网格与渲染通道。日光与阴影方向保持原样，旧间接光图和索引未改，未重新烘焙。
+- 晴天用 `assets/37.webp` 的 4096 × 1024 上半球全景，窗玻璃同时采样本地反射和天空。云层静止。夕照和阴天沿用原天空图，调整光色。新增贴图按 RGBA8 加完整 mipmap 估算约 21.3 MiB，这只是单张贴图的估算，并未实测显存增量。
+- 需要重画晴天时可用 `tools/sky.cpp` 文件头的命令，依赖 C++17 和 libwebp。普通构建直接使用已提交的贴图。单页从 5,720,949 字节增至 6,139,600 字节。独立对照页和截图不进入场景文件。
+
+### 固定路线实测
+
+Chrome 无头浏览器，ANGLE Metal，Apple M3。晴日，默认人物开启，实际画布 1920 × 1080。以 V33、V34、V34、V33 的顺序分别加载，预热 60 帧后，从校门出发按 W 模拟 240 帧。控制器每次推进 1/60 秒，测试时关闭动态分辨率。每四帧用 WebGL 计时查询测一次绘制，浏览器帧间隔另计。
+
+| 指标 | V33 | V34 |
+|---|---:|---:|
+| 平均帧间隔（各 480 帧） | 16.67 ms | 16.67 ms |
+| 帧间隔 P95 | 16.70 ms | 16.70 ms |
+| 超过 25 ms 的帧数 | 0 | 0 |
+| 平均 GPU 绘制耗时（各 120 次） | 7.73 ms | 7.68 ms |
+| GPU 绘制耗时 P95 | 8.59 ms | 8.81 ms |
+| 每帧平均绘制调用 | 275.16 | 275.16 |
+| 每帧平均三角形 | 939,009 | 939,009 |
+
+这条路线的平均帧间隔增幅低于 10% 的试验目标。两次 GPU 均值接近，不能推断 V34 更快。未覆盖低端显卡、实体手机、冷启动及长时间运行。触屏用浏览器模拟。实走核对了 3.8 米/秒步行、6.4 米/秒冲刺及装备切换。
+
+### 重做对照
+
+准备本地只读的 `dist/V33/Campus2001.html` 和新构建的 `dist/Campus2001.html`。在 Playwright CLI 的同一会话打开后者，执行以下命令。脚本仅在测试页内控制相机和步行时间。
+
+```sh
+mkdir -p output/playwright
+playwright-cli run-code --filename=tools/courtyard-bench.js
+playwright-cli run-code --filename=tools/courtyard-views.js
+cmp output/playwright/yard33.jpg output/playwright/original.jpg
+```
+
+六个机位采自真实 3D 画布。对照页需要与 `Campus2001.html`、六组 JPG 放在同一目录。将 `tools/courtyard-compare.html` 复制为 `Compare.html`，六组图片分别以 gate、yard、gallery、window、field、stairs 开头，版本号为 33 和 34。前院的原景回切截图与 V33 一致。
+
 ## V33 西楼入口和转角
 
 - V25 在 `controls/routes.js` 新增了同名的 `westApproach`，覆盖 `buildings/west.js` 的外阶绘制函数，人物仍能沿原高度规则上行。两者现分别叫 `galleryStairAccess` 和 `buildWestPorch`。外阶绘制与落脚高度共用 `westPorch` 和 `treadTop`，南窗内梯按每跑 11 级逐级取高。

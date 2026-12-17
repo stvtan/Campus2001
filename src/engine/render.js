@@ -8,6 +8,7 @@ function mood(){
  hemi.groundColor.setHex([0xf1d9bd,0xecc5a6,0xe5ded2][lit]);hemi.intensity=[1.73,1.35,2.23][lit];
  sky.material.map=[finishTex.sun,finishTex.eve,finishTex.mist][lit];sky.rotation.y=[-1.39,2.96,.75][lit];sky.material.color.setHex([0xffffff,0xffdaba,0xffffff][lit]);
  sky.material.color.multiplyScalar(lit===1?1.09:lit===2?1.54:1.18);sky.material.needsUpdate=true;scene.fog.color.setHex([0xdce4e3,0xe4c8b5,0xc8d1d4][lit]);
+ if(illustrated.value)paintAtmosphere();
  shadeParams.value=lit;renderer.shadowMap.needsUpdate=true;dirty=true;
 }
 function lightScene(){

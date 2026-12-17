@@ -440,6 +440,7 @@ function buildNeighborhood(){
   const woodland=new T.CanvasTexture(foliage);woodland.colorSpace=T.SRGBColorSpace;
   woodland.wrapS=woodland.wrapT=T.RepeatWrapping;woodland.repeat.set(14,2.1);
   const hillMat=new T.MeshStandardMaterial({vertexColors:true,map:woodland,roughness:1,side:T.DoubleSide});
+  hillMat.userData.ridge=true;
   function hills(r0,count,rings,amplitude,seed){
     const v=[],colors=[],uv=[],indices=[],s=Math.sin,
       base=new T.Color(seed===0?0x627b66:0x637675),bright=new T.Color(0x87936d),rock=new T.Color(0x9a9a88);

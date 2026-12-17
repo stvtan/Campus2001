@@ -5,6 +5,7 @@ buildings/lab.js
 buildings/bridge.js
 world/notice-and-rostrum.js
 engine/lightmap.js
+engine/illustration.js
 engine/materials.js
 buildings/school.js
 buildings/teaching.js

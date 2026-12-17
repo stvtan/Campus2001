@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>前院光影对照 · 贵阳实验二中</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f5ef;color:#153f46;font:14px system-ui,"PingFang SC",sans-serif}
+main{width:min(95%,1420px,max(720px,calc(160svh - 302px)));margin:0 auto;padding:24px 0 12px}
+header,nav,footer{display:flex;align-items:center;gap:8px}header,footer{justify-content:space-between}
+h1{margin:0;font:600 clamp(22px,3vw,30px)/1.4 "Songti SC",serif;letter-spacing:.07em}
+small{font-size:13px;letter-spacing:.13em;color:#577477}
+a{border-radius:28px;background:#175a61;color:white;padding:10px 17px;text-decoration:none}
+figure{margin:16px 0 12px;position:relative;aspect-ratio:8/5;overflow:hidden;border-radius:12px;background:#cfdfdc;--at:42%;isolation:isolate}
+img,figure input{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#left{clip-path:inset(0 calc(100% - var(--at)) 0 0)}
+#divider{position:absolute;top:0;bottom:0;left:var(--at);transform:translateX(-50%);width:2px;background:white;box-shadow:0 0 7px #13394875}
+#divider:after{content:'‹　›';font:22px/40px system-ui;text-align:center;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;background:#fff;box-shadow:0 3px 16px #0b39533b}
+b{position:absolute;left:16px;top:16px;color:white;background:#183d4dce;font-size:13px;padding:7px 12px;border-radius:18px;font-weight:500}
+b+b{left:auto;right:16px}
+figure input{opacity:0;cursor:ew-resize;touch-action:pan-y}
+figure:focus-within{outline:2px solid #388183;outline-offset:2px}
+button{font:inherit;color:#436368;cursor:pointer;border:1px solid transparent;background:none;border-radius:18px;padding:6px 12px}
+button:hover{background:#dfe7e4}
+button[aria-pressed=true]{border-color:#478480;background:#deece7;color:#164b4c}
+footer{gap:12px;flex-wrap:wrap}footer span{color:#577477;font-size:13px}
+@media(max-width:780px){main{padding-top:16px}nav{width:100%;justify-content:space-between;gap:0}button{padding:6px .95vw;font-size:13px}b{left:8px;top:8px;font-size:11px;padding:5px 8px}b+b{right:8px}small{font-size:11px}a{font-size:13px;padding:9px 12px}}
+</style>
+<main>
+ <header><div><small>贵阳实验二中　·　宅吉校区　2001</small><h1>前院光影对照</h1></div><a href="Campus2001.html">进入漫游　↗</a></header>
+ <figure>
+  <img id="right" src="yard34.jpg" alt="动画风格">
+  <img id="left" src="yard33.jpg" alt="原景">
+  <b>V33　原景</b><b>V34　动画</b>
+  <div id="divider"></div>
+  <input type="range" min="0" max="100" value="42" aria-label="原景显示比例">
+ </figure>
+ <footer><nav aria-label="对照机位"></nav><span>拖动分界线，或按左右方向键对照</span></footer>
+</main>
+<script>
+const frame=document.querySelector('figure'),bar=document.querySelector('input');
+const buttons=document.querySelector('nav'),labels=document.querySelectorAll('b');
+bar.oninput=()=>{
+ frame.style.setProperty('--at',bar.value+'%');
+ labels[0].hidden=bar.value<22;labels[1].hidden=bar.value>78;
+ bar.setAttribute('aria-valuetext','原景 '+bar.value+'%');
+};
+for(const [id,name] of Object.entries({yard:'前院',gate:'校门',gallery:'二楼外廊',window:'北窗',field:'操场',stairs:'西楼'})){
+ const btn=document.createElement('button');
+ btn.textContent=name;btn.setAttribute('aria-pressed',id==='yard');
+ btn.onclick=async()=>{
+  const old=document.getElementById('left'),current=document.getElementById('right');
+  for(const b of buttons.children)b.setAttribute('aria-pressed',b===btn);
+  const pair=[33,34].map(v=>{const img=new Image();img.src=id+v+'.jpg';return img});
+  await Promise.all(pair.map(img=>img.decode()));
+  if(btn.getAttribute('aria-pressed')!=='true')return;
+  old.src=pair[0].src;current.src=pair[1].src;
+  old.alt=name+'原景';current.alt=name+'动画风格';
+ };
+ buttons.append(btn)
+}
+bar.oninput()
+</script>
+</html>

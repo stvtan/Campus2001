@@ -2,7 +2,7 @@ function reflective(m){m.userData.window=true;m.roughness=.29;return m}
 const shadedGlass=reflective(new T.MeshStandardMaterial({color:0x34454b})),boothGlaze=reflective(new T.MeshStandardMaterial({color:0x1d4947}));
 // Real source materials: Poly Haven, CC0, credits and asset links in the help panel.
 const finishTex={},shadeParams={value:0};
-const finishSources={mural:window.campusMedia[1],sun:window.campusMedia[2],mist:window.campusMedia[3],eve:window.campusMedia[4],bake:window.campusMedia[5],road:window.campusMedia[6],paving:window.campusMedia[7],grit:window.campusMedia[8],marks:window.campusMedia[9],concrete:window.campusMedia[10]};
+const finishSources={clouds:window.campusMedia[37],mural:window.campusMedia[1],sun:window.campusMedia[2],mist:window.campusMedia[3],eve:window.campusMedia[4],bake:window.campusMedia[5],road:window.campusMedia[6],paving:window.campusMedia[7],grit:window.campusMedia[8],marks:window.campusMedia[9],concrete:window.campusMedia[10]};
 const localProbes=[[window.campusMedia[11], window.campusMedia[12], window.campusMedia[13], window.campusMedia[14], window.campusMedia[15], window.campusMedia[16]], [window.campusMedia[17], window.campusMedia[18], window.campusMedia[19], window.campusMedia[20], window.campusMedia[21], window.campusMedia[22]], [window.campusMedia[23], window.campusMedia[24], window.campusMedia[25], window.campusMedia[26], window.campusMedia[27], window.campusMedia[28]], [window.campusMedia[29], window.campusMedia[30], window.campusMedia[31], window.campusMedia[32], window.campusMedia[33], window.campusMedia[34]]];
 function prepareMaps(){
  let val=[];
@@ -18,6 +18,10 @@ function prepareMaps(){
    {
     t.wrapS=t.wrapT=T.RepeatWrapping;t.anisotropy=['sun','eve'].includes(name)?1:touch?2:5;
     if(name==='mural'||name==='sun'||name==='eve'||name==='mist'||name==='road'||name==='paving'||name==='concrete')t.colorSpace=T.SRGBColorSpace;
+   }
+   if(name==='clouds'){
+    t.colorSpace=T.SRGBColorSpace;t.wrapT=T.ClampToEdgeWrapping;
+    t.repeat.y=2;t.offset.y=-1;t.anisotropy=1
    }
    finishTex[name]=t;
   }))
@@ -41,16 +45,19 @@ function surfaceFinish(){
  const coated=new Set();
  scene.traverse(o=>{
   if(!o.isMesh)return;
-  let m=o.material;if(coated.has(m)||!m.isMeshStandardMaterial)return;coated.add(m);
+  let m=o.material;if(coated.has(m))return;coated.add(m);
+  if(m.isMeshLambertMaterial&&foliage.includes(m)){paintCanopy(m);return}
+  if(!m.isMeshStandardMaterial)return;
   if(m.userData.mural)m.map=tx.mural;
   const windowPane=m===groundGlaze||m.userData.window||paneMats.includes(m);
   const tile=m.userData.len&&!m.userData.gravel&&m!==classroomFinishes.boards;
   const wear=!(o.userData.kid||m.userData.plant||m.transparent||m.alphaTest);
-  let features=(windowPane?1:0)+(tile?2:0)+(wear?4:0)+(m.userData.gravel?8:0)+(m===groundGlaze?16:0)+(paneMats.includes(m)?32:0)+(o.userData.kid?64:0);
+  let features=(windowPane?1:0)+(tile?2:0)+(wear?4:0)+(m.userData.gravel?8:0)+(m===groundGlaze?16:0)+(paneMats.includes(m)?32:0)+(o.userData.kid?64:0)+(m.userData.ridge?128:0);
   if(tile&&m.roughness===.88)m.roughness=.69;
   m.customProgramCacheKey=()=>'courtyard'+features;
   m.onBeforeCompile=s=>{
    Object.assign(s.uniforms,{
+    illustration:illustrated,paintedClouds:{value:tx.clouds},
     indirectMap:{value:tx.bake},roughPlaster:{value:tx.grit},waterMark:{value:tx.marks},lightPeriod:shadeParams,
     courtyardMap:{value:tx.local0||null},playgroundMap:{value:tx.local1||null},hallwayMap:{value:tx.local2||null},westMap:{value:tx.local3||null}
    });
@@ -59,7 +66,8 @@ function surfaceFinish(){
     varying vec2 vBake;
     varying vec3 fixedPoint, planeCoord;
     uniform sampler2D indirectMap, roughPlaster, waterMark;
-    uniform float lightPeriod;
+    uniform float lightPeriod,illustration;
+    uniform sampler2D paintedClouds;
     uniform samplerCube courtyardMap, playgroundMap, hallwayMap, westMap;
    `+s.fragmentShader.replace('#include <color_fragment>',`
     #include <color_fragment>
@@ -77,10 +85,10 @@ function surfaceFinish(){
      float bands4=1.-smoothstep(.0,.71,abs(mod(pt4.y-.066+1.84,3.68)-1.84));
      float soil4=clamp((.081+bands4*.14+low4*.45)*(.46-rain4*1.55-gr4),0.0,.52)*(1.-absY4);
      float grain4=clamp(1.+gr4*.41+w4*.58+age4*.49-soil4,.48,1.42);
-     diffuseColor.rgb *= mix(1.,grain4,0.72)*mix(vec3(1.),vec3(1.01,.977,.931),clamp(-2.7*(age4+gr4),.0,1.));
+     diffuseColor.rgb *= mix(1.,grain4,mix(.72,.24,illustration))*mix(vec3(1.),vec3(1.01,.977,.931),clamp(-2.7*(age4+gr4),.0,1.));
      ${m.userData.gravel?`
        float chip4=texture2D(roughPlaster,appUV*1.42).r-.365;
-       diffuseColor.rgb*=clamp(1.+.34*gr4+chip4*.27+.53*age4,.47,1.43);
+       diffuseColor.rgb*=mix(clamp(1.+.34*gr4+chip4*.27+.53*age4,.47,1.43),1.,illustration*.71);
       `:''}
     `:''}
     float light4=vBake.x>0.0?texture2D(indirectMap,vBake).r:.886;
@@ -171,6 +179,7 @@ function surfaceFinish(){
       else if(pt4.z< -4.5)mirror4=textureCube(hallwayMap,refRay,1.13).rgb;
       else mirror4=textureCube(courtyardMap,refRay,1.04).rgb;
       vec3 glassLight=mirror4*vec3(.72,.93,1.08)*(lightPeriod==1.?vec3(1.1,.63,.39):lightPeriod==2.?vec3(.74,.8,.89):vec3(1.));
+      ${reflectedSky}
       float shineGlass=pow(1.-facing,3.);
       ${m===groundGlaze?`
        outgoingLight=outgoingLight*.52+glassLight*(.62+shineGlass*.30);
@@ -190,6 +199,7 @@ function surfaceFinish(){
        outgoingLight=mix(outgoingLight,outgoingLight*.56+glassLight*(.23+.21*shineGlass)*mix(.63,1.,occ4),frame4);
       `}
     `:''}
+    ${m.userData.ridge?paintedRidges:paintedLight}
     // A gentle shoulder keeps the cream ceramic tiles from clipping in strong sunlight.
     outgoingLight=max(outgoingLight,vec3(0.));
     vec3 hl4=max(outgoingLight-.68,vec3(0.));
@@ -199,7 +209,12 @@ function surfaceFinish(){
    `).replace('#include <fog_fragment>',`
    #ifdef USE_FOG
     float density4=1.-exp(-fogDensity*fogDensity*vFogDepth*vFogDepth);
-    gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,.805*density4);
+    float haze=density4*.805;
+    if(illustration>.5){
+      float distanceFog=fogDensity*vFogDepth;
+      haze=${m.userData.ridge?'.62':'.89'}*(1.-exp(-distanceFog*(distanceFog*1.13+.47)));
+    }
+    gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,haze);
    #endif
    `)
   };

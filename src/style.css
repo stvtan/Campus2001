@@ -380,3 +380,14 @@ body.equipped #duck{right:calc(var(--edge) + 13px);bottom:calc(var(--bottom) + 1
 body.touchUI #duck{display:flex}
 @media(pointer:coarse){#duck{display:flex}}
 body.off #duck,body.locked #duck,body.orbit #duck{display:none}
+
+/* V34 · keep the comparison available on touch devices as well. */
+body:has(#artStyle[aria-pressed=true]) .vignette{opacity:.67}
+#tools #artStyle{width:auto;gap:7px;padding:0 14px;border-radius:24px;font-size:13px}
+#tools #artStyle[aria-pressed=true]{background:#fff3d9;color:#234657}
+body.off #artStyle{display:none}
+@media(max-width:920px){#tools #artStyle{width:36px;padding:0}#artStyle span{display:none}}
+@media(max-width:490px){#tools #artStyle{width:32px}#tools #hide{display:none}}
+@media(max-width:420px){#tools #artStyle{width:29px}body>header .year{font-size:10px;padding:4px}}
+@media(max-width:370px){body>header .year{display:none}}
+@media(max-width:462px) and (pointer:fine){#sub{right:auto}}
