@@ -8,8 +8,8 @@ let west=westZone(x,z);if(west!==null)return west;
 if(mode==='walk'){
  const inside=musicCan(x,z);if(inside!==null)return inside;
  if(x>-11.50&&x<-8.50&&z>-8.25&&z<1.25)return true;
- if(x>14.1&&x<27.36&&Math.abs((x-5.05)/3.09875-Math.round((x-5.05)/3.09875))<.16&&Math.abs(Math.abs(z-3.56)-1.205)<.48)return false;
- if([12.18,18.42,24.58].some(t=>(x-t)**2+(z-6.11)**2<.42))return false;
+ if(linkPosts.some(([X,Z])=>Math.abs(x-X)<.42&&Math.abs(z-Z)<.42))return false;
+ if((x-12.18)**2+(z-6.11)**2<.42)return false;
 }
 let st=inStair(x,z);if(st!==null)return st;
 if(mode==='hall'){
@@ -40,7 +40,7 @@ if(obstacle.some(b=>x>b[0]-.19&&x<b[1]+.19&&z>b[2]-.19&&z<b[3]+.19))return false
 if((Math.abs(x+16.55)-2.5)**2+Math.min((z+56.35)**2,(z+121.45)**2)<.14)return false;
 if(Math.min(Math.abs(x-23.2),Math.abs(x-40))<.48&&Math.min(Math.abs(z+80.25),Math.abs(z+50.55))<.62)return false;
 if(z>-139&&z<-36.5&&x< -52.5)return false;
-if(x>8.02&&x<24.48&&Math.abs((x-8.5)/3.1-Math.round((x-8.5)/3.1))<.155&&Math.min(Math.abs(z-7.25),Math.abs(z-9.95))<.47)return false;
+if(x>8.02&&x<15.18&&Math.abs((x-8.5)/3.1-Math.round((x-8.5)/3.1))<.155&&Math.min(Math.abs(z-7.25),Math.abs(z-9.95))<.47)return false;
 return true}
 function move(dx,dz){
 let n=Math.ceil(Math.hypot(dx,dz)/.09);

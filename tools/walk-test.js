@@ -37,50 +37,66 @@ function travel(f,points,last=f){
  assert.equal(seamFloor(),last);
 }
 assert.equal(classDoor.length,2);
-assert.ok(classroom.front-classroom.rear>8);
+// V26: the classroom and the stair share the 16 m west end, with a single straight rear wall.
+closeTo(classroom.east-galleryStair.west,16);
+closeTo(classroom.east-classroom.west,9.6);
+closeTo(classroom.front-classroom.rear,7.24);
+for(let x=-32.7;x< -21;x+=.42){
+ for(let z=-15.7;z< -9.4;z+=.48){
+  clear([x,24,z],[x,1,z]);
+  assert.equal(entryHeight(x,z),null)
+ }
+}
+for(let x=-27.8;x< -21.5;x+=.41)clear([x,24,-8.08],[x,1,-8.08]);
+console.log('通过 · 西梯和过道完全在北墙以内，旧外凸区域无墙、平台或屋面');
 for(let f=0;f<=4;f++){
  const eye=frontSurface(f)+1.68;
  for(const x of [...classDoor,washBay.door,...(f?[smallOfficeDoor]:[])]){
   for(let j=0;j<13;j++)assert.ok(nearRooms(x,1.5-j/10,f),'门口被挡 '+[f,x,j]);
   clear([x,eye,2.41],[x,eye,.29])
  }
- for(let j=0;j<=90;j++)assert.ok(nearRooms(-22.7+j/10,.38,f),'教室被隔断');
+ for(let j=0;j<=70;j++)assert.ok(nearRooms(-20.4+j/10,.38,f),'教室被隔断');
  assert.equal(nearRooms(-10,1.16,f),f===0);
  const pose=frontCheck(f);
  assert.equal(pose[0],frontCheck(0)[0]);assert.equal(pose[2],frontCheck(0)[2]);
  closeTo(pose[1],f?1.83+3.68*f:2.66);
  // Cross the old notch along both axes, including at desk and head heights.
- for(let x of [-23.33,-18.42,-13.67]){
+ for(let x of [-20.55,-18.42,-13.67]){
   footing(x,-6.94,frontSurface(f));
   assert.equal(nearRooms(x,-7.65,f),false)
  }
  for(const h of [.45,1.68,2.05]){
   const y=frontSurface(f)+h;
-  clear([-23.33,y,2.4],[-23.33,y,-6.94]);
-  clear([-23.33,y,-6.94],[-13.68,y,-6.94]);
+  clear([-20.55,y,2.4],[-20.55,y,-6.94]);
+  clear([-20.55,y,-6.94],[-13.68,y,-6.94]);
   clear([-13.68,y,-6.94],[-13.68,y,.41]);
-  clear([-23.33,y,.41],[-13.31,y,.41])
+  clear([-20.55,y,.41],[-13.31,y,.41])
  }
- for(let x of [-22.52,-18.42,-14.70])clear([x,eye,-6.95],[x,eye,-35]);
+ for(let x of [-19.92,-16.80,-13.68])clear([x,eye,-6.95],[x,eye,-35]);
  // Locate both real boards and the east lectern.
  const hit=dx=>trace([-13.71,eye,-3.24],[dx,eye,-3.24]);
  assert.ok(hit(-11).point.x> -12.5);
- assert.ok(trace([-23.50,eye,-3.24],[-25,eye,-3.24]).point.x< -24.3);
+ assert.ok(trace([-20.55,eye,-3.24],[-22,eye,-3.24]).point.x< -21.3);
  assert.ok(!nearRooms(-12.88,-3.24,f));
- const route=[[-13.31,2.31],[-13.31,.41],[-23.33,.41],[-23.33,-6.94],[-13.68,-6.94],[-13.68,.41],[-23.33,.41],[-23.33,2.31]];
+ const route=[[-13.31,2.31],[-13.31,.41],[-20.55,.41],[-20.55,-6.94],[-13.68,-6.94],[-13.68,.41],[-20.55,.41],[-20.55,2.31]];
  travel(f,route);travel(f,route.reverse());
- const westExit=[[-13.31,2.31],[-26.55,2.31],[-26.55,-1.55],[-28.60,-1.55]];
+ const westExit=[[-13.31,2.31],[-27.1,2.31],[-27.1,-1.55],[-28.60,-1.55]];
  travel(f,westExit);travel(f,westExit.reverse());
- const up=[[-26.55,-1.55],[-26.55,-10.34],[-31.75,-10.34],[-31.75,-12.41],
-  [-26.31,-12.41],[-26.31,-14.13],[-31.75,-14.13],[-31.75,-10.30],[-26.55,-10.30],[-26.55,-1.55]];
+ const up=[[-27.1,-1.55],[-27.1,-5.04],[-22.56,-5.04],[-22.56,-6.76],[-27.1,-6.76],[-27.1,-1.55]];
+ for(const h of [.27,1.68,2.08]){
+  const low=frontSurface(f)+h,high=frontSurface(f+1)+h,mid=(low+high)/2;
+  clear([-26.25,low,-5.04],[-23.28,mid,-5.04]);
+  clear([-22.56,mid,-5.04],[-22.56,mid,-6.76]);
+  clear([-23.28,mid,-6.76],[-26.25,high,-6.76])
+ }
  travel(f,up,f+1);travel(f+1,up.reverse(),f)
 }
 // Check the actual opening between the stairwell and the angled wing even at roof level.
 for(let f=0;f<=5;f++){
  for(const h of [.4,1.68,2.04]){
   const y=frontSurface(f)+h;
-  clear([-26.55,y,-10.34],[-26.55,y,-1.55]);
-  clear([-26.55,y,-1.55],[-28.60,y,-1.55])
+  clear([-27.1,y,-6.76],[-27.1,y,-1.55]);
+  clear([-27.1,y,-1.55],[-28.60,y,-1.55])
  }
 }
 console.log('通过 · 五层矩形教室、东西双门、北窗视线、办公室与卫生间入口、逐层视点、西梯双向折返');
@@ -98,25 +114,40 @@ for(let i=0;i<6;i++){
  const z=forecourt.inner-(i+.5)*forecourt.run;
  footing(-10,z,entryHeight(-10,z))
 }
-const crossGallery=[[0,14],[0,2.31],[-13.31,2.31],[-13.31,.41],[-23.33,.41],[-23.33,2.31]];
+const crossGallery=[[0,14],[0,2.31],[-13.31,2.31],[-13.31,.41],[-20.55,.41],[-20.55,2.31]];
 travel(0,crossGallery);travel(0,crossGallery.reverse());
 const court=[[-10,8],[-10,-9]];
 travel(0,court);travel(0,court.reverse());
 console.log('通过 · 前院长阶、门厅短阶、一楼内院通道，踏面与脚下高度一致');
-const linkRoute=[[0,14],[0,2.18],[-3.27,2.18],[-3.27,6.86],[-4.52,6.86],
- [-4.52,2.86],[6.22,2.86],[6.22,3.66],[28.55,3.66]];
+const elbows=[[6.22,2.86],[6.22,3.56],[17.8,3.56],[17.8,8.6],[28.55,8.6]];
+const linkRoute=[[0,14],[0,2.18],[-3.27,2.18],[-3.27,6.86],[-4.52,6.86],[-4.52,2.86],...elbows];
 travel(0,linkRoute,1);closeTo(pos.y,5.51);
-assert.ok(!free(29.2,3.56));assert.ok(!free(14,4.87));assert.ok(!free(14,2.22));
+for(const p of [[29.2,8.6],[14,4.87],[14,2.22],[19.5,3.56],[21,3.56],[16.3,6],[19.3,6],[24,7.2],[24,10]])
+ assert.ok(!free(...p),'可穿过连廊外壁 '+p);
 travel(1,linkRoute.reverse(),0);
 for(const h of [.26,1.68,2.04]){
  const y=frontSurface(1)+h;
- clear([-2,y,2.9],[28.61,y,2.9]);clear([6,y,3.56],[28.61,y,3.56])
+ clear([-2,y,2.9],[17.8,y,2.9]);
+ clear([6,y,3.56],[17.8,y,3.56]);
+ clear([17.8,y,3.56],[17.8,y,8.6]);
+ clear([17.8,y,8.6],[28.61,y,8.6])
 }
-for(let x of [1,4,5.2,8,11.95,15,21,28.54])footing(x,x<6?2.89:3.56,frontSurface(1));
+for(const [x,z] of [[1,2.89],[4,2.89],[5.2,2.89],[11.95,3.56],[17.8,6],[22,8.6],...elbows])footing(x,z,frontSurface(1));
 for(let f of [2,3,4]){
- mode='upper';passageFloor=f;assert.ok(!free(12,3.56));assert.ok(!free(5.05,2.86))
+ mode='upper';passageFloor=f;
+ for(const point of [[5.05,2.86],...elbows])assert.ok(!free(...point),'其他楼层可进入连廊 '+point)
 }
-console.log('通过 · 门厅经主梯到二楼玻璃连廊、圆楼门前折返，侧墙及其他楼层封闭');
+console.log('通过 · 主梯到二楼玻璃连廊，右转后左转到音乐楼门前，双向通行、两侧和旧直线路径封闭');
+const musicPath=[[10,8.6],[26.5,8.6],[26.5,14],musicCoord(0,10.76),musicCoord(0,3.85)];
+travel(0,musicPath);travel(0,musicPath.reverse());
+for(const [x,z] of linkPosts)assert.ok(!free(x,z),'下方柱列可穿过 '+[x,z]);
+for(const x of [27.5,43]){
+ assert.ok(!free(x,5.4),'音乐楼三角端可穿过');
+ assert.ok(trace([x,15,5.4],[x,7,5.4]),'缺三角形屋顶')
+}
+assert.ok(trace([35,15,11],[35,7,11]),'缺弧形屋顶');
+clear([26.3,12,2],[26.3,1,2]);clear([42,12,9],[42,1,9]);
+console.log('通过 · 音乐楼三角形和弧形屋面、楼下柱间到一楼教室双向通行');
 assert.equal(window.campusMedia[36].length,60842*8);
 unwrapDaylight();
 let mappedFaces=0;

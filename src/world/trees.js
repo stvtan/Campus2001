@@ -180,7 +180,7 @@ function gardenAccents(p){
   let [x,z]=musicCoord(2.47*s,5.52);
   cycad(x,z,s===1?.987:1.05)
  }
- cycad(23.32,10.50,1.087,false);cycad(8.43,10.66,1.08,false);
+ cycad(14.28,10.50,1.087,false);cycad(8.43,10.66,1.08,false);
  // Wandering stems and pendant racemes under the red-column pergola.
  const climber=cutout(paint(256,512,(c,w,h)=>{
   for(let i=0;i<5;i++){
@@ -198,20 +198,20 @@ function gardenAccents(p){
   }
  }));
  for(let i=0;i<46;i++){
-  const d=.33+R()*.61,x=8.1+i*.35,z=10.31+R()*.19;
+  const d=.33+R()*.61,x=8.1+i*.15,z=10.31+R()*.19;
   let o=card(p,x,3.34-d*.46,z,.26+R()*.34,d,climber,.48-R());
   o.rotation.z=.38*(R()-.5)
  }
  for(let i=0;i<8;i++){
   let d=.36+R()*.84;
-  let o=card(p,24.36+R()*.23,3.34-d*.46,7.25+i*.403,.31+R()*.32,d,climber,pi/2+.88*(R()-.5));
+  let o=card(p,14.96+R()*.23,3.34-d*.46,7.25+i*.403,.31+R()*.32,d,climber,pi/2+.88*(R()-.5));
   o.rotation.z=.28*(R()-.5)
  }
- for(let x of [8.5,14.7,20.9,24]){
+ for(let x of [8.5,11.6,14.7]){
   for(let j=1;j<11;j++){
    let t=j*.301,s=t-.301;
    twig(p,x+.209*Math.sin(3*s),s+.066,9.95+.197*Math.cos(3*s),x+.209*Math.sin(3*t),t+.065,9.95+.197*Math.cos(3*t),.023,.021);
-   if(j>4&&(x===24||R()<.68)) {
+   if(j>4&&(x===14.7||R()<.68)) {
     let o=card(p,x+.234*Math.sin(3*t),t-.072,9.95+.243*Math.cos(3*t),.207,.46,climber,3*t);
     o.rotation.z=R()-.5
    }
@@ -277,7 +277,7 @@ function flora(){
  for(let x of [-46,-38,-31,-23,-15,-8,2,10,19])plant(x,-149.93+rand()*.47,5.96+rand()*2.8,3);
  for(let z of [-133,-116,-104,-69,-45])plant(-54.23,z,7.2+rand()*1.7,3);
  for(let x of [-49,-44.7,-35,-28,-21])plant(x,-27.62,4.88+rand()*1.5,0);
- for(let [x,z] of [[-35.8,-19.8],[-24,-19.6],[-12,-15],[27,-36],[28.32,-40.4],[46,-37],[46,-14],[46,-4],[43,4],[39,14],[30,19]])plant(x,z,6+rand()*1.4,1);
+ for(let [x,z] of [[-31,-15],[-23,-14],[-12,-15],[27,-36],[28.32,-40.4],[46,-37],[46,-14],[46,-4],[45.9,1.1],[39,14],[30,19]])plant(x,z,6+rand()*1.4,1);
  // The two front garden beds frame the uninterrupted view from the road.
  bed(-24,-14,9.8,14.8);bed(4.3,7.3,12.25,15.75);
  plant(-21.55,12.4,7.32,1,.34);plant(-16,12,6.45,0,.34);

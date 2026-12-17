@@ -44,7 +44,7 @@ function courtyardPavers(p){
   c.fillStyle='#c4b59c';c.fillRect(7.48,11.21,17.76,.034);c.fillRect(7.48,11.66,17.76,.044)
  });
  const m=mapped(tiles,{bumpMap:tiles,bumpScale:.006,roughness:.83});m.userData.gravel=true;
- floor(p,x0+w/2,-.004,z0+d/2,w,d,m)
+ floor(p,x0+w/2,-.004,z0+d/2,w,d,m).userData.noBounce=true
 }
 function stoneBowls(p){
  let seed=556;

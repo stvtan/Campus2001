@@ -28,7 +28,7 @@ function musicInside(p){
  for(let i=1;i<14;i++){
   const g=group(p,0,0,0,tw*i/14);
   box(g,0,3.36,5.255,2.43,.105,.122,finish.lime);
-  if(i>=6 && i<=10)continue;
+  if(Math.cos(ma+tw*i/14)<.19)continue;
   for(const sign of [-1,1])curtain(g,sign*1.005,2.801,5.075,.365+.069*Math.sin(i*3+sign),1.95,i+sign,-sign)
  }
  const thick=group(p,0,0,0,-2.037);
@@ -214,10 +214,26 @@ function musicInside(p){
 
 // The approach from the courtyard is based on an eyewitness recollection.
 // The upper band, paired windows, projecting roof frame and link are based on the 2015/16 panorama.
-const mx=35.31,mz=3.65,ma=-.91,ms=Math.sin(ma),mc=Math.cos(ma);
+const mx=35.31,mz=5.90,ma=-.91,ms=Math.sin(ma),mc=Math.cos(ma);
+// North-up aerial and 2017 satellite outline. The curved facade faces the courtyard.
+const musicShell={half:9.3,depth:11.6,radius:6.12};
+const link2={start:5.05,bend:17.8,z:3.56,south:8.60,half:1.341,door:29.07,end:30.89};
+const linkPosts=[];
+function linkSide(offset,end=link2.end){
+ const {start,bend,z,south}=link2;
+ return [[start,z+offset],[bend-offset,z+offset],[bend-offset,south+offset],[end,south+offset]]
+}
+function musicFootprint(){
+ const {half,depth,radius}=musicShell;
+ const pts=[[mx-half,mz],[mx,mz-depth],[mx+half,mz]];
+ for(let i=0;i<=32;i++)pts.push([mx+radius*Math.cos(pi*i/32),mz+radius*Math.sin(pi*i/32)]);
+ return pts
+}
 function musicCoord(u,v){return [mx+mc*u+ms*v,mz-ms*u+mc*v]}
 function musicCan(x,z){
  let a=x-mx,b=z-mz,u=a*mc-b*ms,v=a*ms+b*mc,r=Math.hypot(u,v);
+ // The two straight flanks enclose the uncharted area behind the fitted classroom.
+ if(r>6.08&&b<.36&&Math.abs(a)<musicShell.half*(1+b/musicShell.depth)+.43)return false;
  if(r>6.08&&v<4.8)return null;
  if(v>=4.65&&v<=7.03&&Math.abs(u)<1.47){
   if(v>5.02&&Math.abs(u)>.65)return false;
@@ -232,25 +248,46 @@ function buildMusic(p){
  const planks=brick('#cb9368','#906549',4,22,3.3,22,true);
  const trim=brick('#c7ac89','#b5a082',18,27,3.46,16);
  // Tangential wall panels leave actual voids between the columns.
- const N=14,a=tw/N,r=5.31,w=2*r*Math.tan(a*.5),R=6.12;
+ const N=14,a=tw/N,r=5.31,w=2*r*Math.tan(a*.5),R=musicShell.radius;
  cyl(q,0,-.096,0,5.72,5.72,.191,slate,56);
  cyl(q,0,.003,0,5.48,5.48,.014,planks,56);
- // A continuous ceramic drum overhangs the narrower ground floor. The narrow
- // intermediate band has real openings, with the glass set behind the reveals.
- const n=N*8;
- cyl(q,0,3.528,0,R-.052,R-.052,.218,0xc1ae94,n);
- cyl(q,0,3.655,0,R-.067,R-.067,.044,0x9f907c,n);
- cyl(q,0,4.115,0,R,R,.89,ivory,n);
- cyl(q,0,5.384,0,R-.29,R-.29,1.67,0x3e4340,n);
- cyl(q,0,6.74,0,R,R,1.078,ivory,n);
- cyl(q,0,7.291,0,R-.017,R-.017,.034,0xc9c5b9,n);
- cyl(q,0,7.802,0,R,R,.994,ivory,n);
- cyl(q,0,8.322,0,R+.012,R+.012,.049,0xd7d3c6,n);
- cyl(q,0,8.35,0,R-.225,R-.225,.044,0x968e82,n);
+ // Join the southern semicircle to the two straight walls. The roof uses
+ // the very same outline as the plan, without a second circular roof beneath it.
+ const {half:wide,depth}=musicShell;
+ const hull=group(p,mx,0,mz);
+ const shape=new T.Shape(musicFootprint().map(([x,z])=>new T.Vector2(x-mx,mz-z)));
+ function plate(y,h,material){
+  const geometry=new T.ExtrudeGeometry(shape,{depth:h,bevelEnabled:false});
+  mesh(hull,geometry,material,0,y,0).rotation.x=-pi/2
+ }
+ plate(3.56,.26,0xb5a388);plate(7.36,.16,ivory);plate(7.52,.06,0x54575b);
+ // The northern walls are outside the original piano and blackboard area.
+ const sideLen=Math.hypot(wide,depth);
+ for(const side of [-1,1]){
+  const a=Math.atan2(-side*depth,wide);
+  const g=group(hull,side*wide/2,0,-depth/2,a);
+  box(g,0,4.215,0,sideLen+.10,8.43,.19,ivory);
+  box(g,0,1.78,-.102,sideLen,3.56,.05,redtile);
+  box(g,0,8.46,0,sideLen+.19,.106,.29,0xd3d0c3);
+  for(let h of [3.67,7.39])box(g,0,h,-.089,sideLen+.16,.13,.18,0xc2bcae);
+  for(let j=-1;j<=1;j++)for(let f=0;f<2;f++)
+   windowAt(g,j*3.69,1.91+f*3.62,-.157,2.84,1.68,pi,2);
+  for(const [h,w,y,m] of [[3.58,5.39,1.79,redtile],[4.66,R,6.12,ivory],[.11,R,8.46,0xd3d0c3]])
+   box(hull,side*(wide+w)/2,y,0,wide-w+.08,h,.21,m)
+ }
+ for(const [y,h,radius,m] of [[4.115,.89,R,ivory],[5.384,1.67,R-.29,0x3e4340],
+  [6.74,1.078,R,ivory],[7.291,.034,R-.017,0xc9c5b9],[7.802,.994,R,ivory],[8.322,.049,R+.012,0xd7d3c6]])
+  mesh(hull,new T.CylinderGeometry(radius,radius,h,64,1,true,-pi/2,pi),m,0,y+.156,0);
+ // Inside face and coping of the arc meet the two short straight parapets.
+ const inside=new T.CylinderGeometry(R-.17,R-.17,.86,64,1,true,-pi/2,pi);
+ inside.scale(-1,1,1);
+ mesh(hull,inside,0x595958,0,8.01,0);
+ const coping=new T.RingGeometry(R-.19,R+.04,64,1,pi,pi);
+ mesh(hull,coping,0xd3d0c3,0,8.503,0).rotation.x=-pi/2;
  const sash=0x555350,catchLight=0xb6b3a7;
  const smoke=reflective(new T.MeshStandardMaterial({color:0x283337}));
  for(let i=0;i<N;i++){
-  const t=i*a,b=group(q,0,0,0,t),blank=i>=6&&i<=10;
+  const t=i*a,b=group(q,0,0,0,t),blank=Math.cos(ma+t)<.19;
   let face=(u,h,y,d=0.24,col=wall,rad=r+.12,bw=w+.105)=>box(b,u,y,rad,bw,h,d,col);
   if(i){
    face(0,.94,.47,.26,wall);
@@ -302,6 +339,7 @@ function buildMusic(p){
     for(let j of [1,2])box(b,0,y+.009,z-.04-j*.016,3.34,.006,.007,0x827969)
    }
   }
+  if(Math.cos(ma+t+a*.5)<0)continue;
   // Nearest upper bay aligns with the westward glazed link. Piers project beyond
   // the window heads and sills, a detail visible in both Jin Cang Road views.
   const bay=group(q,0,0,0,t+a*.5),e=R-.169;
@@ -339,57 +377,66 @@ function buildMusic(p){
  // The link above the trellis has slender bronze sashes, red masonry posts
  // and a deep shadow beneath a shallow pitched metal roof.
  const bridge=group(p),m=0x674538,metal=0x493c36;
- const {start:x0,end:x1,z,half,door}=link2,L=x1-x0,mid=(x0+x1)/2,bay=L/8;
+ const {start:x0,end:x1,z,half,door,bend,south}=link2;
  const deckY=frontSurface(1);
- // One level deck from the public landing, with a clear central aisle.
- box(bridge,mid,deckY-.159,z,L,.318,3.016,ivory);
- box(bridge,mid,deckY+.006,z,L,.012,2.67,hallStone());
+ // Three non-overlapping rectangles make both 90-degree corners flush.
+ function strip(d,y,h,material,skip=0){
+  for(const [l,r,n,s] of [[x0+skip,bend+d,z-d,z+d],[bend-d,bend+d,z+d,south-d],
+                         [bend-d,x1,south-d,south+d]])
+   box(bridge,(l+r)/2,y,(n+s)/2,r-l,h,s-n,material)
+ }
+ strip(1.508,deckY-.159,.318,ivory);
+ strip(1.335,deckY+.006,.012,hallStone());
  box(bridge,x0/2,deckY+.006,2.34,x0,.012,2.32,hallStone());
- for(const [y,h,b,d] of [[6.695,.128,metal,3.064],[6.814,.123,m,3.386],[6.9,.053,0x755244,3.413]])
-  box(bridge,mid+.11,y,z,L-.22,h,d,b);
+ strip(1.532,6.695,.128,metal,.22);
+ strip(1.69,6.814,.123,m,.22);
+ strip(1.71,6.916,.085,0x896254,.22);
  // Lintel and jambs frame the opening where the gallery meets the stair tower.
  box(bridge,5.05,6.925,2.85,.26,1.35,1.55,ivory);
  for(const s of [-1,1])box(bridge,5.05,5.05,2.85+.697*s,.23,2.45,.11,m);
  label(bridge,4.913,6.50,2.85,1.16,.29,'二 楼 连 廊','#275548','#fff8d2',-pi/2);
  // Only the first-floor music room is documented. Stop at the upper entrance.
- const endDoor=group(bridge,door,deckY,z,-pi/2);
+ const endDoor=group(bridge,door,deckY,south,-pi/2);
  box(endDoor,0,1.42,0,2.65,2.84,.16,ivory);
  for(let side of [-1,1]){
   box(endDoor,.55*side,1.165,.108,1.084,2.33,.08,m);
   box(endDoor,.55*side,1.551,.159,.922,1.344,.019,smoke);
   box(endDoor,.11*side,1.06,.21,.042,.376,.056,cap);
  }
- label(endDoor,0,2.56,.094,1.38,.307,'圆 楼  ·  二 楼','#275548','#fff8d2');
- for(let side of [-1,1]){
-  const front=z+half*side;
-  box(bridge,mid,(deckY+4.38)/2,front,L,4.38-deckY,.183,ivory);
-  box(bridge,mid,4.376,front,L,.058,.262,0xc6baaa);
-  box(bridge,mid,3.514,z+1.308*side,L,.105,.229,0xc3b6a0);
-  box(bridge,mid+.11,6.632,front,L-.22,.111,.133,metal);
-  for(let h of [4.428,5.943,6.097])
-   box(bridge,mid,h,front,L,h===5.943?.035:.061,.075,metal);
-  for(let i=0;i<=8;i++){
-   let x=x0+i*bay;
-   box(bridge,x,5.51,front,.146,2.223,.166,m);
-   if(i>1&&i<8){
-    const lower=z+side*1.205;
-    box(bridge,x,1.778,lower,.38,3.56,.394,redtile);
-    box(bridge,x,.196,lower,.454,.404,.465,0x8c7d69);
-    box(bridge,x,3.41,lower,.505,.146,.528,0xb19880);
-    box(bridge,x,5.521,front+side*.049,.234,2.321,.224,m);
-    box(bridge,x,4.35,front+side*.092,.28,.197,.243,cap);
+ label(endDoor,0,2.56,.094,1.38,.307,'音 乐 楼  ·  二 楼','#275548','#fff8d2');
+ // Sweep posts and glazing around both sides. Each corner owns one shared post.
+ linkPosts.length=0;
+ for(const side of [-1,1]){
+  const path=linkSide(side*half);
+  for(let k=0;k<path.length-1;k++){
+   const [x,Z]=path[k],[X,B]=path[k+1],L=Math.hypot(X-x,B-Z);
+   const turn=-Math.atan2(B-Z,X-x),g=group(bridge,x,0,Z,turn);
+   const count=Math.max(2,Math.round(L/3.08)),bay=L/count;
+   const bar=(y,h,w,t)=>box(g,L/2,y,0,L,h,w,t);
+   bar((deckY+4.38)/2,4.38-deckY,.183,ivory);
+   bar(4.376,.058,.262,0xc6baaa);bar(3.514,.105,.229,0xc3b6a0);bar(6.632,.111,.133,metal);
+   for(let h of [4.428,5.943,6.097])bar(h,h===5.943?.035:.061,.075,metal);
+   for(let i=0;i<count;i++){
+    const t=i*bay,c=t+bay/2,px=x+(X-x)*i/count,pz=Z+(B-Z)*i/count;
+    box(g,t,5.51,0,.146,2.223,.166,m);
+    if(px>12.4&&px<28.6){
+     linkPosts.push([px,pz]);
+     box(g,t,1.778,0,.38,3.56,.394,redtile);
+     box(g,t,.196,0,.454,.404,.465,0x8c7d69);
+     box(g,t,3.41,0,.505,.146,.528,0xb19880);
+     box(g,t,5.521,side*.049,.234,2.321,.224,m);
+     box(g,t,4.35,side*.092,.28,.197,.243,cap)
+    }
+    for(let j=1;j<4;j++)box(g,t+j*bay/4,5.51,0,.048,2.221,.091,metal);
+    for(let s of [-1,1])box(g,c+s*(bay/2-.211),5.51,0,.034,2.209,.074,metal);
+    box(g,c,5.505,-.038*side,bay-.092,2.201,.027,groundGlaze);
+    box(g,c,6.344,-.111*side,bay-.092,.478,.026,smoke)
    }
-   if(i===8)continue;
-   for(let j=1;j<4;j++)box(bridge,x+j*bay/4,5.51,front,.048,2.221,.091,metal);
-   for(let s of [-1,1])box(bridge,x+bay/2+s*(bay/2-.211),5.51,front,.034,2.209,.074,metal);
-   box(bridge,x+bay/2,5.505,front-.038*side,bay-.092,2.201,.027,groundGlaze);
-   box(bridge,x+bay/2,6.344,front-.111*side,bay-.092,.478,.026,smoke);
-   box(bridge,x+bay/2+(i?0:.11),6.956,z+side*.829,i?bay:bay-.22,.091,1.739,0x63574c).rotation.x=side*.062;
   }
  }
- // The lower trellis posts, climbing stems and foliage share these six axes.
+ // The ground trellis ends before the first bend.
  // Connect their rear ends to the gallery, leaving the path under it open.
- for(let i=0;i<6;i++){
+ for(let i=0;i<3;i++){
   let x=8.5+i*3.1;
   box(bridge,x,3.02,5.61,.19,.165,2.47,0x5d4030);
   box(bridge,x,3.276,4.754,.236,.399,.234,0x5d4030);
@@ -400,9 +447,9 @@ function buildMusic(p){
    box(bridge,x,.479,post,.364,.083,.364,0xb8a285);
   }
  }
- for(let h=0;h<5;h++)box(bridge,16.25,3.163,4.86+h*.432,16.41,.136,.115,0x583f32);
- for(let j of [-1,1])box(bridge,16.25,2.958,8.6+j*1.35,16.354,.147,.173,0x674532);
- for(let x of [12.18,18.42,24.58]){
+ for(let h=0;h<5;h++)box(bridge,11.6,3.163,4.86+h*.432,7.11,.136,.115,0x583f32);
+ for(let j of [-1,1])box(bridge,11.6,2.958,8.6+j*1.35,7.06,.147,.173,0x674532);
+ for(let x of [12.18]){
   cyl(p,x,.31,6.11,.38,.233,.561,cap,18);cyl(p,x,.623,6.11,.45,.45,.097,0xb8a489,18);
   bush(p,x,.773,6.11,.443)
   for(let i=0;i<10;i++){let t=i*tw/10;cyl(p,x+.302*Math.cos(t),.95+.05*Math.sin(i),6.11+.31*Math.sin(t),.061,.05,.094,0xb74734,6)}

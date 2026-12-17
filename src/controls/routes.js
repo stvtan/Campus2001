@@ -2,7 +2,7 @@
 // stacked runs without a position jump at either landing.
 const routes9=[
  {name:'主楼',mid:-3.90,half:1.01,gap:.269,sign:1,start:3.70,length:2.70,bottom:-.296,turn:2.985,stop:3.32,top:6},
- {name:'连廊西端',mid:galleryStair.mid,half:1.343,gap:.344,sign:1,start:galleryStair.start,length:3.41,bottom:0,turn:3.79,stop:5.268,top:5,along:true}
+ {name:'连廊西端',mid:galleryStair.mid,half:1.343,gap:.344,sign:1,start:galleryStair.start,length:galleryStair.length,bottom:0,turn:galleryStair.length+.33,stop:classroom.west-galleryStair.start-.46,top:5,along:true}
 ];
 let passageFloor=0, stairRun=null, stairBase=0;
 function entryHeight(x,z){
@@ -12,7 +12,7 @@ function entryHeight(x,z){
   return high+platformHeight(x,z);
  if(z>=-5.46&&z<1.25&&x> -8&&x< -3.11)return high;
  if(x>5.12&&x<7.85&&z<.3&&z> -5.6)return z<-.69?.15:z<-.37?.30:lobby;
- if(x>=-33&&x< -24.63&&z>=-15.16&&z<1.26&&westApproach(x,z,0)===true)return high;
+ if(x>=galleryStair.west-.38&&x<classroom.west&&z>=galleryStair.north&&z<1.26)return high;
  if(x> -5.33&&x< -2.47&&z>3.625&&z<3.708)return high;
  if(x> -12&&x< -8&&z>=edge&&z<=edge+count*run)
   return treadTop(forecourt,Math.floor((z-edge)/run));
@@ -44,13 +44,16 @@ function platformHeight(x,z){
  return x> -13.32&&x< -12&&Math.abs(z+3.24)<2.23?.13:0
 }
 function linkFree(x,z,f){
- if(f!==1||x<-.52||x>31||z<.72||z>5.4||x<2.57&&z>3.28)return null;
+ if(f!==1||x<-.52||x>link2.end||z<.72||z>link2.south+link2.half+.5||x<2.57&&z>3.28)return null;
  if(x<5.09&&z<=1.604&&x>=-.28)return false;
  if(x<-.28)return z>1.604&&z<3.28?true:null;
  if(x<5.09)return z>1.604&&z<3.24&&(x<4.64||z>2.54);
- if(z<link2.z-link2.half+.32||z>link2.z+link2.half-.32)return false;
+ const {half,bend,z:first,south,door}=link2,d=half-.32;
  if(x<5.74&&z>3.24)return false;
- return x<link2.door-.40
+ if(x>=door-.4)return false;
+ return x<=bend+d&&Math.abs(z-first)<=d||
+        Math.abs(x-bend)<=d&&z>=first&&z<=south||
+        x>=bend-d&&Math.abs(z-south)<=d
 }
 function routeRoom(x,z){
  if(mode==='climb'){
@@ -80,7 +83,7 @@ function routeRoom(x,z){
   if(z<=-15.98)return rearFloor(x,z,f);
   if(z< -7.76)return (x> -2.246&&x<-.285)||(x>-.36&&x<5.12&&officeRoom(x,z,1));
   if(z<=1.604){
-    if(x< -24.65)return false;
+    if(x<classroom.west)return false;
     if(z< -5.76&&z> -7.18&&x> -7.56&&x<-.29)return true;
     if(x< -2.98)return nearRooms(x,z,f);
     if(x<-.28)return x> -2.582;
@@ -92,7 +95,7 @@ function routeRoom(x,z){
   if(x>=-.29&&z<3.32)return officeRoom(x,z,0);
   if(f===1&&x>=5.09&&z>1.6)return false
  }
- if(!f&&z<=1.604&&((x>=-24.65&&x< -12&&z>=-7.91)||(x> -8&&x< -3.11&&z>=-5.74)))return nearRooms(x,z,0);
+ if(!f&&z<=1.604&&((x>=classroom.west&&x< -12&&z>=-7.91)||(x> -8&&x< -3.11&&z>=-5.74)))return nearRooms(x,z,0);
  // Front gallery meeting both stair mouths.
  if(x>-28.28&&x<(f?-.29:-2.35)&&z>=1.24&&z<=3.697){
    if(x< -27.52||f&&x>-.366)return false;
@@ -184,22 +187,16 @@ function seamFloor(){
  return mode==='wdeck'?westStorey:mode==='walk'?0:mode==='hall'?1:mode==='upper'?passageFloor:-1
 }
 function westApproach(x,z,f){
- if(x>=-28.38&&x< -24.63&&z>=-9.30&&z<1.62){
-  if(mode==='wdeck')return false;
-  if(x< -27.63)return Math.abs(z+1.55)<.478;
-  return x< -25.04&&(f<5||z<-.56)
- }
- const {start,mid}=galleryStair;
- if(z< -9.30&&z>mid-2.19&&x>start-2.7&&x< -24.41){
-  if(f===0&&(z<mid-1.98||x<start-2.51||x> -24.51))return null;
-  if(mode==='wdeck'||x<=start-2.01||x>=-25.04)return false;
-  if(z>mid+2.18)return x> -27.63||z< -9.65;
-  if(x>=start)return z>mid+1.78?false:null;
-  if(z<mid-1.34)return false;
-  if(x>start-.37)return Math.abs(z-mid)<1.34&&Math.abs(z-mid)>.347&&(z>mid?f<5:f>0);
-  return true
- }
- return null
+ const {west,north,south,mid,start}=galleryStair;
+ if(x<west-.38||x>=classroom.west||z<north-.30||z>=1.62)return null;
+ if(mode==='wdeck'||x>=classroom.west-.4||z<mid-1.34||f===5&&z>-.56)return false;
+ if(x<west+.37)return Math.abs(z+1.55)<.478;
+ if(z>south+.34)return true;
+ if(x<start-.35)return true;
+ if(z>mid+1.34||Math.abs(z-mid)<.344)return false;
+ // Let the paired-flight logic take over at the first riser.
+ if(x>=start)return null;
+ return z>mid?f<5:f>0
 }
 function bridgeFree(x,z,f){
  if(f<0||f>5)return null;

@@ -216,7 +216,7 @@ function land(){
   bed(-19,12.3,10,5);bed(5.8,14,3,3.5);bed(30,-46,22,3);
   for(let [a,b] of [[-135,-117],[-113,-92],[-88,-56],[-52,-43]])bed(7.65,(a+b)/2,1.4,b-a);
   // Low vine trellis running along the east courtyard.
-  for(let i=0;i<6;i++){
+  for(let i=0;i<3;i++){
     let x=8.5+i*3.1;
     for(let z of [7.25,9.95]){
       box(p,x,1.41,z,.31,2.86,.31,redtile);box(p,x,2.86,z,.437,.163,.435,0xd1c7ad);
@@ -224,8 +224,8 @@ function land(){
     }
     box(p,x,3.02,8.6,.201,.166,3.51,0x5d4030)
   }
-  for(let z=7.02;z<10.3;z+=.432)box(p,16.25,3.163,z,16.41,.136,.115,0x583f32);
-  for(let i=0;i<26;i++){
+  for(let z=7.02;z<10.3;z+=.432)box(p,11.6,3.163,z,7.11,.136,.115,0x583f32);
+  for(let i=0;i<11;i++){
     bush(p,8.25+i*.615,3.29,7.37+rand()*2.44,.64+rand()*.34);
     if(i%2===0)bush(p,8.25+i*.615,3.22,9.8,.47+rand()*.27)
   }

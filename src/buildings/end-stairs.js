@@ -1,8 +1,10 @@
 function buildEndStairs(p){
- const {start:mouth,mid}=galleryStair;
+ const {west,north,south,start:mouth,mid,length}=galleryStair;
  const g=group(p,mouth+.37,0,mid,-pi/2),saved=seed0;g.scale.x=.94;
  seed0=20011206;
- const levels=[0,1,2,3,4,5].map(frontSurface),start=.37,finish=-3.04;
+ const levels=[0,1,2,3,4,5].map(frontSurface),start=.37,finish=start-length;
+ const lip=g.position.x-west,depth=lip-start,landing=start+depth/2;
+ const stop=g.position.x-classroom.west+.15,flat=finish-stop;
  const plaster=0xe6e0ce,dado=0x95b4a6,base=0x526c63,trim=0x738c80,
        metal=0x3a534f,wood=0x845138,frame=0x7c8b89,railR=.041,
        b=(...args)=>box(g,...args),r=(...args)=>rod(g,...args),
@@ -53,33 +55,18 @@ function buildEndStairs(p){
    b(0,y-.087,z,1.186,.051,.089,lamp).castShadow=false
  }
  // Enclosing walls. Vertical edges of each paint stripe follow the risers' slope.
- for(let s of [-1,1])b(1.89*s,11.09,-2.545,.21,21.89,5.83,plaster);
- b(-1.888,11.09,1.56,.22,21.89,2.38,plaster);
- b(0,22.13,-1.37,4.12,.26,8.28,ivory);
- // The approach runs north beside the classroom, then west to the stair mouth.
- // The west wall of the bridge ends at z = -9.11. Keep its classroom door clear.
- const west=mouth-2.38,turn=mid+1.89*.94;
+ // The original block bounds the well on all sides. Local z points west.
  const span=(l,r,n,s,a,h,m)=>box(p,(l+r)/2,a+h/2,(n+s)/2,r-l,h,s-n,m);
- span(-24.71,-24.55,turn-.14,-7.61,0,22,ivory);
- span(-28.10,-27.93,-9.36,-9.05,0,22,ivory);
- span(west,-28,-9.36,-9.19,0,22,ivory);
- span(west-.08,west+.08,mid-1.78,-9.2,0,22,ivory);
- span(-24.71,-24.55,-7.8,-.12,levels[5],22-levels[5],ivory);
- span(-28,-24.61,-.21,-.05,levels[5],22-levels[5],ivory);
- span(-28,-24.61,-7.8,-.05,22,.26,ivory);
- span(-28,-24.61,-7.8,-.05,levels[5]-.085,.085,stone);
- for(const y of [...levels,22.26]){
-  const h=y===levels[0]?y:.23;
-  span(-28,-24.63,-9.29,-7.8,y-h,h,stone);
-  span(west,-24.63,turn,-9.29,y-h,h,stone);
-  if(y<22){
-   box(p,-26.52,y+2.34,-9.31,.98,.054,.139,lamp);
-   box(p,-30.66,y+2.34,-10.35,.98,.054,.139,lamp);
-   label(p,-28.57,y+1.72,-9.386,1.02,.32,'西 梯  →','#275548','#fff8d2',pi)
-  }
- }
-
- b(0,-.02,1.56,3.95,.34,2.38,ivory);
+ span(west,classroom.west,north,north+.22,0,22.01,plaster);
+ span(mouth,classroom.west,south-.22,south,0,22.01,plaster);
+ b(0,11,stop-.07,3.82,22,.14,plaster);
+ // A covered sixth-floor return meets the bridge door without extending into the yard.
+ span(classroom.west-.15,classroom.west,north,-.05,levels[5],22.01-levels[5],ivory);
+ span(west,classroom.west,-.21,-.05,levels[5],22.01-levels[5],ivory);
+ span(west,classroom.west,north,-.05,22.01,.23,ivory);
+ span(west,classroom.west,north,-.05,22.24,.045,0x868584);
+ span(west,classroom.west,south,-.05,levels[5]-.085,.085,stone);
+ box(p,west+depth/2,21.92,-2.15,.99,.075,.16,lamp);
  // Enclose the floor-level dead space under the lower flight.
  b(0,.37,-1.336,.144,.445,3.412,plaster);
  b(0,levels[0]+1.28,.305,.144,2.56,.132,plaster);
@@ -95,20 +82,19 @@ function buildEndStairs(p){
     mesh(g,q,m,s*(1.811-d/2),(y0+y1+bottom+top)/2,(z0+z1)/2)
    }
  }
- b(0,11.09,-5.38,3.82,21.89,.16,plaster);
  for(let j=0;j<6;j++){
    const y=levels[j],ceiling=j===5?22.01:levels[j+1]-.23;
    // Short gallery extensions over each flight; the lintel follows the reduced ground-floor clearance.
    const h=j?.23:y;
-   b(0,y-h*.5,1.56,4.02,h,2.38,stone);
+   b(0,y-h*.5,landing,4.02,h,depth,stone);
    const head=j?2.65:2.26;
    b(0,(y+head+ceiling)*.5,.49,3.74,ceiling-y-head,.246,plaster);
    plate(j,0,y+head+.169,.633);plate(j,0,y+head+.169,.352,pi);
-   tube(ceiling,1.62);
-   skirting(-1,start,2.74,y,y);
+   tube(ceiling,landing);
+   skirting(-1,start,lip,y,y);
    if(j<5){
-    b(1.89,y+head+.16,1.56,.22,.32,2.37,plaster);
-    plate(j,2.021,y+head+.16,1.56,pi/2);
+    b(1.89,y+head+.16,landing,.22,.32,depth,plaster);
+    plate(j,2.021,y+head+.16,landing,pi/2);
    }
    if(!j||j===5){
     const x=j===0?-.941:.941;
@@ -120,15 +106,15 @@ function buildEndStairs(p){
    }
    if(j===5)break;
    const upper=levels[j+1],half=(y+upper)*.5,run=start-finish,rise=half-y;
-   b(0,half-.117,-4.17,3.635,.234,2.26,stone);
+   b(0,half-.117,finish-flat/2,3.635,.234,flat,stone);
    const above=j===4?22.01:(levels[j+1]+levels[j+2])*.5-.234;
-   tube(above,-4.13);
-   plate(6,0,half+1.71,-5.258);
-   b(0,half+.396,-5.289,3.618,.792,.021,dado);
-   b(0,half+.051,-5.284,3.63,.102,.028,base);
+   tube(above,finish-flat/2);
+   plate(6,0,half+1.71,stop+.042);
+   b(0,half+.396,stop+.011,3.618,.792,.021,dado);
+   b(0,half+.051,stop+.016,3.63,.102,.028,base);
    for(let s of [1,-1]){
     const x=s*.939,south=s>0?y:upper;
-    skirting(s,finish,-5.30,half,half);
+    skirting(s,finish,stop,half,half);
     skirting(s,start,finish,south,half);
     // Continuous soffit below the stone nosings. Paired metal non-slip inserts.
     b(x,(south+half)/2-.119,(start+finish)/2,1.733,.18,Math.hypot(run,rise),plaster).rotation.x=s*Math.atan2(rise,run);

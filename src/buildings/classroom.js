@@ -64,7 +64,9 @@ const terrazzo=paint(768,768,(c,w,h)=>{
 });
 terrazzo.wrapS=terrazzo.wrapT=T.RepeatWrapping;
 const floorMat=mapped(terrazzo,{bumpMap:terrazzo,bumpScale:.00065,roughness:.564});floorMat.userData.len=1.73;
-b(-1.51,-.031,2.31,12.45,.076,8.58,floorMat);
+const roomX=x=>(p.position.x-x)/p.scale.x;
+b(roomX((classroom.west+classroom.east)/2),-.031,2.31,
+ (classroom.east-classroom.west-.16)/p.scale.x,.076,8.58,floorMat);
 // Teacher's platform and wooden lectern
 b(-7.118,.061,2.37,1.28,.119,4.6,trim);
 b(-7.118,.122,2.37,1.28,.019,4.6,finish.boards);
@@ -83,7 +85,7 @@ b(-6.98,1.186,2.69,.061,.161,.059,0xaa8063);
 cyl(p,-6.98,1.22,2.69,.041,.037,.2,0xfcf4dd,10);
 cyl(p,-6.98,1.309,2.69,.046,.046,.034,0x565047,10);
 function slateBoard(front){
- let g=group(p,front?-7.706:4.684,1.744,2.33,front?pi/2:-pi/2);
+ let g=group(p,front?-7.706:roomX(classroom.west+.19),1.744,2.33,front?pi/2:-pi/2);
  box(g,0,0,0,4.18,1.50,.078,trim);
  box(g,0,0,.021,4.09,1.41,.054,0x233e39);
  const boardMaterial=front?chalkBoard(true):bulletinBoard();
@@ -117,7 +119,7 @@ for(let k of [-.26,.26])rod(tv,k,-.3,-.229,k,.884,-.229,.021,iron);
 let duty=paint(360,450,(c,w,h)=>{c.fillStyle='#fff8d8';c.fillRect(0,0,w,h);c.textAlign='center';for(let [t,Y,S,C] of [['2001 年  9 月',72,42,'#ab2f21'],['星期三',144,46,'#1d5346'],['今日值日',261,42,'#ab2f21'],['第 三 组',356,49,'#204d3e']]){c.fillStyle=C;c.font='bold '+S+'px serif';c.fillText(t,180,Y)}c.fillRect(20,190,320,3)});
 card(p,-7.743,1.581,5.78,.526,.656,mapped(duty),pi/2);
 const tube=new T.MeshBasicMaterial({color:0xfffbe8});
-for(let x of [-5.80,-2.77,.29,3.37])for(let z of [-.23,2.33,4.89]){
+for(let x of [-5.80,-2.77,.29])for(let z of [-.23,2.33,4.89]){
  for(let s of [-.45,.45])b(x,3.258,z+s,.011,.516,.012,iron);
  b(x,3.008,z,.174,.08,1.307,0xc7c8bc);
  for(let s of [-.053,.053])rod(p,x+s,2.937,z-.625,x+s,2.937,z+.625,.025,tube,8);

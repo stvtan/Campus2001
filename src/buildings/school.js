@@ -12,9 +12,10 @@ function school(){
 let p=group(scene),grid=32/8;
 for(let f=0;f<=5;f++){
 let y=f*H;
-// The west stair has its own footprint beyond the rectangular block.
+// Only the internal west stair bay is open through the slabs.
+const cut=galleryStair.south-galleryStair.north;
 if(f>0&&f<=5){
- for(let [a,b,lo,hi] of [[-28,5.1,0,11.5],[10.9,12.1,0,11.5]])curved(p,a,b,y+.035,.23,lo,hi,ivory);
+ for(let [a,b,lo,hi] of [[galleryStair.west,classroom.west,cut,11.5],[classroom.west,5.1,0,11.5],[10.9,12.1,0,11.5]])curved(p,a,b,y+.035,.23,lo,hi,ivory);
  if(f===1){curved(p,5.1,7.87,y+.035,.23,2.42,8,ivory);curved(p,5.1,10.9,y+.035,.23,0,2.42,ivory);curved(p,5.1,10.9,y+.035,.23,8,11.5,ivory)}
  else curved(p,5.1,10.9,y+.035,.23,0,11.5,ivory);
 }else curved(p,-28.1,12.1,y+.035,.23,0,11.5,ivory);
@@ -34,7 +35,7 @@ if(s===1){
 }else{
  if(!f){ curved(p,-12,-8,y+3.361,.536,2.34,9.05,ivory);
  // V20 passage jambs stay at -12 and -8. The occupied rooms are on either side.
- for(const [a,b,lo] of [[-28,-12,0],[-8,-2.95,2.34]])
+ for(const [a,b,lo] of [[galleryStair.west,classroom.west,cut],[classroom.west,-12,0],[-8,-2.95,2.34]])
   curved(p,a,b,forecourt.level/2,forecourt.level,lo,9.05,ivory);
  }
 }
@@ -74,19 +75,21 @@ if(f!==1)curved(p,5.3,12,y+.15,.42,11.18,11.7,0xc7c1ae);
 for(let s of [-1,1]){
 curved(p,s===1?-28:classroom.west,s===1?-5.5:12,18.81,.79,s===1?11.28:0,s===1?11.53:.23,ivory);if(s===1)curved(p,2.48,12,18.81,.79,11.28,11.53,ivory);
 }
-curved(p,-28,12,18.58,.08,.22,11.24,0x868584);
+curved(p,classroom.west,12,18.58,.08,.22,11.24,0x868584);
+curved(p,galleryStair.west,classroom.west,18.58,.08,galleryStair.south-galleryStair.north,11.24,0x868584);
 curved(p,classroom.west,11.95,19.25,.088,-.03,.26,0xc3c0b5);
 // Leave a full-height opening into the glass link on level two only.
 box(p,11.95,9.56,-2.815,.26,19.12,9.97,ivory);
 for(const [a,b] of [[0,frontSurface(1)],[6.67,19.12]])
  box(p,11.95,(a+b)/2,2.935,.26,b-a,1.53,ivory);
 // Stop the parapet at the side of the west landing, clear of the exit.
-along(p,classroom.west,-23,19.72,.16,.05,.05,steel);
-for(let i=-23;i<12;i+=4){box(p,i,19.47,arc(i)+.15,.039,.45,.051,steel);along(p,i,Math.min(i+4,12),19.72,.16,.05,.05,steel)}
+along(p,classroom.west,-19,19.72,.16,.05,.05,steel);
+for(let i=-19;i<12;i+=4){box(p,i,19.47,arc(i)+.15,.039,.45,.051,steel);along(p,i,Math.min(i+4,12),19.72,.16,.05,.05,steel)}
 // Raised shallow roof of the front gallery
 const tile=brick('#894b3d','#733c2e',28,12,3.42,22);
-for(let j of [-1,1])box(p,-12.657,19.28,-2.04+j*2.66,14.06,.18,5.47,tile).rotation.x=.15*j;
-box(p,-12.657,19.69,-2.04,14.13,.21,.27,0x71362d);
+const roofWidth=-5.62-classroom.west,roofX=classroom.west+roofWidth/2;
+for(let j of [-1,1])box(p,roofX,19.28,-2.04+j*2.66,roofWidth,.18,5.47,tile).rotation.x=.15*j;
+box(p,roofX,19.69,-2.04,roofWidth,.21,.27,0x71362d);
 
 wings(p);
 buildFoyer(p);for(let f=0;f<=4;f++)teachingFloor(p,f);buildFrontOffice(p);buildWindowBay(p);buildTowerStairs(p);buildEndStairs(p);
@@ -242,7 +245,7 @@ shade(G,0,.015,11,15,10);
 // Centre lines in metres, east positive X, south positive Z. Upper and lower courts.
 const backLine=[[-5.8,-22.1],[22.4,-22.1],[32.65,-27.7],[39.1,-37.4]];
 const frontLine=[[-44,29],[-44,14.4],[-36.8033984,4.2203511],[-28,-2.05]];
-const lowLine=[[11.9,-.55],[17,-.55],[33.5,-15],[36,-1.96]];
+const lowLine=[[11.9,-.55],[17,-.55],[30.2,-12.1],[32.62,-2.345]];
 const foot=[];
 function wings(p){
  const stone=ivory.clone();stone.userData.len=4.8;stone.vertexColors=false;stone.color.setHex(0xb7bab9);
@@ -252,10 +255,10 @@ function wings(p){
  for(let i=0;i<A.length;i++){
  const [x,z]=path[i],[X,Z]=path[i+1],a=A[i],L=Math.hypot(X-x,Z-z);
  const first=i===0, last=i===A.length-1, front=kind===1,low=kind===2,pass=!kind&&first;
- const u=first?0:Math.tan((a-A[i-1])/2),v=last?Math.tan(tail-a)*(front?1:0):Math.tan((A[i+1]-a)/2);
+ const u=first?0:Math.tan((a-A[i-1])/2),v=last?Math.tan(tail-a)*(front||low?1:0):Math.tan((A[i+1]-a)/2);
  const q=group(p,x,0,z,-a);
  const field=kind===0,west=front&&first;
- foot.push([x,z,Math.cos(a),Math.sin(a),L,d,pass]);
+ foot.push([x,z,Math.cos(a),Math.sin(a),L,d,pass,low&&last?v:0]);
  const run=(y,h,l,r,m,s=0,e=L)=>{
  let g=new T.BoxGeometry(e-s,h,r-l),pos=g.attributes.position;
  for(let j=0;j<pos.count;j++){
@@ -391,14 +394,15 @@ function wings(p){
   windowAt(q,L-1.49,top+1.791,-5.945,1.037,1.31,pi,3)
  }
  if(front&&last)box(p,-27.94,21.026,-2.05,.25,4.06,11.5,ivory);
- if((first&&!pass||last&&!front)&&!west&&!(low&&first)){
+ if((first&&!pass||last&&!front)&&!west&&!low){
  let e=first&&!pass?0:L,side=e===0?-1:1;
  box(q,e,n*H*.5+.41,0,.23,n*H+.8,d*2,ivory);
  for(let f=0;f<n;f++)for(let b of [-1,1])windowAt(q,e+side*.16,f*H+1.98,b*d*.43,d*.58,1.84,side*pi/2,2)
  }
  }
  }
- stretch(backLine,6,5.94,0);stretch(frontLine,6,5.75,1);stretch(lowLine,2,3.34,2);
+ stretch(backLine,6,5.94,0);stretch(frontLine,6,5.75,1);// End the low wing flush against the music building's northwest wall.
+ stretch(lowLine,2,3.34,2,Math.atan2(musicShell.half,musicShell.depth));
  // The field stair has two flat returns and one curved glazed corner.
  // Its north wall ends before the passage through the teaching block.
  {
@@ -461,10 +465,10 @@ function wings(p){
 }
 function wingsBlocked(x,z){
  if((x+5.52)**2+(z+25.49)**2<12.6||x>-8.78&&x<-3.25&&z>-25.62&&z<-18.32)return true;
- for(let [X,Z,c,s,l,d,pass] of foot){
+ for(let [X,Z,c,s,l,d,pass,cut] of foot){
  let u=(x-X)*c+(z-Z)*s,v=(z-Z)*c-(x-X)*s;
  if(pass&&Math.abs(x)<2.42)continue;
- if(u>-.3&&u<l+.3&&Math.abs(v)<d+.28)return true}
+ if(u>-.3&&u<l-cut*v+.3&&Math.abs(v)<d+.28)return true}
  return false
 }
 

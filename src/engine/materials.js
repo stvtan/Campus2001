@@ -84,14 +84,14 @@ function surfaceFinish(){
       `:''}
     `:''}
     float light4=vBake.x>0.0?texture2D(indirectMap,vBake).r:.886;
-    vec3 vMusic=pt4-vec3(35.31,0.,3.65);
+    vec3 vMusic=pt4-vec3(${mx.toFixed(2)},0.,${mz.toFixed(2)});
     float music4=(1.-smoothstep(5.1,5.65,length(vMusic.xz)))*(1.-smoothstep(3.52,3.77,pt4.y));
-    float room4=(1.-smoothstep(6.05,6.34,abs(pt4.x+18.315)))*(1.-smoothstep(4.13,4.36,abs(pt4.z+3.225)))*(1.-smoothstep(18.12,18.5,pt4.y));
+    float room4=(1.-smoothstep(4.54,4.82,abs(pt4.x+16.8)))*(1.-smoothstep(4.13,4.36,abs(pt4.z+3.225)))*(1.-smoothstep(18.12,18.5,pt4.y));
     float inside4=max(room4,music4);
     float gallery4=(1.-smoothstep(1.02,1.66,abs(pt4.z-2.44)))*(1.-smoothstep(12.7,13.18,abs(pt4.x+15.)));
     float entry4=(1.-smoothstep(6.0,7.2,abs(pt4.z-1.39)))*(1.-smoothstep(7.88,8.25,abs(pt4.x-2.575)))*(1.-smoothstep(3.43,3.58,pt4.y));
     float core4=(1.-smoothstep(3.18,3.51,abs(pt4.z-4.5)))*(1.-smoothstep(3.85,4.,abs(pt4.x+1.5)));
-    float end4=(1.-smoothstep(3.37,3.70,abs(pt4.z+2.02)))*(1.-smoothstep(1.96,2.20,abs(pt4.x+26.)));
+    float end4=(1.-smoothstep(4.16,4.5,abs(pt4.z+3.31)))*(1.-smoothstep(2.96,3.18,abs(pt4.x+24.8)));
     float cross4=(1.-smoothstep(3.42,3.71,abs(pt4.z+2.04)))*(1.-smoothstep(1.94,2.14,abs(pt4.x+1.45)));
     float foyer4=max(max(max(end4,entry4),cross4),max(core4,.59*gallery4));
    `).replace('#include <aomap_fragment>',`

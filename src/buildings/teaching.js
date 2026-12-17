@@ -7,12 +7,13 @@ pitchParts.forEach((p,i,A)=>{p.left=i?Math.tan((p.a-A[i-1].a)/2):0;p.right=A[i+1
 function pitchLocal(i,x,z){let p=pitchParts[i];return [(x-p.x)*p.c+(z-p.z)*p.s,(z-p.z)*p.c-(x-p.x)*p.s]}
 function pitchWorld(i,u,v){let p=pitchParts[i];return [p.x+p.c*u-p.s*v,p.z+p.s*u+p.c*v]}
 const farRise={name:'东端楼梯',pitch:true,mid:pitchParts[2].len-2.14,half:1.63,gap:.263,sign:1,start:-3.37,length:3.55,bottom:-.12,turn:3.71,stop:5.32,low:1,top:4};
-const officeZ=[-1.95,-11.85,-20.91],frontCells=[-6.34],rearCells=[-24.17,-21.83],classDoor=[-23.33,-13.31],smallOfficeDoor=-10.97,eastDoors=[14.14,3.08,2.43];
+const officeZ=[-1.95,-11.85,-20.91],frontCells=[-6.34],rearCells=[-24.17,-21.83],classDoor=[-20.55,-13.31],smallOfficeDoor=-10.97,eastDoors=[14.14,3.08,2.43];
 // The same room outline and furniture coordinates drive all five floors.
-const classroom={west:-24.63,east:-12,north:-7.617,south:1.164,
- rear:classDoor[0],front:classDoor[1],rows:[-5.80,-3.24,-.68],first:-14.50,pitch:.87,count:9};
-const galleryStair={start:-30.60,mid:-13.27};
-const link2={start:5.05,end:29.84,z:3.56,half:1.341,door:29.09};
+const classroom={west:-21.6,east:-12,north:-7.617,south:1.164,
+ rear:classDoor[0],front:classDoor[1],rows:[-5.80,-3.24,-.68],first:-14.50,pitch:.82,count:7};
+// The west landing, parallel flights and half-landing share one bay inside the north wall.
+const galleryStair={west:-28,north:-7.8,south:-4,mid:-5.9,start:-26.25,length:2.97};
+const northBays=[[-21.28,-18.56],[-18.24,-15.36],[-15.04,-12.32]];
 // V24: the wet room is built from one common plan on all five levels.
 // The adjoining passage at x=-12..-8 remains open on the ground floor.
 const washBay={center:-5.50,width:4.872,front:1.163,back:-5.377,door:frontCells[0]};
@@ -183,17 +184,18 @@ function teachingFloor(p,f){
  wall(f?-12.078:-12.156,f?-11.922:-12,rear-.08,1.235);
  // Both doors open into one uninterrupted teaching space.
  const [d1,d2]=classDoor;
- side(left,d1-.72);frame(d1,1.164,'后 门','#2f5d4f',true,-1);side(d1+.72,-22.36);
- const jambs=[[-22.36,-20.15],[-19.85,-16.15],[-15.85,-14.26]];
- for(const [a,z] of jambs)windowRow(a,z,1.164,.91,f?2.76:2.59,Math.round((z-a)/.57));
- side(-20.15,-19.85);side(-16.15,-15.85);side(-14.26,d2-.72);
+ side(left,d1-.72);frame(d1,1.164,'后 门','#2f5d4f',true,-1);side(d1+.72,-19.59);
+ for(const [a,z] of [[-19.59,-16.98],[-16.68,-14.26]])windowRow(a,z,1.164,.91,f?2.76:2.59,5);
+ side(-16.98,-16.68);side(-14.26,d2-.72);
  frame(d2,1.164,'前 门','#2f5d4f',true,1);side(d2+.72,edge);
  const north=(l,r)=>wall(l,r,rear-.083,rear+.083);
- north(left,-24.26);north(-20.17,-19.83);north(-16.17,-15.83);north(-12.32,-12);
- for(let [a,z] of [[-24.26,-20.17],[-19.83,-16.17],[-15.83,-12.32]]){
-  windowRow(a,z,rear,.925,f?2.94:2.66,6);
+ let pier=left;
+ for(const [a,z] of northBays){
+  north(pier,a);pier=z;
+  windowRow(a,z,rear,.925,f?2.94:2.66,5);
   for(let i of [-1,1])joinery().curtain(g,i<0?a+.15:z-.15,f?2.97:2.51,rear+.181,.34,f?2.055:1.59,f+2,-i)
  }
+ north(pier,edge);
  if(f!==1){
   // Rotate the whole teaching group. Lettering, benches and desk fronts face correctly.
   face(edge,0,pi);
@@ -203,12 +205,12 @@ function teachingFloor(p,f){
   g=root;
   b(left+.14,1.61,-3.24,.10,1.58,4.16,walnut);
   card(g,left+.193,1.61,-3.24,4.02,1.45,bulletinBoard(),pi/2);
-  for(let X of [-22.12,-18.33,-14.54])for(let Z of classroom.rows)lamp(X,Z)
+  for(let X of [-20.0,-16.8,-13.6])for(let Z of classroom.rows)lamp(X,Z)
  }
- // Landing continues along the outside of the west wall.
- b(-26.32,.006,-3.28,3.36,.012,9.04,hallStone());
- for(let z of [-1.53,-5.94])lamp(-26.35,z,false);
- label(g,-24.737,1.94,-4.9,1.35,.30,'←  西 梯','#275548','#fff8d2',-pi/2);
+ // The west end of the gallery opens directly onto the shared bridge and stair landing.
+ laid(galleryStair.west,left,galleryStair.south);
+ for(const x of [-27.05,-23.64])lamp(x,-1.48,false);
+ label(g,-24.2,1.84,galleryStair.south+.012,1.27,.31,'←  西 梯','#275548','#fff8d2');
  if(f){
   const j=smallOfficeDoor;
   side(-12,j-.72);frame(j,1.164,'办 公 室','#754c35');side(j+.72,-10.04);
