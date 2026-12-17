@@ -15,7 +15,7 @@ function canvas(){
 }
 function element(tag){
  if(tag==='canvas')return canvas();
- return {style:{removeProperty:noop},classList:{toggle:noop,remove:noop,add:noop},
+ return {style:{removeProperty:noop},classList:{toggle:noop,remove:noop,add:noop,contains:()=>false},
   querySelector:element,addEventListener:noop,setAttribute:noop,append:noop,
   replaceChildren:noop,lastChild:{}}
 }

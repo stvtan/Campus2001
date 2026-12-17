@@ -1,6 +1,6 @@
 // Exercise the imported controller against the actual campus routes and heights.
 {
- started=true;off=false;place=2;subIndex=0;
+ started=true;off=false;
  const start=(x=-3.3,z=-54,h=fieldRise,angle=pi/2)=>{
   clearMove();mode='walk';passageFloor=0;stairRun=null;
   pos.set(x,h+routeEye,z);yaw=angle;pitch=0;steadyView=false
@@ -8,6 +8,15 @@
  const frames=(n,hz=60)=>{for(let j=0;j<n;j++)advanceWalk(1/hz)};
  const eye=()=>{placeWalkingCamera();return camera.position.y};
  const atEast=()=>start(...east(.96,-4.81),eastFloor(0),pi+pitchParts[2].a);
+ // Spawn just outside the gate. The entrance should be clear even with pupils present.
+ people();select(place);
+ assert.equal(poi[place][0],'校门');assert.equal(mode,'walk');
+ assert.ok(pos.z>24.56&&pos.z<31&&free(pos.x,pos.z));
+ const gate=pos.clone();closeTo(eye(),pupilSize.eye);
+ keys.KeyW=true;frames(240);
+ assert.ok(pos.z<15&&Math.abs(pos.x)<1,'进校路线受阻 '+pos.toArray());
+ select(0);closeTo(pos.distanceTo(gate),0);
+ console.log('通过 · 校门口起步、直行进入前院和返回校门');
  for(const hz of [30,60,90,120,144]){
   start();keys.KeyW=true;frames(1,hz);closeTo(walker.speed,34/hz);
   frames(hz-1,hz);closeTo(walker.speed,3.8);
