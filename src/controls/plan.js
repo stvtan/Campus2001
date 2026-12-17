@@ -40,11 +40,16 @@ function showWing(){
  rect(0,5.05,1.16,3.46,floor,20);
  const {z:first,bend,south,door,half}=link2;
  patch([...linkSide(-half),...linkSide(half).reverse()],'#c1e0e9',20);
- patch(musicFootprint(),'#cbd9ca',20);
- const line2=[[-1.48,2.4],[3,2.4],[6,first],[bend,first],[bend,south],[door-.42,south]];
+ patch(musicFootprint(),'#cbd9ca',22);
+ for(let j=0;j<lecture.rows;j++){
+  const w=rowWidth(j),z=lecture.front-(j+.6)*lecture.pitch;
+  s+='<path d="M'+(mx-w)+' '+z+'H'+(mx-.81)+'M'+(mx+.81)+' '+z+'H'+(mx+w)+'" stroke="#74998c" stroke-width=".36"/>'
+ }
+ s+='<path d="M'+(mx-2.8)+' 9.87h5.6" stroke="'+ink+'" stroke-width=".54"/>';
+ const line2=[[-1.48,2.4],[3,2.4],[6,first],[bend,first],[bend,south],[door,south],[mx,south]];
  s+='<polyline points="'+line2.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="'+line+'" stroke-width=".28" stroke-dasharray=".6 .5"/></g>';
  text(10.6,7.31,'玻璃连廊',1.71,0,line,'linkCaption');
- text(mx,mz,'音乐楼',1.73,0,ink,'musicCaption');
+ text(mx,6.46,'阶梯教室',1.57,0,ink,'musicCaption');
  rect(-8.41,-3,-25.5,-18.67,rails);
  for(let k=0;k<2;k++){
   let z=rearCells[k];rect(-8.41,-3,z-1.17,z+1.17,wc,8);text(-5.72,z,k?'女卫':'男卫',1.78);gap(-3,z,90)
@@ -55,7 +60,7 @@ function showWing(){
   patch([q(i?a(-5.94):0,-5.94),q(b(-5.94),-5.94),q(b(-3.51),-3.51),q(i?a(-3.51):0,-3.51)],floor,3);
   const B=t=>i===2?p.len-4.21:b(t);
   patch([q(a(-3.51),-3.51),q(B(-3.51),-3.51),q(B(5.94),5.94),q(a(5.94),5.94)],cl,16+i);
-  text(...q((a(1)+B(1))/2,1),'教室',2.07,p.a*180/pi);
+  text(...q(i===1?3.81:(a(1)+B(1))/2,1),'教室',2.07,p.a*180/pi);
   gap(...q(eastDoors[i],-3.51),p.a*180/pi);
   path.push(q(i===2?farRise.mid:b(-4.61),-4.61));
   if(i===2){
@@ -64,6 +69,11 @@ function showWing(){
   }
  }
  s+='<polyline fill="none" stroke="'+line+'" stroke-width=".36" stroke-linecap="round" stroke-dasharray=".73 .59" points="'+path.map(p=>p.join(',')).join(' ')+'"/>';
+ s+='<g id="northPlan">';
+ const approach=pitchWorld(1,northBay.u,-4.61);
+ patch([pitchWorld(1,northBay.left,-3.55),...northSide(lecture.half),...northSide(-lecture.half).reverse(),pitchWorld(1,northBay.right,-3.55)],'#c1e0e9',21);
+ s+='<polyline points="'+[approach,...northPath,sidePoint(lecture.doorT,2.8),[mx,8.6]].map(p=>p.join(',')).join(' ')+'" fill="none" stroke="'+line+'" stroke-width=".28" stroke-dasharray=".6 .5"/></g>';
+ text(36.63,-14.27,'北折廊',1.55,61,line,'northCaption');
  text(10.73,-31.43,'操 场 外 廊',2.26,0,line);text(-16.03,6.69,'前 院 外 廊',2.16,0,line);
  text(-15.65,-14.31,'内 院',2.09,0,'#738780');text(9,-12.35,'内 院',1.94,0,'#738780');
  text(-20.2,-38.41,'↑  北　·　操场',2.06);text(26.81,-3.78,'前 院',2.33,0,'#738780');
@@ -73,7 +83,7 @@ function showWing(){
  }
  $('wingSvg').innerHTML=s;$('wingNotes').innerHTML=notes;
  function floorDetails(){
-  $('linkPlan').style.display=floorChoice===1?'':'none';
+  $('northPlan').style.display=$('northCaption').style.display=$('linkPlan').style.display=floorChoice===1?'':'none';
   $('linkCaption').style.display=$('musicCaption').style.display=floorChoice===1?'':'none';
   $('officeEnd').style.display=floorChoice===1?'none':'';
  }
@@ -88,7 +98,7 @@ function showWing(){
  $('wingPlan').showModal()
 }
 function goWing(k){
- $('wingPlan').close();jump(2,k,floorChoice)
+ $('wingPlan').close();if(k===21||k===22)jump(8,k===21?5:0);else jump(2,k,floorChoice)
 }
 $('wingClose').onclick=()=>$('wingPlan').close();
 $('wingGo').onclick=()=>goWing(6);

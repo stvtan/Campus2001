@@ -84,6 +84,13 @@ function surfaceFinish(){
       `:''}
     `:''}
     float light4=vBake.x>0.0?texture2D(indirectMap,vBake).r:.886;
+    // The V24 atlas still contains the deleted wing on two shared paving meshes.
+    // Fade only that patch to neutral. Keep realtime sun and column shadows.
+    if(pt4.y<.10 && pt4.x>9. && pt4.z<6.){
+     float court27=smoothstep(9.,12.,pt4.x)*(1.-smoothstep(34.,37.,pt4.x))
+                  *smoothstep(-19.,-16.,pt4.z)*(1.-smoothstep(3.,6.,pt4.z));
+     light4=mix(light4,.886,court27);
+    }
     vec3 vMusic=pt4-vec3(${mx.toFixed(2)},0.,${mz.toFixed(2)});
     float music4=(1.-smoothstep(5.1,5.65,length(vMusic.xz)))*(1.-smoothstep(3.52,3.77,pt4.y));
     float room4=(1.-smoothstep(4.54,4.82,abs(pt4.x+16.8)))*(1.-smoothstep(4.13,4.36,abs(pt4.z+3.225)))*(1.-smoothstep(18.12,18.5,pt4.y));

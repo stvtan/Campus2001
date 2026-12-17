@@ -1,6 +1,6 @@
 // Evaluated after the page script in geometry.cjs, with the same shared scope.
 const closeTo=(a,b,tol=.0001)=>assert.ok(Math.abs(a-b)<tol,a+' ≠ '+b);
-const built=[];
+let built=[];
 scene.traverse(o=>{
  if(o.isMesh&&!o.material.transparent&&!o.material.userData?.plant)built.push(o)
 });
@@ -9,7 +9,7 @@ function trace(a,b){
  const from=new T.Vector3(...a),delta=new T.Vector3(...b).sub(from);
  ray.near=.002;ray.far=delta.length();
  ray.set(from,delta.normalize());
- return ray.intersectObjects(built,false)[0]
+ return ray.intersectObjects(built,false).find(hit=>hit.object.visible)
 }
 function clear(a,b){
  const hit=trace(a,b);
@@ -18,12 +18,12 @@ function clear(a,b){
 function footing(x,z,y){
  const hit=trace([x,y+1.76,z],[x,y-.20,z]);
  assert.ok(hit,'没有地板 '+[x,z,y]);
- closeTo(hit.point.y,y,.028)
+ assert.ok(Math.abs(hit.point.y-y)<.028,"踏面不符 "+[x,z,y]+" 命中 "+hit.point.y)
 }
 function travel(f,points,last=f){
  mode=f===0?'walk':f===1?'hall':'upper';passageFloor=f;stairRun=null;
  const [X,Z]=points[0];
- const ground=passageY(X,Z,f)??(f?frontSurface(f):entryHeight(X,Z)??0);
+ const ground=lectureHeight(X,Z,f)??passageY(X,Z,f)??(f?frontSurface(f):entryHeight(X,Z)??0);
  pos.set(X,1.68+ground,Z);
  for(const [x,z] of points.slice(1)){
   const dx=x-pos.x,dz=z-pos.z,n=Math.ceil(Math.hypot(dx,dz)/.071);
@@ -122,7 +122,7 @@ console.log('通过 · 前院长阶、门厅短阶、一楼内院通道，踏面
 const elbows=[[6.22,2.86],[6.22,3.56],[17.8,3.56],[17.8,8.6],[28.55,8.6]];
 const linkRoute=[[0,14],[0,2.18],[-3.27,2.18],[-3.27,6.86],[-4.52,6.86],[-4.52,2.86],...elbows];
 travel(0,linkRoute,1);closeTo(pos.y,5.51);
-for(const p of [[29.2,8.6],[14,4.87],[14,2.22],[19.5,3.56],[21,3.56],[16.3,6],[19.3,6],[24,7.2],[24,10]])
+for(const p of [[29.2,7.64],[14,4.87],[14,2.22],[19.5,3.56],[21,3.56],[16.3,6],[19.3,6],[24,7.2],[24,10]])
  assert.ok(!free(...p),'可穿过连廊外壁 '+p);
 travel(1,linkRoute.reverse(),0);
 for(const h of [.26,1.68,2.04]){
@@ -137,7 +137,7 @@ for(let f of [2,3,4]){
  mode='upper';passageFloor=f;
  for(const point of [[5.05,2.86],...elbows])assert.ok(!free(...point),'其他楼层可进入连廊 '+point)
 }
-console.log('通过 · 主梯到二楼玻璃连廊，右转后左转到音乐楼门前，双向通行、两侧和旧直线路径封闭');
+console.log('通过 · 主梯到二楼玻璃连廊，右转后左转到阶梯教室门前，双向通行、两侧和旧直线路径封闭');
 const musicPath=[[10,8.6],[26.5,8.6],[26.5,14],musicCoord(0,10.76),musicCoord(0,3.85)];
 travel(0,musicPath);travel(0,musicPath.reverse());
 for(const [x,z] of linkPosts)assert.ok(!free(x,z),'下方柱列可穿过 '+[x,z]);
@@ -148,6 +148,72 @@ for(const x of [27.5,43]){
 assert.ok(trace([35,15,11],[35,7,11]),'缺弧形屋顶');
 clear([26.3,12,2],[26.3,1,2]);clear([42,12,9],[42,1,9]);
 console.log('通过 · 音乐楼三角形和弧形屋面、楼下柱间到一楼教室双向通行');
+// V27. Sample actual movement and the rendered fabric independently.
+const originalMeshes=built;
+built=built.filter(o=>{
+ const b=new T.Box3().setFromObject(o);
+ return b.max.x>16&&b.min.x<47&&b.min.y<8.5&&b.max.z> -37&&b.min.z<13
+});
+const [depart,corner,northDoor]=northPath;
+const fieldEnd=pitchWorld(1,northBay.u,-4.72),outside=pitchWorld(1,northBay.u,-8.38);
+const cross=pitchWorld(1,northBay.u,0),under=pitchWorld(1,northBay.u,8.8);
+const turnIn=sidePoint(lecture.doorT,2.8);
+const hallPath=[fieldEnd,cross,depart,corner,northDoor,turnIn,[mx,-1.09],[mx,1.07],[mx,7.88],[mx-1.93,7.88],[mx-1.93,8.6],[link2.door,8.6],[27,8.6]];
+const steps=[pitchWorld(1,northBay.u,6.45),corner,northDoor,sidePoint(lecture.doorT,.76),sidePoint(11.93,.76),[mx+5.28,5.62],[mx+5.28,7.96],[mx,7.96]];
+const checkPath=(path,f)=>{
+ for(let i=1;i<path.length;i++){
+  const [a,b]=path[i-1],[c,d]=path[i],n=Math.ceil(Math.hypot(c-a,d-b)/.65);
+  let last;
+  for(let k=0;k<=n;k++){
+   const x=a+(c-a)*k/n,z=b+(d-b)*k/n;
+   const y=lectureHeight(x,z,f)??(f?frontSurface(1):.15);
+   footing(x,z,y);
+   if(last)for(const h of [.29,1.67,2.02])clear([last[0],last[1]+h,last[2]],[x,y+h,z]);
+   last=[x,y,z]
+  }
+ }
+};
+
+const outerRoute=[[-1.48,2.4],[-1.48,-26.71],[19,-26.71],
+ pitchWorld(1,2.2,-4.64),fieldEnd];
+travel(1,outerRoute);travel(1,[...outerRoute].reverse());
+travel(1,hallPath);travel(1,[...hallPath].reverse());
+checkPath(hallPath,1);
+travel(0,steps,1);travel(1,[...steps].reverse(),0);
+checkPath(steps.slice(0,4),0);checkPath(steps.slice(4),1);
+for(let k=0;k<sideViews[8].length;k++){
+ const [x,y,z]=sideViews[8][k][1];
+ mode=[0,4,5,6,10,11].includes(k)?'hall':'walk';
+ assert.ok(free(x,z),'视点无法移动 '+sideViews[8][k][0]);
+ if(k===0||k>=4&&k!==12&&k!==13)closeTo(y,(lectureHeight(x,z,seamFloor())??frontSurface(1))+1.68)
+}
+for(let j=0;j<lecture.count;j++){
+ const [x,z]=sidePoint(lecture.stairStart+(j+.5)*lecture.step,.76);
+ footing(x,z,lectureHeight(x,z,1))
+}
+for(let j=0;j<lecture.rows;j++){
+ const z=lecture.front-(j+.5)*lecture.pitch;
+ closeTo(lectureHeight(mx,z,1),frontSurface(1)+(j+1)*lecture.rise);
+ assert.equal(northWalk(mx+1.36,z,1),false)
+}
+for(let j=0;j<2;j++){
+ const [x,z]=northSide(lecture.half)[j], [X,Z]=northSide(lecture.half)[j+1];
+ assert.equal(northWalk((x+X)/2,(z+Z)/2,1),false)
+}
+for(const [x,z] of [[18,-.6],[26,-7.6],[30,-11],[32,-5]]){
+ clear([x,13,z],[x,.48,z]);assert.ok(free(x,z))
+}
+mode='walk';assert.ok(!free(...cross));
+const solidBlocks=built.filter(o=>o.userData.infill);
+assert.ok(solidBlocks.length>0);
+setPassage(true);
+assert.ok(solidBlocks.every(o=>!o.visible));
+const testPassage=[outside,fieldEnd,cross,depart,under];
+travel(0,testPassage);travel(0,[...testPassage].reverse());
+checkPath(testPassage.slice(1),0);
+setPassage(false);assert.ok(!free(...cross));
+built=originalMeshes;
+console.log('通过 · 两条二楼连廊、南讲台北后排、北门侧梯与廊下往返，穿楼对照开关');
 assert.equal(window.campusMedia[36].length,60842*8);
 unwrapDaylight();
 let mappedFaces=0;

@@ -50,7 +50,7 @@ function linkFree(x,z,f){
  if(x<5.09)return z>1.604&&z<3.24&&(x<4.64||z>2.54);
  const {half,bend,z:first,south,door}=link2,d=half-.32;
  if(x<5.74&&z>3.24)return false;
- if(x>=door-.4)return false;
+ if(x>=door-1.28)return Math.abs(z-south)<.55;
  return x<=bend+d&&Math.abs(z-first)<=d||
         Math.abs(x-bend)<=d&&z>=first&&z<=south||
         x>=bend-d&&Math.abs(z-south)<=d
@@ -63,6 +63,7 @@ function routeRoom(x,z){
  let junction=bridgeFree(x,z,seamFloor());if(junction!==null)return junction;
  if(mode!=='walk'&&mode!=='hall' &&mode!=='upper')return null;
  let f=mode==='hall'?1:mode==='walk'?0:passageFloor;
+ const north=northWalk(x,z,f);if(north!==null)return north;
  const link=linkFree(x,z,f);if(link!==null)return link;
  // The west stair rises east on its first flight, the main stair south.
  for(let r of routes9){
@@ -162,6 +163,7 @@ function routeStep(){
  const x=pos.x,z=pos.z;
  if(mode==='walk'||mode==='upper'||mode==='hall'){
   let f=mode==='hall'?1:mode==='walk'?0:passageFloor;
+  if(lectureStep(f))return true;
   for(let r of routes9){
    const [u,d]=rUV(r,x,z);
    if(f>=(r.low||0)&&d>0&&d<.127&&Math.abs(u)<r.half&&f<=r.top){

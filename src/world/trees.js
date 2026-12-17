@@ -313,6 +313,16 @@ function flora(){
    }
    shade(p,x,.012,z,6.52,5.1)
  }
- gardenAccents(p);stoneBowls(p);seed0=old;
+ gardenAccents(p);stoneBowls(p);
+ // Two small crowns along the classroom flank, clear of both walking routes.
+ // The aerial establishes the planting strip, not its exact species or count.
+ for(const [x,z,h] of [[28.12,-.31,5.84],[25.44,3.64,4.78]]){
+  cyl(p,x,.154,z,1.03,1.12,.31,0x9b8d76,16);
+  cyl(p,x,.316,z,.951,.95,.024,0x637543,16);
+  lifeBounds.push([x,z,1.29,-.2,.34+2.03]);
+  plant(x,z,h,1,.32,.82);
+  for(let j=0;j<6;j++)bush(p,x+.65*Math.cos(j*tw/6),.53,z+.65*Math.sin(j*tw/6),.51)
+ }
+ seed0=old;
 }
 let actorStart=0, haveActors=true;

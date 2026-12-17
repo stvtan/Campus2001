@@ -55,7 +55,7 @@ if(Math.abs(x)<3.1&&z> -7.84&&z<11.68||x>-28&&x<12&&z>arc(x)&&z<arc(x)+2.35)h=.1
 if((x-mx)**2+(z-mz)**2<34.6||x>-11.76&&x<-8.24&&z>=-8.0&&z<=3.7)h=.16;
 let mu=(x-mx)*mc-(z-mz)*ms,mv=(x-mx)*ms+(z-mz)*mc;
 if(Math.abs(mu)<1.73&&mv>5.34&&mv<6.924)h=mv<6.619?.16:.08;
-let h2=entryHeight(x,z);if(h2!==null)h=h2;
+let h2=lectureHeight(x,z,0)??entryHeight(x,z);if(h2!==null)h=h2;
 h=rostrumY(x,z)??h;h+=fieldY(x,z);
 if(passageY(x,z,0)!==null){pos.y=passageY(x,z,0)+1.68;dirty=true;return}
 if(westHeight(x,z)!==null){pos.y=1.68+westHeight(x,z);dirty=true;return}

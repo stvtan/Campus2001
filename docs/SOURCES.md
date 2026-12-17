@@ -14,6 +14,14 @@
 
 后期横幅、花园布置、门厅雨棚样式及操场铺面不用于推断 2001 年陈设。
 
+## V27 北折廊、教学楼与阶梯教室 · 2026 年 12 月 17 日
+
+- 用户补充的卫星局部与[航拍原图](../references/photos/v25-aerial.jpg)可对齐教学楼折角、北廊短边和阶梯教室屋面。斜拍能分清院地和檐线。阴影暗部没有足够的屋面与立面证据支持旧版连楼。卫星局部的拍摄日期未核定。
+- 由操场看教学楼。[2008 年球门后方照片](https://bkimg.cdn.bcebos.com/pic/cbc17b3832c8871897ddd8ff)参照本地 V16 资料的日期标注。[2020 年黔学帮图文](https://www.sohu.com/a/431463048_503442)的[操场全景](https://p0.itc.cn/q_70/images03/20201113/5d3af9b4f4fb468ba2a1619a387d450c.jpeg)能辨认楼层和随楼体转折的外廊。画面左侧教学楼东段底部有树冠遮挡，看不清是否有穿楼口。
+- 从吉祥路往西看教学楼东端。[2015 年 10 月 21 日](https://mapsv0.bdimg.com/?qt=pr3d&fovy=69&quality=100&panoid=09008200011510210301109475X&heading=269&pitch=12&width=740&height=454)、[同日向北移一段](https://mapsv0.bdimg.com/?qt=pr3d&fovy=58&quality=100&panoid=09008200011510210301093235X&heading=246&pitch=9&width=740&height=454)与[2023 年 7 月 22 日](https://mapsv0.bdimg.com/?qt=pr3d&fovy=68&quality=100&panoid=0900820012230722112625436BC&heading=280&pitch=10&width=740&height=454)可比对东墙和转角窗带，围墙遮住首层。无法由此断定室内楼梯的跑向或首层是否封闭。
+- [2016 年 12 月 8 日街景](https://mapsv0.bdimg.com/?qt=pr3d&fovy=33&quality=100&panoid=09008200011612081548332182C&heading=299&pitch=16&width=960&height=560)和[2023 年 7 月 22 日另一机位](https://mapsv0.bdimg.com/?qt=pr3d&fovy=49&quality=100&panoid=0900820012230722112626483BC&heading=246&pitch=12&width=960&height=540)能辨认两楼间较高的深色折檐与玻璃窗。檐口相对街道的估高支持二层连接，院地与街面的高差未知。廊下的开放程度、北门及其正上方的门位均属复原推断。
+- [深圳市教育局 2020 年 12 月 9 日宅吉校区报道](https://szeb.sz.gov.cn/home/xxgk/zthd/rjydlxw/zxxw/content/post_8387250.html)中有[讲座现场照片](https://szeb.sz.gov.cn/img/0/165/165268/8387250.png)，可见座椅、讲桌和侧窗，未标出房间。不能据此确认阶梯教室朝向、座席高差或楼层。未把其他校区的疏散演练照片用作结构证据。
+
 ## V26 交叉核对
 
 - [V20 图左侧卫星底图](../references/plans/Campus2001-v20-Plan.png)和 [V21 图](../references/plans/Campus2001-v21-Plan.png)标注的影像来自 Esri World Imagery Wayback，拍摄于 2017 年 10 月 29 日。按上北下南对照西端屋顶、连廊错位和音乐楼圆弧。两图属同一时期的资料，描线与右侧旧方案不能替代实景。屋顶透视和图像分辨率限制尺寸精度。

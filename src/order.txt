@@ -10,6 +10,7 @@ buildings/teaching.js
 buildings/west.js
 buildings/joinery.js
 buildings/music.js
+buildings/lecture.js
 world/terrace.js
 buildings/foyer.js
 buildings/office-and-windows.js

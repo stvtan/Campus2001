@@ -8,7 +8,7 @@ const poi=[
 ['篮球场',[16.6,1.67,-74.8,29,4.8,-93,61],'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM3 12h18M12 3v18M6 5.4c4.2 3.6 4.2 9.6 0 13.2M18 5.4c-4.2 3.6-4.2 9.6 0 13.2'],
 ['鸟瞰',[53,160,72,-4,0,-53,56],'m2 8 10-5 10 5-10 5zM2 12l10 5 10-5M2 16l10 5 10-5'],
 ['西楼',[-23.52,1.68,15.98,-34.45,1.96,20.92,40.25],'M2 20h20M4 17h4v-4h4V9h4V5h5M3 13V4h7M3 4l6 6'],
-['音乐室',[20.37,1.71,15.26,mx,3.23,mz,52],'M9 17V5l11-2v12M9 9l11-2M9 17a3.5 2.7 0 1 1-7 0 3.5 2.7 0 1 1 7 0M20 15a3.5 2.7 0 1 1-7 0 3.5 2.7 0 1 1 7 0']
+['阶梯教室',[mx,6.41,1.01,mx,5.06,9.6,74],'M3 19h5v-4h5v-4h5V7h3M3 5h10v5H3zM3 21h18']
 ];
 poi[1][1]=[-.89,2.13,7.34,4.56,2.13,3.14,58.63];
 const eastWingPose=[-14,3.10,-69,10,9.2,-22,48];
@@ -28,7 +28,7 @@ function tip(i){
  if(i===7&&subIndex>=10)return ['实验楼转角　·　入口在楼内走廊两端','一楼内廊　·　走廊两端都能进门','四楼化学实验室','五楼微机室','六楼活动室','从一层室内看前院'][subIndex-10];
 
  if(i===7)return ['左边门洞上楼，右边门洞通向教室','上石阶后直走，沿南窗上楼','从楼梯平台向教室看','金仓路看西楼南墙','西院通往操场','向右进教室，向左找楼梯','沿窗边过道可回到楼梯口','靠左侧南窗上楼，在半层平台向右折返','从南往北看，靠窗扶手向左上方升高','转过平台，沿内侧这一段上二楼'][subIndex];
- if(i===6&&subIndex>0)return ['','上北下南 · 西梯在主楼内，音乐楼向前院突出','玻璃连廊两次转弯，接入音乐楼的圆弧侧','从操场看主楼西端 · 西梯与教室共用北墙线'][subIndex];
+ if(i===6&&subIndex>0)return ['','上北下南 · 西梯在主楼内，阶梯教室向前院突出','北廊接教学楼，前院廊接主梯，中间留出院地','从操场看主楼西端 · 西梯与教室共用北墙线'][subIndex];
  if(i===6)return touch?'鸟瞰 · 拖动旋转，双指缩放':'鸟瞰 · 拖动旋转，滚轮缩放';
  if((i===1&&subIndex===18)||(i===2&&subIndex===19))return i===1?'一楼 · 通道直达内院，右手边暂定为卫生间':(passageFloor+1)+' 楼 · 通道正上方是办公室，右侧卫生间上下对齐';
  if(i===1&&subIndex>=15)return ['前院 · 教室两扇门，右侧台阶通往内院','教室东前门 · 靠讲台和内院通道','教室西后门 · 靠黑板报和西梯'][subIndex-15];
@@ -41,10 +41,24 @@ function tip(i){
  if(i===1)return ['彩绘墙左侧上两级，往前走一段再右转','沿台阶上楼，到平台后向右折返','过道右手边是办公室，直行通往后院','沿连廊一直走，尽头还有一处楼梯','从右侧起步，平台向左折返','从彩绘墙旁的开口往外走','上三级台阶进入门厅','一楼办公室','沿过道直走，办公室在右手边'][subIndex]||'一楼门厅';
  if(i===2&&subIndex===5)return '顺着台阶向上，左手边是前院';
  if(i===0&&subIndex===5)return '主楼梯侧墙 · 斜窗随台阶升高';
- if(i===2&&subIndex===20)return '玻璃连廊 · 往东走，先右转再左转，到音乐楼门前';
+ if(i===2&&subIndex===20)return '玻璃连廊 · 往东走，先右转再左转，到阶梯教室门前';
  if(i===2&&subIndex>=11)return subIndex===11?'前院外廊 · 教室门口':subIndex===12?'小办公室 · 正下方是一楼通道':subIndex<16?'中廊 · 办公室门口':'操场外廊 · 教室门口';
  if(i===2)return ['从西梯向东依次是教室、小办公室、卫生间','主楼梯通往各层外廊','三间办公室的门都开向中廊','沿操场外廊依次经过三间教室','西端折返楼梯','从斜窗看前院','沿中廊经过三间办公室，到尽头右转','前院外廊的单间卫生间','中廊尽头的男女卫生间','操场外廊尽头的折返楼梯','教室门朝向前院'][subIndex];
- if(i===8&&subIndex===4)return '二楼转角 · 向前走，到尽头左转是音乐楼';
+ if(i===8)return [
+  '北侧后排 · 沿中间过道向南下到讲台，室内布局按回忆推定',
+  '前院一楼 · 进门是音乐教室','音乐教室 · 楼上是阶梯教室','音乐教室 · 钢琴位置为推测',
+  '前院玻璃廊 · 前行再左转，进入阶梯教室前部',
+  '二楼 · 从操场外廊穿过教学楼，直走到折角再右转',
+  '北侧玻璃廊 · 前行到尽头右转，入门后左转上后排',
+  '一楼 · 沿柱廊直行，尽头右转到北门',
+  '一楼北门 · 进门向左，沿斜墙上楼，侧梯为推定',
+  trialPassage?'穿楼试走 · 直行到操场一侧，通道位置待证':'穿楼口待证 · 选择「试开通道」对照',
+  '南端回望 · 中间台阶向北逐排上升',
+  '北廊二楼 · 直行过北门，再左转上后排',
+  '从院内看北侧折廊 · 柱间可通行',
+  '一楼音乐教室与上方的阶梯教室',
+  '北门内侧 · 沿斜墙上楼，出楼梯后向右转到讲台一侧'
+ ][subIndex];
  if(i===3)return ['东侧前门和讲台 · 西侧后门和黑板报','西墙黑板报 · 右侧是北窗','北窗外是操场，南边两扇门通往前院外廊'][subIndex];
  if(hasLock())return '鼠标转向　·　Esc 返回菜单';
  return touch||body.classList.contains('touchUI')?'左手移动 · 右手转向 · 点右侧跳跃':'点击画面进入漫游　·　WASD 或方向键移动　·　空格跳跃'
@@ -62,8 +76,27 @@ const sideViews={
  4:[['看台',poi[4][1]],['东侧外廊',eastWingPose],['球门视角',[-32.1,3.1,-70,9,7.57,-26,45]],['主席台',[-21.23,3.1,-87.23,-46.85,6.28,-88.04,41]],['台上',[-49.68,5.14,-86.51,-16,3.24,-88.1,61]]],
  5:[['球场',poi[5][1]],['黑板报',[15.1,1.68,-73.02,8.2,1.33,-68.71,56]],['长廊',[10.95,1.68,-55.2,9.07,1.53,-71.91,66]]],
  7:[['前院',poi[7][1]],['台阶',[-32.51,1.68,27.87,-38.92,2.15,27.87,64]],['二楼',[-41.37,6.41,26.32,-39.86,6.18,23.48,74]],['南墙',[-42,1.68,41.2,-44,9.48,28.77,75]],['操场台阶',[-37.8,1.68,-14.4,-41.5,2.7,-26,58]],['门内',[-39.46,2.73,27.58,-40.01,2.51,23.41,76]],['教室',[-39.91,2.73,22.64,-43.66,2.38,17.13,74]],['楼梯',[-39.85,2.73,27.76,-44.68,3.11,27.76,77]],['南窗',[-44.5,1.68,35.77,-44.00,3.35,29,47]],['半层',[-46.82,4.57,27.04,-42.65,4.55,26.87,83]],['实验楼',labPose(8,26,8.77,5,0,9.4,65)],['内廊',labPose(.34,-4.8,6.11,-3.67,0,1.58,81)],['四楼化学',labPose(13.91,4.49,4.84,.431,3,1.256,67)],['五楼微机',labPose(13.91,4.49,4.84,.431,4,1.256,67)],['顶楼',labPose(13.91,4.49,4.84,.431,5,1.256,67)],['一楼',labPose(3.07,-2.28,10.21,4.15,0,1.42,75)],['接缝',[-17.71,1.68,28.27,-31.95,9.1,5.07,56]],['外廊',[-27.1,2.66,2.4,-27.1,2.57,-4.76,86]],['上楼',[-27.46,2.66,-5.04,-22.68,3.68,-5.04,79]],['平台',[-22.56,4.085,-6.76,-27.13,5.32,-6.76,77]],['教室',[-35.38,5.51,3.24,-27.04,5.04,-1.07,77]],['后门',[-36.81,6.41,-1.08,-37.76,6.1,1.14,78]],['六楼',[-27.10,20.315,-6.77,-27.22,20.12,-1.37,79]]],
- 8:[['前院',poi[8][1]],['门口',musicView(0,1.52,10.76,0,1.77,3,62)],['教室',musicView(0,1.6,3.85,-.14,1.38,-3.8,59)],['钢琴',musicView(-.28,1.51,-1.52,-1.87,.89,-3.16,57)],['连廊转角',[link2.bend,5.51,link2.z,link2.bend,5.32,link2.south,78]]]
+ 8:[['后排',poi[8][1]],['门口',musicView(0,1.52,10.76,0,1.77,3,62)],['音乐室',musicView(0,1.6,3.85,-.14,1.38,-3.8,59)],['钢琴',musicView(-.28,1.51,-1.52,-1.87,.89,-3.16,57)],['前院廊',[link2.bend,5.51,link2.z,link2.bend,5.32,link2.south,78]]]
 };
+function northPose(from,to,f,F=75){
+ const y=lectureHeight(...from,f)??(f?frontSurface(1):0);
+ return [from[0],y+1.68,from[1],to[0],y+1.51,to[1],F]
+}
+const stairView=northPose(sidePoint(3.72,.76),sidePoint(12,.76),0,79);
+stairView[4]=5.31;
+const crossPose=pitchWorld(1,northBay.u,10.3);
+sideViews[8].push(
+ ['楼内',northPose(pitchWorld(1,northBay.u,-4.64),northPath[1],1)],
+ ['北折廊',northPose(pitchWorld(1,northBay.u,8.25),northPath[1],1)],
+ ['廊下',northPose(pitchWorld(1,northBay.u,7.63),northPath[1],0)],
+ ['北门',northPose(northPath[1],sidePoint(lecture.doorT,2.68),0)],
+ ['穿楼',northPose(crossPose,pitchWorld(1,northBay.u,-8.21),0)],
+ ['讲台',[mx-1.69,5.65,9.23,mx,5.36,1.6,80]],
+ ['折角',northPose(northPath[1],sidePoint(lecture.doorT,2.68),1)],
+ ['内院',[22.65,1.68,-5.47,34,4.57,-12.91,71]],
+ ['前院',[20.37,1.71,15.26,mx,3.23,mz,52]],
+ ['侧梯',stairView]
+);
 const sub=$('sub');
 sideViews[1].push(['通道',[-10,1.68,14.6,-10,3.25,0,46]],['教室',[classroom.rear,2.66,.39,-12.22,2.41,-3.31,72]],['卫生间',[washBay.door,2.66,2.90,washBay.door,2.09,-2.10,80]]);
 sideViews[2].push(['教室',[classroom.front,5.51,2.81,classroom.front,5.32,-2.51,80]],['小办公室',[smallOfficeDoor,5.51,2.93,smallOfficeDoor,5.37,-2.51,82]]);
@@ -84,7 +117,7 @@ function overhead(cx,cz,r,a,elevation){
  return [cx+span*Math.sin(a),r*Math.sin(elevation),cz+span*Math.cos(a),cx,0,cz,56]
 }
 sideViews[6]=[['全校',poi[6][1]],['主楼俯视',overhead(-1,-4,79,0,pi/2)],
- ['连廊与音乐楼',overhead(19,1,58,-.7,.91)],['西梯外墙',overhead(-17,-7,54,pi-.27,.81)]];
+ ['两条连廊',overhead(23,-4.6,59,-.71,1.08)],['西梯外墙',overhead(-17,-7,54,pi-.27,.81)]];
 function showCheck(level){jump(level===0?1:2,level===0?18:19,level||1)}
 function wingChoice(k){return k===20?20:k<=12?k===11?0:k:k<16?2:3}
 function select(i,k=0,level=1){
@@ -103,15 +136,22 @@ if(!sub.hidden){
     const b=document.createElement('button');b.textContent=txt;b.onclick=callback;sub.append(b)
    }
  }else{
- const ids=i===7?(k>=16?[0,16,17,18,19,20,21,22,10]:k>=10?[0,10,11,15,12,13,14,16]:[0,1,5,6,7,9,2,8,3,4,10,16]):i===1?(k>=12?[15,13,12,18,14,16,17,0]:k>=9||k===2||k===7?[0,2,7,10,9,11,1,12]:[0,6,8,2,9,5,1,3,4,12]):i===2?[0,12,7,6,2,...(level===1?[20]:[]),8,3,9]:sideViews[i].slice(0,6).map((_,j)=>j);
+ const ids=i===8?(k===8||k===14?[0,7,8,14,9,6,11]:k===9?[0,5,6,7,8,9]:[1,2,3,13].includes(k)?[0,13,1,2,3,4,7,9]:[0,10,5,6,11,7,8,9,2,4,12]):i===7?(k>=16?[0,16,17,18,19,20,21,22,10]:k>=10?[0,10,11,15,12,13,14,16]:[0,1,5,6,7,9,2,8,3,4,10,16]):i===1?(k>=12?[15,13,12,18,14,16,17,0]:k>=9||k===2||k===7?[0,2,7,10,9,11,1,12]:[0,6,8,2,9,5,1,3,4,12]):i===2?[0,12,7,6,2,...(level===1?[20]:[]),8,3,9]:sideViews[i].slice(0,6).map((_,j)=>j);
  ids.forEach(j=>{const b=document.createElement('button');b.textContent=sideViews[i][j][0];b.setAttribute('aria-current',String(j===(i===2?wingChoice(k):k)));b.onclick=()=>jump(i,j,i===2&&j!==20?chosenLevel():1);sub.append(b)})
+ if(i===8&&k===9){
+   const b=document.createElement('button');
+   b.textContent=trialPassage?'封回对照':'试开通道';
+   b.setAttribute('aria-pressed',String(trialPassage));
+   b.onclick=()=>{setPassage(!trialPassage);select(8,9);draw()};
+   sub.append(b)
+ }
  if(i===2){const b=document.createElement('button');b.textContent='平面图';b.onclick=showWing;sub.append(b)}
  if(i===2&&k===12||i===2&&k===7){
   const b=document.createElement('button');b.textContent='逐层';b.onclick=()=>showCheck(level);sub.replaceChild(b,sub.children[3])
  }
  }
 }
-body.classList.toggle('glassLevel',i===2&&k!==19&&level===1);body.classList.toggle('frontView',i===1||k===19&&i===2);body.classList.toggle('mainGallery',i===2&&k!==19);body.classList.toggle('westView',i===7&&k<10);body.classList.toggle('labView',i===7&&k>=10);body.classList.toggle('jointView',i===7&&k>=16);body.classList.toggle('withsub',!sub.hidden);westStorey=0;westPair=0;passageFloor=i===2||i===3?1:0;stairRun=null;
+body.classList.toggle('lectureView',i===8);body.classList.toggle('glassLevel',i===2&&k!==19&&level===1);body.classList.toggle('frontView',i===1||k===19&&i===2);body.classList.toggle('mainGallery',i===2&&k!==19);body.classList.toggle('westView',i===7&&k<10);body.classList.toggle('labView',i===7&&k>=10);body.classList.toggle('jointView',i===7&&k>=16);body.classList.toggle('withsub',!sub.hidden);westStorey=0;westPair=0;passageFloor=i===2||i===3?1:0;stairRun=null;
 place=i;subIndex=k;clearMove();for(let j=0;j<poi.length;j++)buttons[j].setAttribute('aria-current',i===j?'true':'false');
 if(off){$('still').src=fallback[i];msg('需启用 WebGL 才能漫游，当前仅显示入口预览',true);return}
 let [x,y,z,X,Y,Z,F]=sideViews[i]?.[k][1]||poi[i][1];
@@ -121,7 +161,7 @@ if(i===1&&k===15&&innerWidth/innerHeight<1.4){
   x=-9.52;z=11.02;X=-14.54;Z=1.18;Y=3.68;F=innerWidth/innerHeight<.68?80:68;
 }
 mode=i===6?'air':i===2||i===3?'hall':'walk';body.classList.toggle('orbit',mode==='air');
-if(i===8&&k===4){mode='hall';passageFloor=1}
+if(i===8&&[0,4,5,6,10,11].includes(k)){mode='hall';passageFloor=1}
 if(i===7&&k===19){mode='climb';stairRun=routes9[1];stairBase=0;passageFloor=0}
 if(i===7&&k===20){mode='hall';passageFloor=1}
 if(i===7&&k===21){mode='wdeck';westStorey=1}

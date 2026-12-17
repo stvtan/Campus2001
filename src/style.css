@@ -32,7 +32,7 @@ nav button[aria-current=true]{color:var(--ink);background:#fff4dc;box-shadow:0 1
 #stick i{position:absolute;width:37%;height:37%;border-radius:100%;background:#fff9e5cc;border:1.5px solid #fff9;box-shadow:0 2px 8px #14282973}
 #stick b{position:absolute;top:7px;left:50%;width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-bottom:6px solid #fff;transform:translateX(-50%)}
 #veil{opacity:0;pointer-events:none;background:#142324;transition:opacity .14s}
-.hidden #tools,.hidden header,.hidden nav,.hidden #helpText,.hidden .vignette{display:none}
+.hidden #tools,.hidden header,.hidden #dock,.hidden #helpText,.hidden .vignette{display:none}
 .hidden #restore{display:flex}.hidden #stick{opacity:.32}
 #loading{z-index:10;background:linear-gradient(155deg,#273f39,#142624);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;transition:opacity .42s}
 #loading strong{font:600 28px "Noto Serif CJK SC",serif;letter-spacing:.16em}
@@ -281,3 +281,20 @@ body.off #dock{display:none}@media(max-width:560px){body.frontView #sub:not([hid
  body.glassLevel #sub button{font-size:clamp(9px,2.56vw,12px);min-width:0;padding:0}
  body.frontView #sub:has(button:nth-child(10)) button{padding:0 2px;font-size:clamp(9px,2.56vw,12px)}
 }
+
+body.lectureView #sub button[aria-pressed]{color:#ffe1a6;border:1px solid #ffe1a67a}
+@media(max-width:810px){
+ body.lectureView #sub:not([hidden]){width:max-content;max-width:calc(100vw - 14px);justify-content:center;flex-wrap:wrap;gap:0}
+ body.lectureView #sub button{font-size:clamp(10px,2.55vw,12px);padding:0 .78vw;min-width:0}
+}
+@media(max-width:510px){
+ body.lectureView:not(.hidden) #sub:not([hidden]):has(button:nth-child(11)){display:grid;grid-template-columns:repeat(6,1fr);width:min(365px,calc(100vw - 16px))}
+ body.lectureView #sub button{height:28px;font-size:11px}
+ body.lectureView #dock button:last-child{letter-spacing:0;font-size:clamp(8px,2.36vw,10px)}
+ body.lectureView.withsub #jump{bottom:calc(var(--bottom) + 163px)}
+ body.lectureView.withsub #helpText{white-space:normal;text-align:center;max-width:calc(100vw - 20px);width:max-content}
+}
+@media(max-width:510px) and (pointer:fine){
+ body.lectureView.withsub #helpText{bottom:calc(var(--bottom) + 160px)}
+}
+#musicCaption{background:#e3ebdaed;padding:0.12em 0.25em;border-radius:.2em}#northCaption{background:#c1e0e9;padding:.12em}

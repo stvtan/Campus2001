@@ -65,17 +65,18 @@ function rearFloor(x,z,f){
   if(u<p.left*v-.001||u>p.len-p.right*v+.001||v>5.94||v< -5.94)continue;
   if(v< -3.89)return v> -5.128&&u>.41&&(i!==2||u<p.len-.455);
   if(i===2&&u>p.len-4.51)return v< -3.4&&u<p.len-.46;
+  if(f===1&&i===1&&u>northBay.left-.38)return false;
   if(v< -3.02)return Math.abs(u-eastDoors[i])<.405;
   if(v>5.29||u<p.left*v+.49||u>p.len-p.right*v-.49||i===0&&u<11.26)return false;
   if(v< -1.85&&Math.abs(u-eastDoors[i]+.61)<.28)return false;
-  const [a,span]=eastDesks(i);
+  const [a,span]=eastDesks(i,f);
   if(u>a-.46&&u<a+span+.72&&[-1.02,.99,3].some(t=>Math.abs(v-t)<.85))return false;
   if(u<(i===0?12.43:1.47)&&Math.abs(v-1)<1.01)return false;
   return true
  }
  return false
 }
-function eastDesks(i){return [[15.88,8.2],[4.46,4.9],[3.49,2.34]][i]}
+function eastDesks(i,f){if(f===1&&i===1)return [4.36,1.75];return [[15.88,8.2],[4.46,4.9],[3.49,2.34]][i]}
 function teachingFloor(p,f){
  const y=frontSurface(f),{lime,mint,walnut,plywood,brass,iron}=joinery();
  const root=group(p,0,y,0),ceilH=H-.08-(f?.15:y);let g=root;
@@ -312,7 +313,8 @@ function teachingFloor(p,f){
   const pp=pitchParts[i],{x,z,a,len:L,left:u,right:v}=pp;
   face(x,z,-a);
   let A=i?u*(-3.51):10.82,B=i===2?L-4.214:L+v*3.51;
-  const d=eastDoors[i];
+  const d=eastDoors[i],through=f===1&&i===1;
+  if(through)B=northBay.left;
   // Turn the door and all its joinery towards the playing field.
   const h=g;g=group(h,d,0,-3.51,pi);
   frame(0,0,'教 室  '+(3+i),'#2e5b51');g=h;
@@ -325,15 +327,22 @@ function teachingFloor(p,f){
    }
   }
   if(d-A>1.87)glazing(A,d-.72,-3.51);else wall(A,d-.72,-3.59,-3.43);
-  glazing(d+.72,B,-3.51);glazing(i?u*5.74:10.82,L-v*5.74,5.74);
+  glazing(d+.72,B,-3.51);glazing(i?u*5.74:10.82,through?B:L-v*5.74,5.74);
+  if(through){
+   wall(B-.12,B,-3.51,5.74);
+   wall(northBay.right,northBay.right+.12,-3.51,5.74);
+   wall(northBay.right,L+v*3.51,-3.59,-3.43);
+   glazing(northBay.right,L-v*5.74,5.74);
+   buildCrossing(h,f)
+  }
   const X=i?0:10.82;
   if(i){
    g=group(h,X,0,0,Math.atan(u));
    wall(-.079,.079,-3.648,6.02);
    board(.169,1.05);g=h
   }else board(X+.168,1.05);
-  const [start,span]=eastDesks(i);
-  desks(start,span,[-1.02,.99,3],[8,6,4][i]);
+  const [start,span]=eastDesks(i,f);
+  desks(start,span,[-1.02,.99,3],through?3:[8,6,4][i]);
   for(let n=0;n<(i?2:3);n++){
    const e=(n+.5)/(i?2:3);
    for(let z of [-.97,3.12])lamp(A+(B-A)*e,z)

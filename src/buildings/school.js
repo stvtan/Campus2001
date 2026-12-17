@@ -245,7 +245,6 @@ shade(G,0,.015,11,15,10);
 // Centre lines in metres, east positive X, south positive Z. Upper and lower courts.
 const backLine=[[-5.8,-22.1],[22.4,-22.1],[32.65,-27.7],[39.1,-37.4]];
 const frontLine=[[-44,29],[-44,14.4],[-36.8033984,4.2203511],[-28,-2.05]];
-const lowLine=[[11.9,-.55],[17,-.55],[30.2,-12.1],[32.62,-2.345]];
 const foot=[];
 function wings(p){
  const stone=ivory.clone();stone.userData.len=4.8;stone.vertexColors=false;stone.color.setHex(0xb7bab9);
@@ -254,17 +253,21 @@ function wings(p){
  const A=path.slice(1).map(([x,z],i)=>Math.atan2(z-path[i][1],x-path[i][0]));
  for(let i=0;i<A.length;i++){
  const [x,z]=path[i],[X,Z]=path[i+1],a=A[i],L=Math.hypot(X-x,Z-z);
- const first=i===0, last=i===A.length-1, front=kind===1,low=kind===2,pass=!kind&&first;
- const u=first?0:Math.tan((a-A[i-1])/2),v=last?Math.tan(tail-a)*(front||low?1:0):Math.tan((A[i+1]-a)/2);
+ const first=i===0, last=i===A.length-1, front=kind===1,pass=!kind&&first;
+ const u=first?0:Math.tan((a-A[i-1])/2),v=last?Math.tan(tail-a)*(front?1:0):Math.tan((A[i+1]-a)/2);
  const q=group(p,x,0,z,-a);
  const field=kind===0,west=front&&first;
- foot.push([x,z,Math.cos(a),Math.sin(a),L,d,pass,low&&last?v:0]);
+ foot.push([x,z,Math.cos(a),Math.sin(a),L,d,pass]);
  const run=(y,h,l,r,m,s=0,e=L)=>{
  let g=new T.BoxGeometry(e-s,h,r-l),pos=g.attributes.position;
  for(let j=0;j<pos.count;j++){
  let k=pos.getZ(j)+(l+r)/2,t=pos.getX(j)>0;
  pos.setXYZ(j,t?e-(e===L?v:0)*k:s+(s===0?u:0)*k,pos.getY(j)+y,k)}
- g.computeVertexNormals();mesh(q,g,m)};
+ g.computeVertexNormals();
+ const o=mesh(q,g,m);
+ // The wall and lamp shadows of the previous classroom cross the new corridor.
+ if(field&&i===1&&h===.215&&y<8)o.userData.noBounce=true
+ };
  if(front){westSection(q,i,L,u,v,run);continue}
  for(let f=0;f<=n;f++){
  let y=f*H;
@@ -290,21 +293,26 @@ function wings(p){
    continue
  }
  if(f===n){run(y+(field?.511:.39),field?.934:.61,-d,-d+.25,ivory);run(y+.39,.61,d-.24,d,ivory);
- run(y+.174,.05,-d+.2,d-.2,low?0x625d55:grey);
+ run(y+.174,.05,-d+.2,d-.2,grey);
  run(y+(field?1.001:.71),.082,-d-.04,-d+.29,band);run(y+.71,.082,d-.29,d+.04,band);
  break}
- let l=-d+(low?.2:2.17),r=d-(front?2.17:.19),start=west?6.11:0;
- if(low&&f===1&&i<=1)r=2.43;
- if(!f&&pass){run(1.87,3.57,l,r,ivory,0,3.03);run(1.87,3.57,l,r,ivory,8.57);
+ let l=-d+2.17,r=d-(front?2.17:.19),start=west?6.11:0;
+
+ if(!f&&field&&i===1){
+   // Keep this bay separate so the unverified ground passage can be compared in place.
+   run(1.87,3.57,l,r,ivory,0,northBay.left);
+   run(1.87,3.57,l,r,ivory,northBay.right);
+   buildCrossing(q,0);
+ }else if(!f&&pass){run(1.87,3.57,l,r,ivory,0,3.03);run(1.87,3.57,l,r,ivory,8.57);
  for(let h of [2.99,8.61]){box(q,h,1.89,0,.22,3.6,2*d,ivory);box(q,h,.52,0,.26,.91,2*d,base)}
  for(let t of [-4,0,4]){box(q,5.8,3.51,t,5.6,.24,.35,band);box(q,5.8,3.35,t,1.24,.1,.27,0xf9eed8)}
  }else {
  run(y+1.866,3.56,l,r,ivory,start);
- if(!low)run(y+1.855,3.43,l-.032,l-.01,stone,start);
- if(!low)run(y+3.436,.44,-d+.04,-d+.35,ivory,start)
+ run(y+1.855,3.43,l-.032,l-.01,stone,start);
+ run(y+3.436,.44,-d+.04,-d+.35,ivory,start)
  }
  for(let s of [-1,1]){
- let outer=d*s,fac=s<0?l:r,rail=!low&&(s<0||front);
+ let outer=d*s,fac=s<0?l:r,rail=s<0||front;
  const eastGallery=front&&s>0,pitch=field&&s<0;
  if(west&&s<0){
   let a=6.04,b=L-v*outer,nn=Math.round((b-a)/3.85);
@@ -350,11 +358,12 @@ function wings(p){
    run(y+1.312,.041,outer-.025,outer+.025,railing)
   }
  }
- if(!rail&&!(low&&f===1&&s>0&&i<=1)){run(y+.116,.288,outer-.093,outer+.093,low?0x574638:band)}
+ if(!rail&&!(field&&i===1&&!f)){run(y+.116,.288,outer-.093,outer+.093,band)}
  let a0=start+u*fac+.07,b0=L-v*fac-.07,count=Math.max(1,Math.round((b0-a0)/3.82)),w=(b0-a0)/count;
  for(let j=0;j<count;j++){
  let t=a0+(j+.5)*w;
  if(!f&&pass&&Math.abs(t-5.8)<3.8)continue;
+ if(!f&&field&&i===1&&t+w*.47>northBay.left&&t-w*.47<northBay.right)continue;
  if(pitch&&first&&j<2&&f){
   // Darker recessed end of the gallery before the corner stair.
   box(q,t,y+1.81,fac-.061,w+.015,3.255,.053,0x656965);
@@ -363,13 +372,14 @@ function wings(p){
  let b=group(q,t,y,fac+s*.06,s<0?pi:0);
  box(b,0,1.36,0,1.36,2.52,.119,0x53615e);box(b,0,1.36,.071,1.17,2.41,.068,0x536b63);
  box(b,0,1.95,.119,.88,.84,.047,0x273841);box(b,0,1.91,.158,.88,.038,.026,0xb2c4c1);box(b,.45,1.04,.14,.096,.13,.044,0xcab995)
- }else windowAt(q,t,y+1.96,fac+s*.08,Math.min(3.53,w*(pitch?.46:eastGallery&&!f?.889:rail?.68:low?.89:.78)),eastGallery&&!f?2.16:rail?1.78:2.02,s<0?pi:0,(i+j+f)%4)
+ }else windowAt(q,t,y+1.96,fac+s*.08,Math.min(3.53,w*(pitch?.46:eastGallery&&!f?.889:rail?.68:.78)),eastGallery&&!f?2.16:rail?1.78:2.02,s<0?pi:0,(i+j+f)%4)
  }
  if(rail){
  let a0=start+u*(outer-.39*s),b0=L-v*(outer-.39*s),count=Math.max(1,Math.round((b0-a0)/4));
  for(let j=0;j<=count*2;j++){
  let t=a0+(b0-a0)*j/(2*count);
  if(!f&&pass&&Math.abs(t-5.8)<3.55)continue;
+ if(!f&&field&&i===1&&Math.abs(t-northBay.u)<northBay.half+.24)continue;
  if(pitch){
   if(j===0&&first||j===2*count&&last||!f&&j%4===0)
    box(q,t,y+1.84,outer+.61,.371,H,.41,ivory);
@@ -394,15 +404,14 @@ function wings(p){
   windowAt(q,L-1.49,top+1.791,-5.945,1.037,1.31,pi,3)
  }
  if(front&&last)box(p,-27.94,21.026,-2.05,.25,4.06,11.5,ivory);
- if((first&&!pass||last&&!front)&&!west&&!low){
+ if((first&&!pass||last&&!front)&&!west){
  let e=first&&!pass?0:L,side=e===0?-1:1;
  box(q,e,n*H*.5+.41,0,.23,n*H+.8,d*2,ivory);
  for(let f=0;f<n;f++)for(let b of [-1,1])windowAt(q,e+side*.16,f*H+1.98,b*d*.43,d*.58,1.84,side*pi/2,2)
  }
  }
  }
- stretch(backLine,6,5.94,0);stretch(frontLine,6,5.75,1);// End the low wing flush against the music building's northwest wall.
- stretch(lowLine,2,3.34,2,Math.atan2(musicShell.half,musicShell.depth));
+ stretch(backLine,6,5.94,0);stretch(frontLine,6,5.75,1);
  // The field stair has two flat returns and one curved glazed corner.
  // Its north wall ends before the passage through the teaching block.
  {
@@ -465,10 +474,10 @@ function wings(p){
 }
 function wingsBlocked(x,z){
  if((x+5.52)**2+(z+25.49)**2<12.6||x>-8.78&&x<-3.25&&z>-25.62&&z<-18.32)return true;
- for(let [X,Z,c,s,l,d,pass,cut] of foot){
+ for(let [X,Z,c,s,l,d,pass] of foot){
  let u=(x-X)*c+(z-Z)*s,v=(z-Z)*c-(x-X)*s;
  if(pass&&Math.abs(x)<2.42)continue;
- if(u>-.3&&u<l-cut*v+.3&&Math.abs(v)<d+.28)return true}
+ if(u>-.3&&u<l+.3&&Math.abs(v)<d+.28)return true}
  return false
 }
 
