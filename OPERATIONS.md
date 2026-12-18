@@ -1,4 +1,14 @@
-# Nostovia 测试站运维
+# Nostovia 部署与运维
+
+按[当前技术路线](PROJECT_VISION.md)分别维护两个项目。腾讯云校园站正在办理 ICP 备案，保持配置、域名及 DNS 不变。
+
+## Cloudflare 私人实验站
+
+2026-12-19 北京时间 00:05，Pages 项目 `nostovia` 的 `main` 生产分支通过控制台直接上传 V49 完整版。部署 `18172e44` 状态为成功。唯一绑定域名为 [nostovia.pages.dev](https://nostovia.pages.dev/)。邮箱登录保护、匿名拦截和在线漫游及练习已验证，详见[验收记录](PROJECT_VISION.md#2026-12-19-cloudflare-首次部署验收)。本地发布包存于 `private/nostovia-pages/v49-private.zip`。
+
+本机从仓库根目录运行 `../.nostovia-tools/wrangler-cli`，使用单独安装的 Wrangler 4.176.0 和独立登录配置。经用户授权完成设备登录，CLI 可读取凭据，本次用同一授权只读核实 Pages API 的生产部署。受限终端中 Wrangler 自身的 `whoami` 无法解析 Cloudflare 域名，命令行上传和自动续期未经实测。不要把工具目录或凭据加入仓库。
+
+## 腾讯云 CloudBase 测试站
 
 **最近核验为 2026-12-18 北京时间。** [直接进入测试站](https://nostovia-d1gyd3gtq905d8f0a-1564403819.tcloudbaseapp.com/) · [CloudBase 控制台](https://tcb.cloud.tencent.com/dev?envId=nostovia-d1gyd3gtq905d8f0a#/static-hosting?tab=file) · [部署与恢复](DEPLOYMENT.md) · [性能与预算](PERFORMANCE.md)
 
