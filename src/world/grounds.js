@@ -174,17 +174,20 @@ function buildGrounds() {
     cloth(frame,14,2,44,4,net,(u,v)=>[(u-.5)*5,2.10-v*.055-.055*Math.sin(pi*u)*Math.sin(pi*v),v*.46])
   }
 
-  // Green wire panels on the field side of the low rail. Leave both stair landings clear.
+  // One continuous screen on the field side of the rail, including the old landing.
   const screen=group(scene,0,fieldRise,0),green=0x34745f;
   const grid=new T.MeshStandardMaterial({color:0x285d49,alphaMap:netMask,side:T.DoubleSide,transparent:true,depthWrite:false});
   grid.forceSinglePass=true;
-  for(const [x,z,X,Z] of [[-10,-23.83,-10,-30],[-10,-30,-2.21,-30],[2.21,-30,6.65,-30],[6.65,-30,6.65,southApron.top]]){
+  const left=returnX-.11,right=southApron.x-.11,screenZ=returnZ-.11;
+  const panels=[[bendSteps.x,bendSteps.north-.11],[left,bendSteps.north-.11],
+    [left,screenZ],[right,screenZ],[right,southApron.top]];
+  for(let j=1;j<panels.length;j++){
+    const [x,z]=panels[j-1],[X,Z]=panels[j];
     const L=Math.hypot(X-x,Z-z),n=Math.ceil(L/2.25),p=group(screen,x,0,z,-Math.atan2(Z-z,X-x));
-    // In local coordinates, the wire mesh faces towards negative z on the field side.
-    const d=-.062;
-    for(let i=0;i<=n;i++)cyl(p,L*i/n,1,d,.033,.033,2,green,8);
-    for(let h of [.12,1.03,1.97])rod(p,0,h,d,L,h,d,.024,green);
-    cloth(p,1,1,Math.round(L/.075),25,grid,(a,b)=>[L*a,.12+1.85*b,d]).castShadow=false
+    for(let i=j===1?0:1;i<=n;i++)cyl(p,L*i/n,1,0,.033,.033,2,green,8);
+    // Terminate inside the upright so perpendicular rails do not overlap.
+    for(let h of [.12,1.03,1.97])rod(p,.025,h,0,L-.025,h,0,.024,green);
+    cloth(p,1,1,Math.round(L/.075),25,grid,(a,b)=>[L*a,.12+1.85*b,0]).castShadow=false
   }
 
   // Low moulded seats along the south terrace. One shared closed shell, curled front and back.
@@ -209,15 +212,15 @@ function buildGrounds() {
     }
   }
   shell.setAttribute('position',new T.Float32BufferAttribute(pos,3));shell.setIndex(faces);shell.computeVertexNormals();
-  for(const x of [-35.5,-28.5,-21.5,-14.5]){
-    const p=group(screen,x,0,-25.45);
+  for(const [x,z] of southSeats){
+    const p=group(screen,x,0,z);
     box(p,0,.36,0,5.39,.079,.11,0x596f70);
     for(const i of [-2.25,-.75,.75,2.25]){
       box(p,i,.177,0,.068,.347,.077,0x697e7d);
       box(p,i,.031,0,.101,.053,.386,0x677e7e)
     }
     for(let i=-5;i<=5;i++)mesh(p,shell,[0x4796b7,0x559db8,0x4893af][Math.abs(i+x*2)%3],i*.5,0,0);
-    shade(p,0,.013,0,6.35,1.23)
+    shade(p,0,z<returnZ?.023:.013,0,6.35,1.23)
   }
 
   // Worn pale concrete tiers. The variation and edge darkening are built into world-scale UVs.

@@ -333,6 +333,10 @@ function land(){
   floor(p,-8.8,-.015,-8.9,76,19.36,slate);
   floor(p,-17.3,-.008,-8.82,7.2,39.8,pathTile);
   floor(p,-21.93,-.018,-22.54,60.5,12.42,ash);
+  // Continue the yard paving to the retaining wall around the window bay.
+  // Its south edge abuts the previous slab, with no second paving layer.
+  const seam=-22.54-12.42/2;
+  floor(p,(returnX+southApron.x)/2,-.018,(returnZ+seam)/2,southApron.x-returnX,seam-returnZ,ash);
   buildCourtTables(p);
   const sports=group(p,0,fieldRise,0);
   buildRearGate(sports);
@@ -341,6 +345,10 @@ function land(){
   for(let x of [8.71,14.16])box(sports,x,.008,mid,.101,.018,length,0xb7aa93);
   floor(sports,33.445,.006,-89.19,27.17,7.87,slate);
   floor(sports,18.85,.006,-119,8.02,56.5,slate);
+  // Join the low walk to the basketball landing. The original paving
+  // started at x=9.44, leaving only the lower base plane in the turn.
+  const plazaLeft=28.815-38.75/2,plazaTop=-35.53-14.86/2;
+  floor(p,(southApron.x+plazaLeft)/2,-.012,(seam+plazaTop)/2,plazaLeft-southApron.x,seam-plazaTop,pathTile);
   floor(p,28.815,-.012,-35.53,38.75,14.86,pathTile);
   // White capped, low garden beds. Clear gaps retain access to the running lanes.
   function bed(x,z,w,d){

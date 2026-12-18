@@ -2,6 +2,8 @@
 
 这些链接指向项目根目录下的 `reviews/`。它保留比较图、实景校勘和视频，在 GitHub 或全新克隆中不可用。各对照页的「进入当前漫游」链接指向工作版，V35 单独保留当时的试样。要体验任一旧版，按 [README](../README.md#版本管理) 用版本号构建。
 
+- V48 [南弯道、楼角比例与内院台阶](../reviews/V48/Compare.html)含校友标注、原片、同机位量线与五组 V47 / V48 对照。另见[楼角静态对照](../reviews/V48/Proportions.png)和[实走检查](ENGINEERING.md#v48-操场南弯道与内院)。
+
 - V46 [电脑开始页](../reviews/start-v46.png) · [载入中](../reviews/loading-v46.png) · [手机竖屏](../reviews/phone-v46.png) · [触控操作说明](../reviews/guide-v46.png)。手机图使用浏览器模拟，见[验收记录](ENGINEERING.md#v46-开始页与按需加载)。
 - V45 [通道窗边、教室墙脚与西梯外墙动态对照](../reviews/V45/Compare.html)使用 V44 和本地 V45 的相同镜头，各 11 帧，可暂停、拖动滑块和查看全景。见[取样记录](ENGINEERING.md#v45-通道窗边与教室墙脚)。
 - V44 [校门、音像店、国旗与门厅同机位对照](../reviews/V44/Compare.html)可并排比较 V43 与 V44。「跑动回放」可逐帧查看从办公室跑到前院的 90 帧画面。另见[浮雕与斜碑](../reviews/V44/corner44.jpg)、[门厅弧窗](../reviews/V44/window44.jpg)与[检查方法](ENGINEERING.md#v44-文字旗面与重叠面)。

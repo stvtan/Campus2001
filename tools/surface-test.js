@@ -61,14 +61,37 @@
   const hits=ray.intersectObjects(built,false).filter(h=>h.object.visible&&Math.abs(h.point.y-y)<.0001);
   assert.equal(new Set(hits.map(h=>h.object)).size,1,'踏面重复或缺失 '+[x,y,z])
  }
- for(const [x,z,step,count] of [[14.85,southApron.top,southApron.run,southApron.count],
-     ...fieldAccess.map(([x,z])=>[x,z,.33,9])]){
-  built=subset(saved,x-1,z,x+1,z+step*count,0,2);
-  for(let k=0;k<count;k++){
-   const t=z+(k+.47)*step;
-   for(const dx of [-.71,0,.71])oneSurface(x+dx,t,fieldY(x+dx,t))
+ const apron={x:14.85,z:southApron.top,east:false};
+ for(const stair of [apron,...fieldAccess]){
+  const {run,count}=stair===apron?southApron:yardSteps;
+  const {x,z,half:w}=stair;
+  built=subset(saved,x-2.25,z-2.25,x+3.1,z+3.1,0,2);
+  for(let j=0;j<count;j++){
+   const t=(j+.5)*run,y=fieldY(...yardPoint(stair,0,t));
+   for(const u of [-.71,0,.71])oneSurface(...yardPoint(stair,u,t),y);
+   if(stair===apron)continue;
+   // Survey both side pads and the ends of the strip. The old strip
+   // crossed the underside of the pads on every tread.
+   for(const s of [-1,1]){
+    oneSurface(...yardPoint(stair,s*(w-.26),t+.1),y+.009);
+    oneSurface(...yardPoint(stair,s*(w-.49),t+.1),y+.007);
+    oneSurface(...yardPoint(stair,s*(w-.56),t-.06),y);
+   }
   }
  }
+ built=subset(saved,-18,-33,3,-23,-.02,3);
+ for(const x of [-2.16,-.86,0,1.65,2.16]){
+  faceOwner(built,x,.78,-30,0,1);
+  oneSurface(x,-32.3,fieldRise+.016)
+ }
+ faceOwner(built,-17,.51,yardEdge+.175,0,1);
+ for(const x of [-12.7,-11.4])faceOwner(built,x,.51,bendSteps.north,0,1);
+ for(const x of [-8,-5.5,-1])oneSurface(x,-29.34,-.018);
+ built=subset(saved,3,-40,16,-28,-.02,3);
+ for(const z of [-29.34,-32.4,-39.7]){
+  for(const x of [7.65,9.42,9.46])oneSurface(x,z,-.012)
+ }
+ oneSurface(6.63,-29.34,-.018);oneSurface(6.67,-29.34,-.012);
  // Include the upper terraces above the low court ray filter.
  built=subset(sportMeshes,-54,-115,-43,-61,1.3,6);
  for(const [z,n,run,rise] of [[-65,24,.35,.17],[-80,12,.35,.17],[-67,12,.7,.34]]){

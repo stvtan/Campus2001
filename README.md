@@ -2,7 +2,7 @@
 
 以校友记忆、实景和航拍资料复原约 2001 年的校园。用浏览器从校门口步行进入前院，穿过教学楼、外廊和操场。场景、材质和光照打包为一个离线 HTML 文件。
 
-**本地场景 V47**　[建筑变化](docs/CAMPUS.md) · [工程验收](docs/ENGINEERING.md#v47-操场东侧与后门) · [本机对照索引](docs/PREVIEWS.md)
+**本地场景 V48**　[建筑变化](docs/CAMPUS.md) · [工程验收](docs/ENGINEERING.md#v48-操场南弯道与内院) · [本机对照索引](docs/PREVIEWS.md)
 
 **Nostovia 在线测试版 V44**　[打开校园](https://nostovia-d1gyd3gtq905d8f0a-1564403819.tcloudbaseapp.com/) · [构建与发布](DEPLOYMENT.md) · [运维](OPERATIONS.md) · [实测](PERFORMANCE.md) · [技术路线](PROJECT_VISION.md)
 
@@ -26,6 +26,8 @@ open dist/Campus2001.html
 
 ## 操作与路线
 
+- 选「操场 → 内院台阶」从圆弧窗旁向西上操场，选「南弯道」反向下阶。也可在下平台绕过楼角，沿挡墙下方的路走到篮球场南侧。地址末尾加 `#yardsteps` 或 `#southbend` 可从两端出发。[入口位置和楼前间距](docs/SOURCES.md#v48-操场南弯道与内院)仍待核实。
+
 - 选「校门 → 音像店」到对街的光碟和磁带柜前，或选「教学楼 → 乒乓台」看操场南侧内院的四张球台。地址末尾加 `#records` 或 `#pingpong` 可直达。[铺位](docs/SOURCES.md#v42-金仓路街铺和内院球台)和[球台位置](docs/SOURCES.md#v43-球台与航拍)按回忆推定。
 - 选「操场 → 国旗」，点右上角天气图标切换晴日、夕照、阴天，观察旗面随阵风展开和垂落。风力在本地模拟。直接打开页面仍从校门出发，地址末尾加 `#flag` 可从旗杆前开始。
 - 按 8 到西楼，选「台阶」查看一楼入口。按住 W 上七级石阶，穿过左门沿南窗上楼。右门通往教室。
@@ -45,7 +47,7 @@ open dist/Campus2001.html
 | 回看内容 | 标识 |
 |---|---|
 | 初始基准 | `campus-v24`，原始页面也保存在 [original](original/Campus2001-v24-Lite.html) |
-| V25 至 V34、V36 至 V47 | `campus-v45` 至 `campus-v47` 目前只在本机。V32 对应校门起点版，调整前的提交为 `e264f0e` |
+| V25 至 V34、V36 至 V48 | `campus-v45` 至 `campus-v48` 目前只在本机。V32 对应校门起点版，调整前的提交为 `e264f0e` |
 | V35 试样 | `study-v35`，从留存的 Lab 源码恢复，以 V34 为父提交，独立于主线 |
 
 回看 V39 时在当前仓库执行以下命令。只需把 39 换成目标版本号即可查看其他版本，包括 35。已取得标签后可离线使用。

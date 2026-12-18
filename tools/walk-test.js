@@ -380,6 +380,66 @@ for(let j=0;j<9;j++){
  const z=-23.8+.33*(j+.5);
  footing(-40.8,z,fieldY(-40.8,z))
 }
+// V48. There are two descents to the yard, both west of the rounded bay.
+// Follow the low passage rather than taking a shortcut through the school.
+{
+ const b=bendSteps;
+ assert.equal(fieldAccess.length,2);
+ assert.ok(b.x<b.foot&&b.foot<returnX&&b.north> -28.9);
+ const viaCorner=[[-.5,6],[-.5,-26],[-.5,-29.34],[-6.6,-29.34],[-8.4,-28.6],[-9.4,-25.98],[-17.25,-25.98],[-17.25,-35]];
+ const viaTables=[[-.5,6],[-.5,-9],[-10,-9],[-10,-19],[-11,-19],[-11,b.z],[-17.25,b.z],[-17.25,-34]];
+ const viaWest=[[-17.25,-32],[-17.25,b.z],[-11,b.z],[-11,-18.95],[-40.8,-18.95],[-40.8,-29]];
+ const lowWalk=[[-11,b.z],[-9.4,b.z],[-8.4,-28.6],[-6.6,-29.34],[7.65,-29.34],[7.65,-32.4],[14,-32.4],[14,-39.7]];
+ const viaBasket=[...lowWalk,[14,-44.5]];
+ for(const path of [viaCorner,viaTables,viaWest,viaBasket]){
+  travel(0,path);travel(0,path.slice().reverse())
+ }
+ // Independent east-west transects, from the low windows to the upper deck.
+ for(const dz of [-1.42,0,.94]){
+  const path=[[-10.8,b.z+dz],[-17.12,b.z+dz]];
+  travel(0,path);travel(0,path.reverse());
+  for(let j=0;j<9;j++){
+   const t=b.x+.33*(j+.5),y=fieldRise*(9-j)/9;
+   closeTo(fieldY(t,b.z+dz),y);footing(t,b.z+dz,y);
+   assert.ok(!free(t,b.north)&&!free(t,yardEdge))
+  }
+ }
+ // The entire low path past the toilets and hall must work without
+ // entering the arcade or climbing onto the sports deck.
+ for(const [i,[u,v]] of lowWalk.entries()){
+  footing(u,v,0);
+  if(!i)continue;
+  const [X,Z]=lowWalk[i-1];
+  for(const y of [.25,pupilSize.eye,pupilSize.height,2])clear([X,y,Z],[u,y,v]);
+  for(let k=0;k<=50;k++){
+   const x=X+(u-X)*k/50,z=Z+(v-Z)*k/50;
+   closeTo(lectureHeight(x,z,0)??passageY(x,z,0)??entryHeight(x,z)??fieldY(x,z),0)
+  }
+ }
+ // The closed landing must have a solid deck, facing, railing and collision.
+ for(const u of [-2.14,-1,0,1,2.14]){
+  closeTo(fieldY(u,-32),fieldRise);footing(u,-32,fieldRise);
+  assert.ok(!free(u,-30)&&!free(u,-31.25)&&free(u,-29.34));
+  for(const y of [.8,fieldRise+.81])assert.ok(trace([u,y,-29.4],[u,y,-30.5]))
+ }
+ // A walk from the south reaches the landing on the level. It cannot
+ // cross the wall or the side of either stair. Check both return corners.
+ for(let i=0;i<=438;i++){
+  const u=-53.975+i*.1;
+  const clearGap=Math.abs(u+40.8)<1.16||u>b.foot+.31;
+  assert.equal(free(u,-23.8),clearGap,'南侧挡墙通行不符 '+u)
+ }
+ for(let x=b.x+.1;x<returnX;x+=.1)assert.ok(!free(x,b.north));
+ for(let z=returnZ;z<b.north;z+=.1)assert.ok(!free(returnX,z));
+ for(const x of [-12.5,-11,-10.2]){
+  travel(0,[[x,-19],[x,-27.55]]);closeTo(pos.y,routeEye);
+  move(0,-2);assert.ok(pos.z>b.north);closeTo(pos.y,routeEye);
+ }
+ for(const [name,[u,y,v]] of sideViews[4].slice(6)){
+  assert.ok(free(u,v),'操场视点被挡 '+name);closeTo(y,routeEye+fieldY(u,v))
+ }
+ console.log('通过 · 内院新阶三线双向、门厅绕弧窗、低路通篮球场、两排球台间往返西阶、南侧仅两口、中廊旧口收齐')
+}
 for(const [name,[x,y,z]] of sideViews[5]){
  assert.ok(free(x,z),'球场视点 '+name+' 被挡');
  closeTo(y,1.68+(lectureHeight(x,z,0)??fieldY(x,z)))

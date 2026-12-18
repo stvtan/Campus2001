@@ -165,8 +165,9 @@ function showSiteRoute(north){
   text(14.8,-35,'下阶 ↓',3.7,oak)
  }else drawApproach();
  function drawApproach(){
- const [sx,sz,halfStair]=fieldAccess[0];
- patch([[-47,-75],[5,-75],[5,-30],[-10,-30],[-10,sz],[-47,sz]],'#b3d2bd');
+ const sx=westAccess.x,b=bendSteps;
+ patch([[-47,-75],[a.x,-75],[a.x,returnZ],[returnX,returnZ],
+  [returnX,b.north],[b.x,b.north],[b.x,yardEdge],[-47,yardEdge]],'#b3d2bd');
  rect(-39,-75,-4,-46,'#90c0a2');
  for(const x of [15.3,32.1]){
   rect(x,-75,x+15.8,-50,'#abd1be');rect(x+4.8,-57,x+11,-50,'#e7b19c')
@@ -197,9 +198,17 @@ function showSiteRoute(north){
  }
  const aisle=(t.centres[0][1]+t.centres[2][1])/2;
  text(sx+6,-25.83,'西侧下阶',2.22,oak);
- rect(sx-halfStair,sz,sx+halfStair,sz+2.97,'#e9dac1');
- for(let j=1;j<9;j++)stroke([[sx-halfStair,sz+.33*j],[sx+halfStair,sz+.33*j]],oak,.09);
+ text(b.x-7,-25.45,'内院台阶',2.22,oak);
+ for(const stair of fieldAccess){
+  const line=d=>[-stair.half,stair.half].map(u=>yardPoint(stair,u,d));
+  patch([...line(0),...line(yardSteps.length).reverse()],'#e9dac1');
+  for(let j=1;j<yardSteps.count;j++)stroke(line(yardSteps.run*j),oak,.09);
+ }
  stroke([[sx,-32],[sx,aisle],[-32,aisle]],oak,.59);
+ stroke([[-15,aisle],[-11,aisle],[-11,b.z],[-9.4,b.z],[-8.4,-28.6],[-6.6,-29.34],[-.5,-29.34],[-.5,-26.67]],teal,.48);
+ stroke([[-.5,-29.34],[7.65,-29.34],[7.65,-32.4],[14,-32.4],[14,-40]],teal,.48);
+ stroke([[-11,b.z],[b.x-1.25,b.z],[b.x-1.25,-32]],oak,.59);
+ stroke([[b.x+.63,b.z-.72],[b.x-.26,b.z],[b.x+.63,b.z+.72]],oak,.43);
  // One continuous route from the foyer to the field gallery and its east stair.
  rect(-2.81,-25.87,2.8,0,'#fff7e2');
  rect(-5.41,3.7,2.33,7.55,'#f3e4d5');
@@ -250,7 +259,7 @@ function showSiteRoute(north){
  map.innerHTML=svg;
  const stops=$('siteStops');stops.replaceChildren();
  const links=north?[['南口',5,3],['北口',5,10],['长廊',5,2],['后门',5,9],['球场',5,0],['下阶',5,4]]:
-  [['南口',5,3],['下阶',5,4],['长阶',5,5],['东梯',2,9],['台阶顶',5,6],['廊下',8,7],['阶梯教室北门',8,8],['过道',1,10],['侧阶',1,9],['乒乓台',1,20],['前院',1,12]];
+  [['南口',5,3],['下阶',5,4],['长阶',5,5],['东梯',2,9],['台阶顶',5,6],['廊下',8,7],['阶梯教室北门',8,8],['过道',1,10],['侧阶',1,9],['乒乓台',1,20],['内院台阶',4,6],['前院',1,12]];
  for(const [name,i,k] of links){
   const b=document.createElement('button');b.textContent=name;
   b.onclick=()=>{$('sitePlan').close();jump(i,k,i===2?0:1)};stops.append(b)

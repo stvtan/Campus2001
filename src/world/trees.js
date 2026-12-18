@@ -432,12 +432,19 @@ function flora(){
  }
  for(let x of [-34.4,-24,-14.9,16.5,27.6,37.2])plant(x,42.2+Math.max(0,-x-4)*.35,7.1+rand()*1.6,0);
  // Low greenery and blue seats along the field-facing gallery, as in the early school photos.
- for(let [l,r] of [[3.55,10.8],[15.6,20.3],[-7.85,-3.7]]){
-  const z=l<0?-29.69:-29.13;
-  box(p,(l+r)*.5,.158,z,r-l,.326,.99,0xa7a393);box(p,(l+r)*.5,.329,z,r-l-.14,.035,.85,0x6e7749);
-  row(l+.37,z-.15,r-.4,z-.15,Math.ceil((r-l)/.57),.826,.866);bed(l,r,z-.51,z+.51);
+ // Keep the low walk continuous around both ends of the retaining wall.
+ // Turn the west part of the long bed along the court fence, above the walk.
+ const bx=southApron.x-.93,bz=returnZ-2.93;
+ box(p,bx,fieldRise+.158,bz,.99,.326,5.06,0xa7a393);
+ box(p,bx,fieldRise+.329,bz,.85,.035,4.92,0x6e7749);
+ row(bx-.08,bz-2.16,bx-.08,bz+2.13,9,fieldRise+.826,.866);
+ bed(bx-.51,bx+.51,bz-2.53,bz+2.53);
+ for(const [l,r,z] of [[8.61,10.8,-29.13],[15.6,20.3,-29.13],[-7.85,-3.7,returnZ-.83]]){
+  const y=fieldY((l+r)*.5,z);
+  box(p,(l+r)*.5,y+.158,z,r-l,.326,.99,0xa7a393);box(p,(l+r)*.5,y+.329,z,r-l-.14,.035,.85,0x6e7749);
+  row(l+.37,z-.15,r-.4,z-.15,Math.ceil((r-l)/.57),y+.826,.866);bed(l,r,z-.51,z+.51);
  }
- for(let x of [5.22,9.04,17.8])plant(x,-29.12,3.38+rand()*.52,3,.34,.66);
+ for(const [x,z] of [[bx,bz],[9.69,-29.12],[17.8,-29.12]])plant(x,z,3.38+rand()*.52,3,.34,.66);
  for(let x of [11.49,12.09,12.69,13.29,13.89,14.49,15.09]){
   box(p,x,.461,-29.45,.56,.083,.49,0x538495);box(p,x,.71,-29.23,.55,.434,.075,0x6296ac).rotation.x=.14;
   for(let s of [-.17,.17])box(p,x+s,.23,-29.45,.046,.463,.07,steel)
