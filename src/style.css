@@ -34,11 +34,91 @@ nav button[aria-current=true]{color:var(--ink);background:#fff4dc;box-shadow:0 1
 #veil{opacity:0;pointer-events:none;background:#142324;transition:opacity .14s}
 .hidden #tools,.hidden header,.hidden #dock,.hidden #helpText,.hidden .vignette{display:none}
 .hidden #restore{display:flex}.hidden #stick{opacity:.32}
-#loading{z-index:10;background:linear-gradient(155deg,#273f39,#142624);display:flex;align-items:center;justify-content:center;flex-direction:column;gap:18px;transition:opacity .42s}
-#loading strong{font:600 28px "Noto Serif CJK SC",serif;letter-spacing:.16em}
-#loading small{font-size:12px;letter-spacing:.19em;color:#eddfc7}
-#loading:after{content:"";width:156px;height:2px;background:linear-gradient(90deg,#f4d89f0d,#f4d89f,#f4d89f0d);animation:load 1.45s infinite}
-@keyframes load{50%{opacity:.25;transform:scaleX(.7)}}
+/* Show only the invitation until the first render (or the static fallback). */
+html:not([data-ready]) body>:not(#loading),html[data-ready=error] body>:not(#loading){visibility:hidden}
+#loading{
+ --side:clamp(28px,8.4vw,165px);
+ --shade:linear-gradient(90deg,#0b242be8,#102a32b8 28%,#11263650 52%,transparent 72%);
+ z-index:10;display:flex;flex-direction:column;justify-content:center;
+ padding:max(24px,env(safe-area-inset-top)) var(--side) max(24px,env(safe-area-inset-bottom));
+ background:var(--shade),linear-gradient(0deg,#081e29c7,transparent 24%),#193842 url(data:image/avif;base64,{{COVER}}) 66% 50%/cover;
+ transition:opacity .42s
+}
+.invitation{margin:auto 0;padding:3vh 0;text-shadow:0 2px 18px #09212b66}
+.campusLine,.byline,.visitActions,.edition{display:flex;align-items:center}
+.campusLine{font-size:clamp(14px,1.16vw,20px);letter-spacing:.25em;color:#ffe7b5;gap:14px}
+.campusLine svg{width:3.3em;height:2.2em;margin-right:1px}
+.campusLine span{width:36px;height:1px;background:#ffe7b599}
+#visitTitle{font-size:clamp(40px,5.1vw,100px);margin:.27em 0;letter-spacing:.045em;gap:.28em;white-space:nowrap}
+#visitTitle .year{font-size:.34em;padding:.42em .5em;transform:rotate(-4deg);background-color:#aa4831}
+.byline{gap:14px;font-size:clamp(15px,1.22vw,21px);letter-spacing:.06em;margin:0}
+.byline span{font-size:.86em;letter-spacing:.26em;color:#ffe8c4}
+.visitActions{--height:clamp(54px,4.6vw,68px);height:var(--height);margin-top:clamp(38px,7vh,84px);gap:32px}
+.visitActions button{height:100%;white-space:nowrap;letter-spacing:.08em;font-weight:600}
+#startVisit{background:#fff1cf;color:#173237;gap:30px;border-radius:99px;font-size:clamp(17px,1.37vw,23px);padding:0 1.7em;box-shadow:0 6px 24px #001d2a40;transition:background-color .2s}
+#startVisit svg{width:26px;transition:transform .2s}
+#showGuide{border-radius:6px;gap:10px;font-size:clamp(15px,1.05vw,18px);text-shadow:0 1px 6px #071a21}
+#startVisit:hover{background:#fff9e9}
+#startVisit:hover svg{transform:translateX(4px)}
+#showGuide:hover{color:#ffdfa0}
+.edition{font-size:clamp(13px,1vw,17px);gap:16px;margin-bottom:2vh;line-height:1.7;letter-spacing:.055em;text-shadow:0 1px 6px #071a21}
+.edition strong{font:600 1.04em Georgia,serif;color:#ffe5ad;border:1px solid #ffe5ad88;border-radius:5px;padding:4px 8px;letter-spacing:.08em}
+.visitActions small,.preparing .visitActions button{display:none}
+.preparing .visitActions small{display:block;font-size:16px;letter-spacing:.08em}
+.preparing small:after{content:"";display:block;margin-top:12px;width:min(280px,70vw);height:2px;background:linear-gradient(90deg,#ffffff40 25%,#ffe6a8,#ffffff40 75%) 100%/300%;animation:arrive 1.5s infinite linear}
+@keyframes arrive{to{background-position:0}}
+html[data-ready=error] .preparing small:after{display:none}
+#visitGuide[open]{display:flex;flex-direction:column}
+#visitGuide form{position:sticky;top:0;height:0;flex:none}
+#visitGuide form button{position:absolute;right:-12px;top:-12px;background:#ede9df;border-radius:50%;width:36px;height:36px;font-size:24px}
+#visitGuide dl{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;align-items:center;font-size:13px;margin:14px 0 0}
+#visitGuide dt{background:#ede9df;border-radius:5px;padding:4px 8px;text-align:center;font-weight:600}
+#visitGuide dd{margin:0}
+#visitGuide footer{font-size:13px;color:#50625c}
+#visitGuide h2{margin-bottom:0}
+#visitGuide h3{margin-top:13px}
+@media(pointer:coarse){
+ #visitGuide .touchGuide{order:-1}
+ #visitGuide form,#visitGuide h2{order:-2}
+}
+@media(min-width:640px) and (max-height:540px){
+ #visitGuide[open]{width:min(730px,93vw);max-height:94dvh;padding:18px 24px;display:grid;grid-template-columns:1fr 1fr;gap:0 30px}
+ #visitGuide form{grid-column:1/-1;grid-row:1;z-index:1}
+ #visitGuide form button{top:-6px}
+ #visitGuide h2{grid-row:1;grid-column:1/-1}
+ #visitGuide .desktopGuide{grid-column:1;grid-row:2/4}
+ #visitGuide .touchGuide{grid-column:2;grid-row:2}
+ #visitGuide footer{grid-column:2;grid-row:3;align-self:start;margin-top:10px;padding-top:10px}
+ #visitGuide dl{grid-template-columns:auto 1fr auto 1fr;gap:4px 8px;font-size:12px;margin-top:10px}
+ #visitGuide dt{padding:3px 4px}
+ #visitGuide dd:last-child:nth-child(4n+2){grid-column:2/-1}
+}
+@media(max-aspect-ratio:1/1){
+ #loading{--side:7vw;--shade:linear-gradient(0deg,#081d25f7,#0c242bec 23%,#102430a6 43%,transparent 72%);background-position:71% 40%}
+ .invitation{margin:auto 0 0;padding:0 0 7vh}
+ #visitTitle{font-size:10.7vw}
+ .visitActions{gap:6vw;margin-top:4.5vh}
+ #startVisit{padding:0 1.4em;gap:16px}
+ .edition{align-items:baseline;gap:12px}
+}
+@media(max-height:540px){
+ #loading{--side:max(6vw,env(safe-area-inset-left));padding-block:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-bottom))}
+ .invitation{padding:0;margin:auto 0}
+ #visitTitle{font-size:min(9vw,10.8vh)}
+ .campusLine,.byline{font-size:13px}
+ .visitActions{--height:44px;margin-top:6vh}
+ .edition{font-size:12px;margin-bottom:0}
+}
+@media(max-width:380px){
+ #startVisit{padding:0 16px;gap:10px;font-size:16px}
+ #showGuide{font-size:14px;gap:6px}
+ .visitActions{gap:18px}
+ .edition{font-size:12px}
+}
+@media(prefers-reduced-motion:reduce){
+ #loading,#startVisit,#startVisit svg{transition:none}
+ .preparing small:after{animation:none}
+}
 dialog{position:fixed;inset:0;margin:auto;border:0;border-radius:20px;background:#fffaf0;color:#243934;padding:27px;width:min(422px,92%);max-height:86dvh;overflow:auto;box-shadow:0 16px 70px #0004;touch-action:pan-y}
 dialog::backdrop{background:#0d181b82;backdrop-filter:blur(4px)}
 dialog h2{font:700 22px "Noto Serif CJK SC",serif;margin:0 0 16px}dialog h3{font-size:14px;margin:17px 0 4px;color:#875137}dialog p{line-height:1.75;font-size:13px;margin:0}

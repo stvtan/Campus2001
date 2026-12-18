@@ -91,7 +91,9 @@ try{
  for(const el of document.querySelectorAll('img[data-part]'))el.src=assets[+el.dataset.part];
  const js=new TextDecoder().decode(inflate(data.subarray(p),{{SCRIPT_SIZE}}));
  const t=document.createElement('script');t.textContent=js;document.body.appendChild(t);t.remove();
+ startCampus();
 }catch(e){
+ document.documentElement.dataset.ready='error';
  console.error(e);document.querySelector('#loading small').textContent='载入失败，请下载完整的 HTML 文件后用浏览器打开'
 }
 })();

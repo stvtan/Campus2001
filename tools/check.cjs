@@ -7,17 +7,29 @@ const html = text('dist/Campus2001.html');
 const bank = html.split('type="application/x-campus">')[1].split('</script>')[0];
 const loader = html.split('</script>\n<script>').at(-1).split('</script>')[0];
 const blobs=[];
-let body;
+let body,click;
+const start={addEventListener(type,fn,opts){
+  assert.equal(type,'click');assert.equal(opts.once,true);click=fn
+}};
+const entry={startVisit:start,showGuide:{},loading:{classList:{add(name){assert.equal(name,'preparing')}}}};
 const dom = {
-  getElementById(id) { assert.equal(id,'campusPack'); return {textContent:bank,remove(){}} },
+  getElementById(id) { if(entry[id])return entry[id];assert.equal(id,'campusPack'); return {textContent:bank,remove(){}} },
   querySelectorAll(){return []},
   querySelector(id){throw Error('页面加载出错 '+id)},
   createElement(name){assert.equal(name,'script');return {remove(){}}},
   body:{appendChild(t){body=t.textContent}}
 };
+let launches=0;
 const env={document:dom,window:{},TextDecoder,Blob,console,
+           requestAnimationFrame:fn=>fn(),startCampus(){launches++},
            URL:{createObjectURL(b){blobs.push(b);return 'asset-'+blobs.length}}};
 vm.runInNewContext(loader,env,{timeout:15000});
+assert.ok(!body&&!env.window.campusMedia&&!launches,'点击前不应解包或启动场景');
+assert.ok(html.includes('2002届StevenTan')&&html.includes('开始漫游')&&html.includes('操作说明'));
+assert.ok(html.includes('data:image/avif;base64,'+fs.readFileSync(path.join(root,'src/gate.avif')).toString('base64')));
+click();
+assert.equal(launches,1);
+console.log('通过 · 开始页、内嵌封面及点击后启动');
 const expected = text('src/order.txt').split(/\r?\n/).filter(x=>x&&!x.startsWith('#')).map(f=>text('src/'+f.trim())).join('');
 assert.ok(body===expected,'页面自带解包器未能还原 JS');
 new vm.Script(body);

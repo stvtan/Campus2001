@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Assemble the offline campus viewer with Python 3.9+ and no dependencies."""
-import argparse, json, re, shutil, subprocess, sys, time, zlib
+import argparse, base64, json, re, shutil, subprocess, sys, time, zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT/'src'
+SCENE_VERSION = 46
 ASSETS = ROOT/'assets'
 ORIGINAL = ROOT/'original'/'Campus2001-v24-Lite.html'
 EXT = ['.jpg', '.png', '.webp', '.bin']
@@ -57,6 +58,12 @@ def read_sources(neutral=False):
         raise ValueError('请检查 05.bin、36.bin 和资源文件长度')
     return js,items
 
+def page_template(css):
+    page = (SRC/'index.html').read_text('utf8')
+    cover = base64.b64encode((SRC/'gate.avif').read_bytes()).decode('ascii')
+    css = css.replace('{{COVER}}',cover)
+    return page.replace('{{VERSION}}',str(SCENE_VERSION)).replace('{{STYLE}}',css)
+
 def assemble(js,items):
     comp = zlib.compressobj(6,zlib.DEFLATED,-15)
     raw = b''.join(blob for _,blob in items) + comp.compress(js)+comp.flush()
@@ -64,8 +71,7 @@ def assemble(js,items):
     loader = (SRC/'loader.js.in').read_text('utf8')
     for k,v in [('SIZES',sizes),('BYTES',len(raw)),('SCRIPT_SIZE',len(js))]:
         loader = loader.replace('{{'+k+'}}',str(v))
-    page = (SRC/'index.html').read_text('utf8')
-    return page.replace('{{STYLE}}',(SRC/'style.css').read_text('utf8')).replace('{{LOADER}}',loader).replace('{{BANK}}',pack(raw))
+    return page_template((SRC/'style.css').read_text('utf8')).replace('{{LOADER}}',loader).replace('{{BANK}}',pack(raw))
 
 def verify(page,js,items):
     bank = page.split('type="application/x-campus">',1)[1].split('</script>',1)[0]

@@ -9,6 +9,7 @@ async function compare(page,offline,url){
  const results=[];
  for(const src of [offline,url]){
   await tab.goto(src);
+  if(await tab.locator('#startVisit').count())await tab.locator('#startVisit').click();
   await tab.waitForSelector('html[data-ready="3d"]',{state:'attached'});
   results.push(await tab.evaluate(async () => {
   tick=()=>{};summerClock(.86);

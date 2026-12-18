@@ -14,6 +14,9 @@ async function inspectSite(page,{url,version,full=false,mobile=false,stills=fals
     const original=HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext=function(kind,...a){return /webgl/.test(kind)?null:original.call(this,kind,...a)}
    }
+   document.addEventListener('click',e=>{
+    if(e.target.closest('#startVisit'))window.visitStart=performance.now()
+   },{capture:true});
    new MutationObserver(()=>{
     if(document.documentElement?.dataset.ready&&!window.verifiedReady)window.verifiedReady=performance.now()
    }).observe(document,{subtree:true,attributes:true,attributeFilter:['data-ready']})
@@ -25,11 +28,23 @@ async function inspectSite(page,{url,version,full=false,mobile=false,stills=fals
     const next=p.getByText(/^(继续访问|继续前往|确认访问|继续浏览|我已知晓，继续访问)$/);
     if(await next.count()===1)await next.click({timeout:4000})
    }
+   await p.waitForSelector('#startVisit,html[data-ready]',{state:'attached',timeout:45000});
+   const start=p.locator('#startVisit');
+   if(await start.count()){
+    must(await p.evaluate(()=>!window.campusMedia&&!document.documentElement.dataset.ready&&
+      !performance.getEntriesByType('resource').some(r=>/\.(bin|js)$/.test(r.name))&&
+      document.getElementById('loading').textContent.includes('2002届StevenTan')),'开始页或延迟加载异常');
+    await p.locator('#showGuide').click();
+    await p.locator('#visitGuide[open] button').click();
+    if(mobile)await start.tap();else await start.click()
+   }
    await p.waitForSelector('html[data-ready]',{state:'attached',timeout:45000});
    return p.evaluate(()=>{
     const net=[...performance.getEntriesByType('navigation'),...performance.getEntriesByType('resource')].filter(r=>r.name.startsWith('http'));
     return {version:document.querySelector('meta[name=nostovia]')?.content,ready:document.documentElement.dataset.ready,
-     ms:Math.round(window.verifiedReady),transfer:net.reduce((v,r)=>v+r.transferSize,0),
+     ms:Math.round(window.verifiedReady),
+     startToReadyMs:window.visitStart?Math.round(window.verifiedReady-window.visitStart):null,
+     transfer:net.reduce((v,r)=>v+r.transferSize,0),
      requests:net.map(r=>[new URL(r.name).pathname,r.transferSize,r.responseStatus]),
      sameOrigin:net.every(r=>new URL(r.name).origin===location.origin),sw:!!navigator.serviceWorker?.controller}
    })

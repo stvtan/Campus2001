@@ -227,7 +227,7 @@ function reveal(){document.documentElement.dataset.ready=off?'still':'3d';$('loa
 function useStills(){off=started=true;body.classList.add('off');select(place);reveal()}
 world.addEventListener('webglcontextlost',e=>{e.preventDefault();useStills()});
 world.addEventListener('webglcontextrestored',()=>location.reload());
-onload=async()=>{
+async function startCampus(){
 try{await renderModel();if(offlineBake){reveal();return}resizeModel();daymap=sky.material.map;started=true;
 // Explicit study links can start away from the gate.
 const preview=location.hash==='#canopy'?7:location.hash==='#sunpatch'?8:0;
@@ -237,7 +237,7 @@ else if(location.hash==='#pingpong')select(1,20);
 else select(place,preview);
 draw();requestAnimationFrame(()=>{reveal();requestAnimationFrame(tick)})}
 catch(e){console.error(e);useStills()}
-};
+}
 
 
 function toggleActors(){

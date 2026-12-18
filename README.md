@@ -2,7 +2,7 @@
 
 以校友记忆、实景和航拍资料复原约 2001 年的校园。用浏览器从校门口步行进入前院，穿过教学楼、外廊和操场。场景、材质和光照打包为一个离线 HTML 文件。
 
-**本地场景 V45**　[建筑变化](docs/CAMPUS.md) · [工程验收](docs/ENGINEERING.md#v45-通道窗边与教室墙脚) · [本机对照索引](docs/PREVIEWS.md)
+**本地场景 V46**　[建筑变化](docs/CAMPUS.md) · [工程验收](docs/ENGINEERING.md#v46-开始页与按需加载) · [本机对照索引](docs/PREVIEWS.md)
 
 **Nostovia 在线测试版 V44**　[打开校园](https://nostovia-d1gyd3gtq905d8f0a-1564403819.tcloudbaseapp.com/) · [构建与发布](DEPLOYMENT.md) · [运维](OPERATIONS.md) · [实测](PERFORMANCE.md) · [技术路线](PROJECT_VISION.md)
 
@@ -10,7 +10,7 @@
 
 ## 开始漫游
 
-已有本地预览时，双击 `dist/Campus2001.html`。从 GitHub 首次获取时，需要 Git、Python 3.9 以上和 Node.js 18 以上。构建使用 Python 标准库，无需 npm 安装或本地服务器。
+已有本地预览时，双击 `dist/Campus2001.html`。先看版本说明，点「操作说明」查看键鼠与触控用法。点「开始漫游」后加载校园，默认从校门出发。从 GitHub 首次获取时，需要 Git、Python 3.9 以上和 Node.js 18 以上。构建使用 Python 标准库，无需 npm 安装或本地服务器。
 
 ```sh
 git clone https://github.com/stvtan/Campus2001.git
@@ -42,7 +42,7 @@ open dist/Campus2001.html
 | 回看内容 | 标识 |
 |---|---|
 | 初始基准 | `campus-v24`，原始页面也保存在 [original](original/Campus2001-v24-Lite.html) |
-| V25 至 V34、V36 至 V45 | `campus-v45` 目前只在本机。V32 对应校门起点版，调整前的提交为 `e264f0e` |
+| V25 至 V34、V36 至 V46 | `campus-v45`、`campus-v46` 目前只在本机。V32 对应校门起点版，调整前的提交为 `e264f0e` |
 | V35 试样 | `study-v35`，从留存的 Lab 源码恢复，以 V34 为父提交，独立于主线 |
 
 回看 V39 时在当前仓库执行以下命令。只需把 39 换成目标版本号即可查看其他版本，包括 35。已取得标签后可离线使用。

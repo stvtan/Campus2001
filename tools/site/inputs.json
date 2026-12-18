@@ -1,4 +1,5 @@
 {
+  "gate.avif": "d33bdbaec077e0def0ca2502eeba89c9be851721ce3aa1592195c639a9157865",
   "scripts": [
     "vendor/three.r160.min.js",
     "engine/core.js",

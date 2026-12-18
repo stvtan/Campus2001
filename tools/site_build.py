@@ -5,12 +5,16 @@ import json
 import re
 import subprocess
 from pathlib import Path
+if __package__:
+    from .build import SCENE_VERSION, page_template
+else:
+    from build import SCENE_VERSION, page_template
 
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT/'tools/site'
 SRC = ROOT/'src'
-VERSION = 'v45-web.1'
-SCENE = 'campus-v45'
+VERSION = f'v{SCENE_VERSION}-web.1'
+SCENE = f'campus-v{SCENE_VERSION}'
 THREE = '865bdc6470930c4475334518c2a5173736e96da46d54c8b0e6eb189f57974841'
 FILES = json.loads((SITE/'inputs.json').read_text('utf8'))
 DEV = {'vendor/jimao-v1.js', 'engine/practice-view.js', 'controls/practice.js'}
@@ -105,7 +109,6 @@ def world():
             s = one(s,'(practice.active?3:1)','1')
             s = s.replace('if(!practice.active)','')
             s = one(one(s,'&&!practice.active'),'||practice.active')
-            s = one(s,'onload=async()=>{', 'async function startCampus(){')
             s = omit(s, '// Explicit study links', "if(location.hash==='#flag')")
             s = one(s,'else select(place,preview);','else select(0);')
         parts.append(s)
@@ -115,11 +118,13 @@ def world():
 
 
 def template():
-    page = (SRC/'index.html').read_text('utf8')
+    cover = SRC/'gate.avif'
+    require(not cover.is_symlink() and sha(cover.read_bytes()) == FILES['gate.avif'], '需复核校门封面')
     css = (SRC/'style.css').read_text('utf8')
     css = omit(css, '/* Optional first-person practice.', '\n#duck{display:none')
     css = one(css, '#focusDot,')
     css = '\n'.join(line for line in css.splitlines() if '#focusDot' not in line and '.equipped' not in line)
+    page = page_template(css)
     page = omit(page,'<div id="practiceHud">','<div id="lockBadge"')
     page = omit(page,'<button id="equip"','<button id="actors"')
     page = omit(page,'<p><strong>空校练习','<div class="adjust"')
@@ -128,8 +133,8 @@ def template():
     page = one(page,'<script id="campusPack" type="application/x-campus">{{BANK}}</script>')
     page = omit(page, '<title>', '</title>')
     page = one(page,'</title>', '<title>Nostovia · 贵阳实验二中 2001</title>\n<link rel="icon" href="data:,">')
-    page = one(page,'<div id="loading">','<div id="loading" role="status">')
-    return one(page, '{{STYLE}}', css)
+    page = one(page,'   <dt>G</dt><dd>装备或收起 PAC-9</dd>')
+    return page
 
 
 def audit(text):
@@ -158,8 +163,6 @@ def compose(version=VERSION):
         loader = one(loader,'{{'+key+'}}',str(v))
     page = one(template(),'{{LOADER}}',loader)
     page = one(page,'<meta charset="utf-8">','<meta charset="utf-8">\n<meta name="nostovia" content="'+version+'">')
-    page = one(page,'</head>',f'<link rel="preload" href="{runtime}" as="script" integrity="{opts["SRI"]}"></head>')
-    # Browser preloads and the consuming script must share the same integrity metadata.
     audit(page+'\n'+js.decode())
     require(len(page.encode())<120000 and len(js)<1400000 and len(payload)<6000000, '发布大小超限')
     return {'index.html':page.encode(),runtime:js,bundle:payload},rows

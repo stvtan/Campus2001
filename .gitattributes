@@ -7,5 +7,6 @@
 original/* -text
 *.bin binary
 *.webp binary
+*.avif binary
 *.png binary
 *.jpg binary
