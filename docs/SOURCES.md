@@ -2,6 +2,12 @@
 
 从 [V24 通道定位图](../references/plans/Campus2001-v24-Plan.png)、[手绘平面](../references/plans/1000016969.webp) 和 [实景与复原对照册](../references/贵阳实验二中_实景与复原对照.html) 开始。对照册含五幅生成的校景推想及分年代实景，保留了原图链接。内嵌图片可离线查看，外链的可用性未逐项验证。
 
+## V42 金仓路街铺和内院球台
+
+- 校友提供的线索为出校门对面偏左有一家卖磁带的音像店。经确认，本版先用「音像」通用招牌。[2015 年 3 月的报道](https://mt.sohu.com/20150309/n409539942.shtml)将金仓路 10 号标为实验二中对面，介绍的是米皮店。这个门牌仅用来核对街段，不能移用到音像店。
+- 从校门所在街段向对街看，[2015 年 10 月斜看东南](https://mapsv0.bdimg.com/?qt=pr3d&fovy=76&quality=100&panoid=09008200011510210305049045X&heading=142&pitch=1&width=960&height=650)、[同年向左看](https://mapsv0.bdimg.com/?qt=pr3d&fovy=73&quality=100&panoid=09008200011510210304540665X&heading=114&pitch=1&width=960&height=650)、[2016 年 12 月朝南](https://mapsv0.bdimg.com/?qt=pr3d&fovy=78&quality=100&panoid=09008200011612081548537742C&heading=178&pitch=1&width=960&height=650)以及[另一处斜视](https://mapsv0.bdimg.com/?qt=pr3d&fovy=76&quality=100&panoid=09008200011612081549008432C&heading=141&pitch=1&width=960&height=650)能看到文具、米皮等铺面，以及卷帘门、外挑雨棚和内退柜台。街景只用于判断建筑和门面层次。未找到能确认 2001 年音像店名称、门牌或外观的同期影像。馆藏图片、街景截图及私聊均未打包。
+- 内院地点和四张球台来自回忆，朝向和布置由可用空地与通路反推。台长、宽、高及网高参考 [国际乒联规则第 2.1 和 2.2 节](https://db.ittf.com/sites/default/files/public/2026-02/2026_Statutes_v1_consolidated_clean.pdf#page=39)，没有对老校球台进行实测。
+
 ## V40 北排楼梯线索
 
 2026 年 12 月 18 日复核。以照片、航拍和卫星图为主，手绘和旧版标注只用来提出假设。后期照片可以检验楼体关系，无法直接确定 2001 年室内用途。[本地对照页](../reviews/V40/Evidence.html)附原图局部、同机位复原和可切换的梯井示意。

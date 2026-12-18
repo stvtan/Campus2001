@@ -231,7 +231,10 @@ onload=async()=>{
 try{await renderModel();if(offlineBake){reveal();return}resizeModel();daymap=sky.material.map;started=true;
 // Explicit study links can start away from the gate.
 const preview=location.hash==='#canopy'?7:location.hash==='#sunpatch'?8:0;
-if(location.hash==="#flag")select(4,5);else select(place,preview);
+if(location.hash==='#flag')select(4,5);
+else if(location.hash==='#records')select(0,9);
+else if(location.hash==='#pingpong')select(1,20);
+else select(place,preview);
 draw();requestAnimationFrame(()=>{reveal();requestAnimationFrame(tick)})}
 catch(e){console.error(e);useStills()}
 };

@@ -1,6 +1,7 @@
 const obstacle=[[3.45,13.84,20.92,25.42],[-6.8,-5.02,23.74,24.82],
 [24,46,-146,-92.8],[21.6,24,-121.6,-108.4],[-43.8,-42.6,-94.2,-91.8]];
 function free(x,z){
+if(mode==='walk'&&atCourtTable(x,z))return false;
 let special=routeRoom(x,z);if(special!==null)return special;
 if(lifeBlocked(x,z,mode==='hall'?5.47:pos.y)||fieldStop(x,z))return false;
 if(mode==="walk"){const stand=rostrumFree(x,z);if(stand!==null)return stand}
@@ -22,7 +23,7 @@ if(z<-.535)return door;
 if(x< -7.52||x>-.39||z>5.127)return false;
 if(x> -7.46&&x< -6.49&&z>1.53&&z<3.06)return false;
 if(x> -5.47&&x<-.82&&[.42,2.30,4.18].some(t=>Math.abs(z-t)<.737))return false;return true}
-if(x< -54.46||x>48.81||z< -150.45||z>45.94+Math.max(0,-x-4)*.35)return false;
+if(x< -54.46||x>48.81||z< -150.45||z>42&&!storefrontFree(x,z))return false;
 const ax=Math.abs(x);
 if(x<-4.95||x>3.11){
 let fence=x<-16.4?26.5+.35*(-x-4):x>24?26.5:x>0?24.47+(x-13.47)*.186:24;

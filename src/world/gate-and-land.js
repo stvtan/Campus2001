@@ -174,7 +174,9 @@ function land(){
   for(let [a,b] of [[-160,-55],[-55,-4],[-4,49.5],[49.5,56.5],[56.5,157]]){
     let z=road(a),Z=road(b);
     quad(a,b,z-5,Z-5,10,-.06,street);
-    quad(a,b,z+5,Z+5,2.93,-.017,slate);
+    // Extend the same pavement to the shops. Two rotated rectangles
+    // previously left an open wedge in the bend just opposite the gate.
+    quad(a,b,z+5,Z+5,13,-.017,slate);
     strip(a,z+5,b,Z+5,.008,.118,.21,0xb9b4a6);
     if(a!==49.5){
       quad(a,b,z-8.5,Z-8.5,3.5,.001,pathTile);
@@ -204,6 +206,7 @@ function land(){
   floor(p,-8.8,-.015,-8.9,76,19.36,slate);
   floor(p,-17.3,-.008,-8.82,7.2,39.8,pathTile);
   floor(p,-21.93,-.018,-22.54,60.5,12.42,ash);
+  buildCourtTables(p);
   const sports=group(p,0,fieldRise,0);
   const length=southApron.top+147.53,mid=southApron.top-length/2;
   floor(sports,11.44,.006,mid,5.64,length,pathTile);

@@ -48,14 +48,14 @@ function surfaceFinish(){
   let m=o.material;if(coated.has(m))return;coated.add(m);
   if(m.isMeshLambertMaterial&&foliage.includes(m)){paintCanopy(m);return}
   if(!m.isMeshStandardMaterial)return;
-  if(m.userData.flag){fitFlag(o);return}
+  if(m.userData.flag)fitFlag(o);
   if(m.userData.mural)m.map=tx.mural;
   const windowPane=m===groundGlaze||m.userData.window||paneMats.includes(m);
   const metric=m.map&&m.userData.len;
   const tile=m.userData.len&&!m.userData.gravel&&m!==classroomFinishes.boards;
-  const wear=!(o.userData.kid||m.userData.plant||m.transparent||m.alphaTest);
+  const wear=!(m.userData.flag||o.userData.kid||m.userData.plant||m.transparent||m.alphaTest);
   const dapple=m===ivory||m===slate||m===pathTile||m.userData.gravel||m.userData.bark;
-  let features=(windowPane?1:0)+(tile?2:0)+(wear?4:0)+(m.userData.gravel?8:0)+(m===groundGlaze?16:0)+(paneMats.includes(m)?32:0)+(o.userData.kid?64:0)+(m.userData.court?256:0)+(dapple?512:0)+(m===ivory?1024:0)+(m.userData.bark?2048:0)+(metric?4096:0);
+  let features=(windowPane?1:0)+(tile?2:0)+(wear?4:0)+(m.userData.gravel?8:0)+(m===groundGlaze?16:0)+(paneMats.includes(m)?32:0)+(o.userData.kid?64:0)+(m.userData.court?256:0)+(dapple?512:0)+(m===ivory?1024:0)+(m.userData.bark?2048:0)+(metric?4096:0)+(m.userData.flag?8192:0);
   if(tile&&m.roughness===.88)m.roughness=.69;
   m.customProgramCacheKey=()=>'courtyard'+features;
   m.onBeforeCompile=s=>{
@@ -228,6 +228,7 @@ function surfaceFinish(){
      outgoingLight=outgoingLight*vec3(.94,1.,.96)*mottling+vec3(.012,.008,.002)*smoothstep(.0,.52,n4.z);
     }
     `:''}
+    ${m.userData.flag?flagLight:''}
     ${dapple?canopyLight:''}
     // A gentle shoulder keeps the cream ceramic tiles from clipping in strong sunlight.
     outgoingLight=max(outgoingLight,vec3(0.));

@@ -19,7 +19,7 @@ function paintAtmosphere(){
  sky.material.color.setHex(w.sky).multiplyScalar(w.gain)
 }
 
-// Finite gusts let the renderer go back to sleep after the player stops.
+// Keep moving in the same gust as the visible flag. Else let idle views sleep.
 // The wind clock freezes in the menu, in the background and in reduced motion.
 const courtCrowns=[];
 const summerTime={value:0},rustle={value:new T.Vector2()};
@@ -34,9 +34,9 @@ function summerStep(dt,ms){
  if(!illustrated.value||reduceBreeze.matches||mode==='air'||document.hidden){
   breezeLeft=0;return false
  }
- if(dirty)breezeLeft=touch?2.2:4.8;
+ if(dirty||flagView.visible)breezeLeft=touch?2.2:4.8;
  if(breezeLeft<=0)return false;
- summerClock(summerTime.value+dt*Math.min(1,breezeLeft/.85));
+ summerClock(summerTime.value+dt*(.48+campusWind.strength)*Math.min(1,breezeLeft/.85));
  breezeLeft-=dt;
  if(!dirty&&ms-windFrame<(touch?60:36))return false;
  windFrame=ms;return true
@@ -141,19 +141,21 @@ function paintCanopy(m){
  m.customProgramCacheKey=()=>'crown36';
  m.onBeforeCompile=s=>{
   s.uniforms.illustration=illustrated;s.uniforms.lightPeriod=shadeParams;
-  s.uniforms.breeze=summerTime;
-  s.vertexShader='attribute vec4 crown;varying vec4 vCrown;uniform float breeze,illustration,lightPeriod;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+  s.uniforms.breeze=summerTime;s.uniforms.campusAir=campusWind.field;
+  s.vertexShader='uniform vec4 campusAir;attribute vec4 crown;varying vec4 vCrown;uniform float breeze,illustration,lightPeriod;\n'+s.vertexShader.replace('#include <begin_vertex>',`
    #include <begin_vertex>
    vCrown=crown;
    if(illustration>.5){
     vec3 eye=cameraPosition-position;
     float fade=1.-smoothstep(18.,46.,length(eye));
     float reach=smoothstep(.24,3.7,position.y);
-    float phase=dot(position,vec3(.83,.26,.54));
+    vec3 flow=vec3(sin(campusAir.x),0.,-cos(campusAir.x));
+    float phase=dot(position,flow)*.62+position.y*.26;
     float swell=sin(breeze*1.82-phase*.57)+.48*sin(breeze*3.43-phase);
     float flicker=sin(breeze*4.24+phase*2.36+position.y*2.74);
     float flex=fade*(.37+.63*reach)*(.58+.48*crown.z);
-    transformed+=flex*(vec3(.046,-.009,.021)*swell+vec3(.011,.023,.009)*flicker);
+    float push=campusAir.y;
+    transformed+=flex*((.038*swell+.115)*flow*push+vec3(.013,.024,.009)*flicker*(.13+push));
     vec3 sunDir=lightPeriod==1.?vec3(-.767,.435,.473):vec3(.447,.524,.726);
     float forward=smoothstep(.32,.99,-dot(normalize(eye),sunDir));
     vCrown.z+=flex*.027*flicker;

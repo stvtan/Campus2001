@@ -45,6 +45,25 @@
  }
  const before=w.strength;
  advanceWind(1/60,campusWeather[2]);assert.ok(Math.abs(w.strength-before)<.05);
+ // Measure along the folded edge, not the straight line between its corners.
+ const sheet=g.clone(),q=sheet.attributes.position,simulate=makeFlagCloth(sheet);
+ const a=new T.Vector3(),b=new T.Vector3();
+ simulate(.34,w);
+ let lo=Infinity,hi=-Infinity;
+ for(let i=0;i<180;i++){
+  advanceWind(1/30,campusWeather[Math.floor(i/60)]);
+  simulate(1/30,w);
+  let length=0;
+  for(let j=0;j<=24;j++){
+   closeTo(a.fromBufferAttribute(q,49*j).distanceTo(b.fromBufferAttribute(p,49*j)),0);
+   if(j)length+=a.fromBufferAttribute(q,49*j+48).distanceTo(b.fromBufferAttribute(q,49*(j-1)+48))
+  }
+  closeTo(length,1.78,.055);
+  const drop=q.getY(0)-q.getY(48);
+  lo=Math.min(lo,drop);hi=Math.max(hi,drop)
+ }
+ assert.ok(hi-lo>.1,'旗角没有随风起落');
+ sheet.dispose();
  watchFlag(flag);
  const render=()=>{flag.onBeforeRender(renderer,scene,camera);flag.onAfterRender(renderer,scene,camera)};
  let show=false;
@@ -60,5 +79,5 @@
  document.hidden=true;assert.ok(!windStep(.05,400));document.hidden=false;
  mode='air';assert.ok(!windStep(.05,500));closeTo(paused,w.time);
  resetFlagView();renderer=saved;mode=priorMode;dirty=priorDirty;
- console.log('通过 · 国旗网格、旗杆固定边、三种天气和阵风延迟，停步可见性、遮挡及减少动态效果')
+ console.log('通过 · 国旗网格、旗杆固定边、布边长度和起落、三种天气和阵风延迟，停步可见性、遮挡及减少动态效果')
 }

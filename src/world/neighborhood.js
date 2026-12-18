@@ -188,7 +188,7 @@ function buildNeighborhood(){
     }
     return mesh(p,g,material,x,y,z);
   }
-  const N=pi,E=pi/2,W=-pi/2,slope=Math.atan(.35);
+  const N=pi,E=pi/2,W=-pi/2,slope=Math.atan(.35),printShop=streetAtlas();
   const mutedBlue=0x617886, tileRed=0x7c493e;
   // House coordinates follow the outer edge of the south-facing balconies.
   // The end walls by the bleachers have a single narrow strip of iron cages.
@@ -268,7 +268,13 @@ function buildNeighborhood(){
           }
         }
       }
-      if(near&&i%2===0)box(local,u-.48*dx,h*.5,b/2+(projections.includes(i)?1.15:.04),.079,h,.08,soot);
+      if(near&&i%2===0)box(local,u-.48*dx,(h+base*fl)*.5,b/2+(projections.includes(i)?1.15:.04),.079,h-base*fl,.08,soot);
+      if(near&&stores){
+        // Keep the original sequence of facade samples for the surrounding houses.
+        for(let j=0;j<5;j++)blank();
+        buildShop(group(local,u,0,b/2),dx,stores[i],printShop);
+        continue
+      }
       if(stores){
         let index=stores[i];
         block(local,u,1.47,b/2+.49,dx-.007,2.94,1,stucco[3],[index*2,14,2,2]);
@@ -343,8 +349,6 @@ function buildNeighborhood(){
   strip(108,-210,108,26,5.4,street);
   for(let z of [-102,-77,-49,-28,-1,24])strip(57.7,z,136,z-.8,3.4,ash,-.073);
   strip(-90,14,-78,50,4,ash);
-  strip(-4,46.54,-131,90.99,9.6,slate,-.079);
-  strip(-4,46.54,132,46.54,9.7,slate,-.077);
   strip(-68,87,-61,116,4.8,street);
   strip(-39,76,23,54,4.48,street);
   strip(22,54,22,107,3.1,ash,-.076);
@@ -388,9 +392,7 @@ function buildNeighborhood(){
   house(-131,69,slope,5,3,1,0,null,19.4,11.2,true);
   // Corner shops are generic period reconstructions. The street bends away to
   // the southwest. At the gate line there are several clear metres of pavement.
-  house(-24.2,58.78,N+slope,7,6,4,1,[3,6,5,7,6,1,4],27.43,12.31);
-  house(2.26,49.54,N+slope,7,6,0,1,[7,6,3,4,0,1,2],28.4,12.31);
-  house(39.3,48.08,N,6,6,1,1,[4,5,6,7,6,3],21.5,11.22);
+  for(const r of gateShops)house(r.x,r.z,r.angle,r.bays.length,6,r.tone,1,r.bays,r.width,r.depth);
   house(72.91,46.4,N,7,6,0,0,[1,4,5,6,3,0,2],29.18,10.2);
   house(101.25,46.4,N,7,6,0,0,[2,6,0,5,6,7,4],27.15,10.2);
   house(-62,73.3,N+slope,7,5,2,0,null,29.71,12.04);

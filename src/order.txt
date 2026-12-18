@@ -20,8 +20,10 @@ buildings/foyer.js
 buildings/office-and-windows.js
 buildings/end-stairs.js
 controls/routes.js
+world/courtyard-games.js
 world/gate-and-land.js
 world/grounds.js
+world/shopfronts.js
 world/neighborhood.js
 world/ridges.js
 world/pupil.js

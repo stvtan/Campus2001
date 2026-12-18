@@ -391,3 +391,17 @@ body.off #artStyle{display:none}
 @media(max-width:420px){#tools #artStyle{width:29px}body>header .year{font-size:10px;padding:4px}}
 @media(max-width:370px){body>header .year{display:none}}
 @media(max-width:462px) and (pointer:fine){#sub{right:auto}}
+
+@media(max-width:750px){
+ body:is(.gateView,.frontView) #sub:not([hidden]):has(button:nth-child(10)){
+  display:flex;left:50%;right:auto;transform:translateX(-50%);width:min(610px,calc(100vw - 12px));gap:0
+ }
+ body:is(.gateView,.frontView) #sub:has(button:nth-child(10)) button{flex:1 0 auto;padding:0 1px;font-size:clamp(9px,2.6vw,12px)}
+}
+@media(max-width:410px){
+ body.frontView #sub:not([hidden]):has(button:nth-child(11)){
+  display:grid;grid-template-columns:repeat(6,auto);justify-content:stretch
+ }
+ body.frontView #sub:has(button:nth-child(11)) button{height:26px;font-size:11px}
+ body.frontView #sub:has(button:nth-child(11)) button:last-child{grid-column:span 2}
+}

@@ -144,7 +144,13 @@ function showSiteRoute(){
  rect(-28,-7.8,12,3.7,'#d7ded9');rect(-3,-16.16,3,-7.8,'#cbd3c9');
  rect(-12,-5.46,-8,3.7,'#fff7e2');
  stroke([[-10,8],[-10,-11.8]],oak,.7);
- text(-18.9,9,'前院台阶',2.2,oak);text(-20,-1.1,'教室');text(-12,-13,'内院');text(-20,-22,'西侧下阶',2.35,oak);
+ text(-18.9,9,'前院台阶',2.2,oak);text(-20,-1.1,'教室');text(-15.8,-15.6,'内院乒乓台',1.96,teal);
+ const t=courtTables;
+ for(const x of t.xs){
+  rect(x-t.width/2,t.z-t.length/2,x+t.width/2,t.z+t.length/2,teal);
+  stroke([[x-.91,t.z],[x+.91,t.z]],'#fff6df',.22)
+ }
+ text(-20,-22,'西侧下阶',2.35,oak);
  stroke([[-40.8,-32],[-40.8,-21]],oak,.8);
  stroke([[-40.8,-21],[-33,-21]],oak,.46);
  // One continuous route from the foyer to the field gallery and its east stair.
@@ -195,7 +201,7 @@ function showSiteRoute(){
  }
  $('siteSvg').innerHTML=svg;
  const stops=$('siteStops');stops.replaceChildren();
- for(const [name,i,k] of [['两场之间',5,3],['下阶',5,4],['长阶',5,5],['东梯',2,9],['台阶顶',5,6],['廊下',8,7],['北门',8,8],['过道',1,10],['侧阶',1,9],['前院',1,12]]){
+ for(const [name,i,k] of [['两场之间',5,3],['下阶',5,4],['长阶',5,5],['东梯',2,9],['台阶顶',5,6],['廊下',8,7],['北门',8,8],['过道',1,10],['侧阶',1,9],['乒乓台',1,20],['前院',1,12]]){
   const b=document.createElement('button');b.textContent=name;
   b.onclick=()=>{$('sitePlan').close();jump(i,k,i===2?0:1)};stops.append(b)
  }

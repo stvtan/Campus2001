@@ -50,6 +50,8 @@ function tip(i){
  if(i===6&&subIndex>0)return ['','上北下南 · 西梯在主楼内，阶梯教室向前院突出','北廊接教学楼，前院廊接主梯，中间留出院地','从操场看主楼西端 · 西梯与教室共用北墙线'][subIndex];
  if(i===6)return touch?'鸟瞰 · 拖动旋转，双指缩放':'鸟瞰 · 拖动旋转，滚轮缩放';
  if((i===1&&subIndex===18)||(i===2&&subIndex===19))return i===1?'一楼 · 通道直达内院，右手边暂定为卫生间':(passageFloor+1)+' 楼 · 通道正上方是办公室，右侧卫生间上下对齐';
+ if(i===0&&subIndex===9)return '出校门往左看对街　·　音像店的位置按回忆推定';
+ if(i===1&&subIndex===20)return '门厅进来左手下侧阶　·　内院四张球台，排法为推定';
  if(i===1&&subIndex===19)return '从办公室过道右转 · 往前上短阶，沿北排外廊到东梯';
  if(i===1&&subIndex>=15)return ['前院 · 教室两扇门，右侧台阶通往内院','教室东前门 · 靠讲台和内院通道','教室西后门 · 靠黑板报和西梯'][subIndex-15];
  if(i===1&&subIndex===12)return '前院四级台阶为估计 · 穿过一楼到内院';
@@ -144,6 +146,8 @@ function frontCheck(f){
 sideViews[1].push(['逐层',frontCheck(0)],['北排',[.05,1.83,-26.67,18.15,2.42,-26.67,76]]);
 sideViews[2].push(['逐层',frontCheck(1)],['玻璃廊',[-1.52,5.51,2.87,8.1,5.42,2.92,73]]);
 sideViews[3]=[['看讲台',poi[3][1]],['黑板报',[-13.67,5.51,-1.51,classroom.west+.19,5.42,-3.27,71]],['北窗',[-16.8,5.51,-6.94,-17.8,2.42,-39,73]]];
+sideViews[0].push(['音像店',[2.07,1.68,43.36,6.05,1.58,48.12,44]]);
+sideViews[1].push(['乒乓台',[-4.41,1.68,-15.36,-10.41,1.02,-11.38,62]]);
 // Close aerial checks share the same orbit controls as the full-campus view.
 function overhead(cx,cz,r,a,elevation){
  const span=r*Math.cos(elevation);
@@ -182,12 +186,12 @@ if(!sub.hidden){
     const b=document.createElement('button');b.textContent=txt;b.onclick=callback;sub.append(b)
    }
  }else{
- const ids=i===0?[0,6,7,8,1,2,3,4,5]:i===5?[0,3,4,8,5,6,7,1,2]:i===8?([4,5,6,11,14].includes(k)?[0,14,4,5,6,11,7,8,9]:k===9?[0,14,5,7,8,9]:[1,2,12,13].includes(k)?[0,2,1,12,13,14,7,8]:[0,10,3,1,14,5,7,8,9]):i===2&&level===5?[3,9]: i===7?(k>=16?[0,16,17,18,19,20,21,22,10]:k>=10?[0,10,11,15,12,13,14,16]:[0,1,5,6,7,9,2,8,3,4,10,16]):i===1?(k===19?[0,10,19,11,2]:k>=12?[15,13,12,18,14,16,17,0]:k>=9||k===2||k===7?[0,2,7,10,19,9,11,1,12]:[0,6,8,2,9,5,1,3,4,12]):i===2?[0,12,7,6,2,...(level===1?[20]:[]),8,3,9]:sideViews[i].slice(0,6).map((_,j)=>j);
+ const ids=i===0?[0,9,6,7,8,1,2,3,4,5]:i===5?[0,3,4,8,5,6,7,1,2]:i===8?([4,5,6,11,14].includes(k)?[0,14,4,5,6,11,7,8,9]:k===9?[0,14,5,7,8,9]:[1,2,12,13].includes(k)?[0,2,1,12,13,14,7,8]:[0,10,3,1,14,5,7,8,9]):i===2&&level===5?[3,9]: i===7?(k>=16?[0,16,17,18,19,20,21,22,10]:k>=10?[0,10,11,15,12,13,14,16]:[0,1,5,6,7,9,2,8,3,4,10,16]):i===1?(k===20?[0,10,20,9,12,19]:k===19?[0,10,19,11,2,20]:k>=12?[15,13,12,18,14,16,17,0]:k>=9||k===2||k===7?[0,2,7,10,20,19,9,11,1,12]:[0,6,8,2,20,9,5,1,3,4,12]):i===2?[0,12,7,6,2,...(level===1?[20]:[]),8,3,9]:sideViews[i].slice(0,6).map((_,j)=>j);
  ids.forEach(j=>{const b=document.createElement('button');b.textContent=sideViews[i][j][0];b.setAttribute('aria-current',String(j===(i===2?wingChoice(k):k)));b.onclick=()=>jump(i,j,i===2&&j!==20?chosenLevel():1);sub.append(b)})
  if(i===1&&k===19){
    const b=document.createElement('button');b.textContent='东梯';b.onclick=()=>jump(2,9,0);sub.append(b)
  }
- if(i===5||i===1&&k===19){
+ if(i===5||i===1&&(k===19||k===20)){
    const b=document.createElement('button');b.textContent='路线图';b.onclick=showSiteRoute;sub.append(b)
  }
  if(i===8&&k===9){
@@ -203,7 +207,7 @@ if(!sub.hidden){
  }
  }
 }
-body.classList.toggle('eastView',i===2&&k===9);body.classList.toggle('sportsView',i===5);body.classList.toggle('lectureView',i===8);body.classList.toggle('glassLevel',i===2&&k!==19&&level===1);body.classList.toggle('frontView',i===1||k===19&&i===2);body.classList.toggle('mainGallery',i===2&&k!==19);body.classList.toggle('westView',i===7&&k<10);body.classList.toggle('labView',i===7&&k>=10);body.classList.toggle('jointView',i===7&&k>=16);body.classList.toggle('withsub',!sub.hidden);westStorey=0;westPair=0;passageFloor=i===2||i===3?1:0;stairRun=null;
+body.classList.toggle('gateView',i===0);body.classList.toggle('eastView',i===2&&k===9);body.classList.toggle('sportsView',i===5);body.classList.toggle('lectureView',i===8);body.classList.toggle('glassLevel',i===2&&k!==19&&level===1);body.classList.toggle('frontView',i===1||k===19&&i===2);body.classList.toggle('mainGallery',i===2&&k!==19);body.classList.toggle('westView',i===7&&k<10);body.classList.toggle('labView',i===7&&k>=10);body.classList.toggle('jointView',i===7&&k>=16);body.classList.toggle('withsub',!sub.hidden);westStorey=0;westPair=0;passageFloor=i===2||i===3?1:0;stairRun=null;
 place=i;subIndex=k;clearMove();for(let j=0;j<poi.length;j++)buttons[j].setAttribute('aria-current',i===j?'true':'false');
 if(off){$('still').src=fallback[i];msg('需启用 WebGL 才能漫游，当前仅显示入口预览',true);return}
 let [x,y,z,X,Y,Z,F]=sideViews[i]?.[k][1]||poi[i][1];

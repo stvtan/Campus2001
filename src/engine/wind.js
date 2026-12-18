@@ -19,67 +19,116 @@ function advanceWind(dt,weather){
  w.field.value.set(w.heading,w.strength,w.phase,t)
 }
 
-// Integrate a unit tangent from the hoist to each point on the actual cloth.
-// This keeps the rows at their sewn length even as the fly folds and drops.
-// The two waves travel away from the mast. Short creases grow at the free edge.
-const flagSurface=`
- uniform vec4 campusAir;
- uniform float flyStrength;
- vec3 clothTangent(float s,float v){
-  float force=mix(campusAir.y,flyStrength,s),phase=campusAir.z,t=campusAir.w;
-  float swell=9.4*s-phase+1.36*v+.56*sin(3.1*v-1.37*s+.66*t);
-  float ripple=17.5*s-1.59*phase-3.4*v+.58*sin(.83*t);
-  float hem=29.*s-2.28*phase+6.5*v;
-  float gust=force+.048*sin(4.*s-1.81*t);
-  float fold=(.37+.69*s)*(.92-.24*force);
-  float turn=campusAir.x+fold*(sin(swell)+.53*sin(ripple)+.31*s*sin(hem))
-            +.15*sin(7.9*v-3.1*s-.71*t)*s;
-  float drop=1.14*pow(max(0.,1.-gust),1.86)*(.61+.55*s)
-            +.045+.155*s*sin(swell-1.1)+.12*s*sin(ripple+.9)
-            +.14*s*s*sin(hem+1.37)+.135*s*sin(1.7*t-3.7*s+v);
-  drop=min(drop,1.19);
-  return vec3(sin(turn)*cos(drop),-sin(drop),-cos(turn)*cos(drop));
+// One sheet in local metres. Verlet integration with structural, diagonal and
+// softer two-edge bending constraints. The entire rope edge has zero inverse mass.
+function makeFlagCloth(g){
+ const nx=16,ny=8,stride=nx+1,dx=2.67/nx,dy=1.78/ny,h=1/90;
+ const p=new Float64Array(3*stride*(ny+1)),last=new Float64Array(p.length),links=[];
+ const position=g.attributes.position,pin=position.array.slice(0,3);
+ const at=(i,j)=>3*(i+stride*j);
+ function join(i,j,a,b,k){
+  const mass=i?1:0,other=a?1:0;
+  if(mass+other)links.push(at(i,j),at(a,b),Math.hypot((a-i)*dx,(b-j)*dy),k*mass/(mass+other),k*other/(mass+other))
  }
- vec3 clothPoint(float u,float v){
-  vec3 reach=vec3(0.);
-  for(int i=0;i<14;i++){
-   reach+=clothTangent((float(i)+.5)*(u/14.),v);
+ for(let j=0;j<=ny;j++)for(let i=0;i<=nx;i++){
+  const a=at(i,j),s=i*dx;
+  p[a]=s*.36;p[a+1]=-j*dy-.064*s*s;p[a+2]=-s*.92;
+  if(i>1)join(i,j,i-2,j,.056);
+  if(j>1)join(i,j,i,j-2,.108);
+  if(i&&j){join(i,j,i-1,j-1,.52);join(i-1,j,i,j-1,.52)}
+  if(i)join(i,j,i-1,j,1);
+  if(j)join(i,j,i,j-1,1)
+ }
+ const constraints=new Float64Array(links);
+ last.set(p);
+ function step(w){
+  const az=w.heading,ex=Math.sin(az),ez=-Math.cos(az);
+  const t=w.time,phase=w.phase,eddy=.86*Math.cos(.7*t);
+  for(let i=1;i<=nx;i++){
+   const u=i/nx,wind=w.strength+(w.fly.value-w.strength)*u;
+   // Push along the wind and vary the cross pressure as eddies travel.
+   // Wind supplies forces, never prescribed vertex positions.
+   const pull=2.1+wind*(12+11*wind),lag=1.45*phase-11.8*u;
+   const swirl=Math.sin(.63*t-2.8*u)+.42*Math.sin(t*2.8-4.5*u),lift=Math.sin(.78*lag+.9*swirl);
+   for(let j=0;j<=ny;j++){
+    const a=at(i,j),v=j/ny-.5;
+    const wake=Math.sin(lag+1.36*v+swirl)+.57*Math.sin(1.74*lag-4.3*v+eddy);
+    const flutter=Math.sin(2.72*lag+7.2*v-1.4*swirl);
+    const side=(2.8+20.7*wind)*(.8+.49*u)*(wake+.35*u*flutter)+1.9*swirl;
+    const rise=-9.81+wind*(7.3+4.9*lift+4.3*u*flutter);
+    const vx=p[a]-last[a],vy=p[a+1]-last[a+1],vz=p[a+2]-last[a+2];
+    last[a]=p[a];last[a+1]=p[a+1];last[a+2]=p[a+2];
+    p[a]+=vx*.959+(ex*pull-ez*side)*h*h;
+    p[a+1]+=vy*.959+rise*h*h;
+    p[a+2]+=vz*.959+(ez*pull+ex*side)*h*h
+   }
   }
-  return vec3(0.,-1.78*v,0.)+reach*(2.67/14.*u);
+  for(let pass=0;pass<9;pass++){
+   const L=constraints;
+   for(let m=0;m<L.length;m+=5){
+    const n=pass%2?L.length-m-5:m;
+    const a=L[n],b=L[n+1],x=p[a]-p[b],y=p[a+1]-p[b+1],z=p[a+2]-p[b+2];
+    const f=1-L[n+2]/Math.sqrt(x*x+y*y+z*z+1e-15);
+    const s=f*L[n+3],r=f*L[n+4];
+    p[a]-=x*s;p[a+1]-=y*s;p[a+2]-=z*s;
+    p[b]+=x*r;p[b+1]+=y*r;p[b+2]+=z*r
+   }
+  }
  }
-`;
-
+ // Separable Catmull-Rom, three display intervals per simulated edge.
+ const width=3*nx+1,mid=new Float32Array(3*width*(ny+1));
+ function fill(src,a,dst,b,count,inc,out){
+  for(let j=0;j<count;j++,a+=inc,b+=3*out){
+   const u=src[a],v=src[a+inc],lo=j?src[a-inc]:2*u-v,hi=j+2<=count?src[a+inc*2]:2*v-u;
+   dst[b]=u;
+   dst[b+out]=(-2*lo+21*u+9*v-hi)/27;
+   dst[b+2*out]=(-lo+9*u+21*v-2*hi)/27
+  }
+  dst[b]=src[a]
+ }
+ function write(){
+  const dst=position.array;
+  for(let j=0;j<=ny;j++)for(let k=0;k<3;k++)fill(p,at(0,j)+k,mid,j*3*width+k,nx,3,3);
+  for(let k=0;k<3*width;k++)fill(mid,k,dst,k,ny,3*width,3*width);
+  for(let a=0;a<dst.length;a++)dst[a]+=pin[a%3];
+  position.needsUpdate=true;g.computeVertexNormals()
+ }
+ position.setUsage(T.DynamicDrawUsage);g.attributes.normal.setUsage(T.DynamicDrawUsage);
+ let carry=0;
+ return (dt,w)=>{
+  carry+=dt;
+  if(carry<h-1e-9)return;
+  while(carry>=h-1e-9){step(w);carry-=h}
+  write()
+ }
+}
+let animateCloth;
 function fitFlag(o){
- const g=o.geometry,m=o.material;
- const pin={value:new T.Vector3().fromBufferAttribute(g.attributes.position,0)};
- // Bounding volume of the full sweep, including a nearly vertical lull.
- g.boundingSphere=new T.Sphere(pin.value.clone().add(new T.Vector3(0,-.89,0)),2.67+.89);
- m.customProgramCacheKey=()=>'campus-cloth';
- m.onBeforeCompile=s=>{
-  s.uniforms.campusAir=campusWind.field;
-  s.uniforms.flagPin=pin;
-  s.uniforms.flyStrength=campusWind.fly;
-  s.vertexShader=flagSurface+'uniform vec3 flagPin; varying vec2 fabric;\n'+s.vertexShader
-    .replace('#include <beginnormal_vertex>',`
-     float u=uv.x,v=1.-uv.y;
-     vec3 panel=clothPoint(u,v);
-     vec3 down=clothPoint(u,v+.008)-panel;
-     vec3 tangentU=clothTangent(u,v);
-     vec3 objectNormal=normalize(cross(down,tangentU));
-     fabric=vec2(objectNormal.y,dot(tangentU,vec3(cos(campusAir.x),0.,sin(campusAir.x))));
-    `)
-    .replace('#include <begin_vertex>','vec3 transformed=flagPin+panel;');
-  // Diffuse transmission through the backlit fabric keeps folds readable.
-  s.fragmentShader='varying vec2 fabric;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
-    float backLight=.5-.5*dot(normal,directionalLights[0].direction);
-    float slope=fabric.x*(gl_FrontFacing?1.:-1.);
-    float weave=clamp(.89+.33*slope+.17*fabric.y-.16*fabric.y*fabric.y,.52,1.15);
-    outgoingLight=(outgoingLight*.77+diffuseColor.rgb*(.12+.24*backLight))*weave;
-    #include <opaque_fragment>
-  `)
- };
+ const g=o.geometry;
+ const centre=new T.Vector3().fromBufferAttribute(g.attributes.position,0);
+ centre.y-=.89;g.boundingSphere=new T.Sphere(centre,3.61);
+ animateCloth=makeFlagCloth(g);
+ animateCloth(.34,campusWind);
  watchFlag(o)
 }
+
+// Soft backlighting and broad cool shadows pass through the same illustration
+// grade and atmospheric perspective as the rest of the school.
+const flagLight=`
+ float facing=dot(normal,directionalLights[0].direction);
+ vec3 clothNormal=gl_FrontFacing?n4:-n4;
+ float facingSky=clothNormal.y;
+ float ridge=dot(clothNormal,vec3(.38,0.,-.925));
+ float glint=smoothstep(-.26,.52,ridge+.68*facingSky);
+ float lightEdge=smoothstep(-.36,.66,facing+.33*facingSky);
+ float through=smoothstep(.07,.86,-facing)*(lightPeriod==2.?.11:.32);
+ vec3 pigment=diffuseColor.rgb;
+ vec3 textile=outgoingLight*.57+pigment*(.23+through)*vec3(1.,.81,.65);
+ vec3 shade=mix(vec3(.66,.72,1.),vec3(1.11,1.07,.95),lightEdge);
+ float folds=.74+.39*glint+.145*facingSky;
+ vec3 painted=textile*shade*folds+vec3(.012,.009,.023)*(1.-lightEdge*glint);
+ outgoingLight=mix(textile,painted,illustration);
+`;
 
 // While moving the scene already draws. At rest test actual visible flag
 // samples once after the opaque buildings. No pixel readback or extra pass.
@@ -120,9 +169,10 @@ function resetFlagView(){
 function windStep(dt,ms){
  if(mode==='air'||document.hidden||reduceBreeze.matches)return false;
  const v=flagView;
- if(!dirty&&(!v.inFrame||v.visible===false))return false;
+ if(!dirty&&(!v.inFrame||v.visible===false)&&(!illustrated.value||breezeLeft<=0))return false;
  advanceWind(dt,campusWeather[lit]);
- if(dirty)return false;
+ if(v.inFrame&&(v.visible!==false||dirty)&&animateCloth)animateCloth(dt,campusWind);
+ if(dirty||!v.inFrame||v.visible===false)return false;
  if(v.query){
   const gl=renderer.getContext();
   if(!gl.getQueryParameter(v.query,gl.QUERY_RESULT_AVAILABLE))return false;
