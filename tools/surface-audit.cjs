@@ -47,11 +47,15 @@ function survey(scene,T){
     faces.push(index?[0,1,2].map(j=>index.getX(i+j)):[i,i+1,i+2])
   }else{
    const {widthSegments:w,heightSegments:h,depthSegments:d}=g.parameters;
+   // Trimmed mitres retain their UV vertices. Count only drawn quads,
+   // keeping the same unit of comparison as untrimmed boxes.
+   const trimmed=g.type==='BoxGeometry'&&g.index.count!==12*(w*h+h*d+w*d);
+   const used=trimmed?new Set(g.index.array):null;
    let start=0;
    for(const [cols,rows] of g.type==='BoxGeometry'?[[d,h],[d,h],[w,d],[w,d],[w,h],[w,h]]:[[w,h]]){
     for(let row=0;row<rows;row++)for(let col=0;col<cols;col++){
      const i=start+row*(cols+1)+col;
-     faces.push([i,i+cols+1,i+cols+2,i+1])
+     if(!used||used.has(i))faces.push([i,i+cols+1,i+cols+2,i+1])
     }
     start+=(cols+1)*(rows+1)
    }

@@ -32,10 +32,10 @@ function drawWing(level){
   for(const [l,r] of northBays)s+='<path d="M'+l+' -7.62H'+r+'" stroke="#62a6bc" stroke-width=".44"/>';
   rect(-12,-8,-7.8,1.16,work,12);text(-10,-3.32,'办公室',1.80,-90);gap(smallOfficeDoor,1.16,0);
   rect(-8,-3,washBay.back,1.16,wc,7);text(-5.50,-2.09,'卫生间',1.60,-90);gap(frontCells[0],1.16,0);
-  rect(-3,0,-28,1.14,floor,6);
+  rect(-3,0,rowEdge,1.14,floor,6);
   rect(0,12,-7.8,3.7,rails);
   for(let j=0;j<3;j++){
-   const a=[1.16,-7.75,-16.16][j],b=[-7.75,-16.16,-25.61][j],w=j===1?2.99:5.03;
+   const a=[1.16,-7.75,-16.16][j],b=[-7.75,-16.16,rowZ-3.51][j],w=j===1?2.99:5.03;
    rect(0,w,b,a,work,13+j);text(w*.5,(a+b)*.5,'办公室',1.82,-90);gap(0,officeZ[j],90)
   }
   if(floorChoice!==1){
@@ -51,18 +51,18 @@ function drawWing(level){
    text(10.6,7.31,'玻璃连廊',1.71,0,line);
    text(mx,5.04,'会议室',1.57);
   }
-  rect(-8.41,-3,-25.5,-18.67,rails);
+  rect(fieldBay.x-fieldBay.r,-3,fieldBay.z,-15.81,rails);
   for(let k=0;k<2;k++){
-   let z=rearCells[k];rect(-8.41,-3,z-1.17,z+1.17,wc,8);text(-5.72,z,k?'女卫':'男卫',1.78);gap(-3,z,90)
+   let z=rearCells[k];rect(fieldBay.x-fieldBay.r,-3,z-1.17,z+1.17,wc,8);text(-5.28,z,k?'女卫':'男卫',1.78);gap(-3,z,90)
   }
  }
- const path=floorChoice===5?[[-2.96,-26.71]]:[[-27.1,-5.13],[-27.1,2.4],[-1.48,2.4],[-1.48,-26.71]];
+ const path=floorChoice===5?[[-1.48,galleryZ]]:[[-27.1,-5.13],[-27.1,2.4],[-1.48,2.4],[-1.48,galleryZ]];
  for(let i=0;i<3;i++){
-  const p=pitchParts[i],q=(x,y)=>pitchWorld(i,x,y),a=v=>i?p.left*v:10.81,b=v=>p.len-p.right*v;
-  patch([q(i?a(-5.94):2.3,-5.94),q(b(-5.94),-5.94),q(b(-3.51),-3.51),q(i?a(-3.51):2.3,-3.51)],floor,3);
+  const p=pitchParts[i],q=(x,y)=>pitchWorld(i,x,y),a=v=>i?p.lo(v):10.81,b=v=>p.hi(v);
+  patch([q(i?a(-5.94):3.29,-5.94),q(b(-5.94),-5.94),q(b(-3.51),-3.51),q(i?a(-3.51):3.29,-3.51)],floor,3);
   const B=t=>i===2?farRise.left:i===1&&floorChoice===1?northBay.left:b(t);
-  patch([q(a(-3.51),-3.51),q(B(-3.51),-3.51),q(B(5.94),5.94),q(a(5.94),5.94)],cl,16+i);
-  text(...q(i===1?3.81:(a(1)+B(1))/2,1),'教室',2.07,p.a*180/pi);
+  patch([q(a(-3.51),-3.51),q(B(-3.51),-3.51),q(B(p.back),p.back),q(a(p.back),p.back)],cl,16+i);
+  text(...q(i===1?7.52:(a(1)+B(1))/2,i?1:-.11),'教室',2.07,p.a*180/pi);
   gap(...q(eastDoors[i],-3.51),p.a*180/pi);
   path.push(q(i===2?farRise.mid:b(-4.61),-4.61));
   if(i===2){
@@ -110,7 +110,7 @@ $('wingSvg').onclick=e=>{if(e.target.hasAttribute('data-k'))goWing(+e.target.dat
 function showSiteRoute(north){
  if(typeof north!=='boolean')north=place===5&&[1,2,3,9,10].includes(subIndex);
  clearMove();
- const a=southApron,c=courtFlight,at=v=>pitchWorld(1,northBay.u,v);
+ const a=southApron,k=basketSteps,c=courtFlight,at=v=>pitchWorld(1,northBay.u,v);
  const pts=path=>path.map(pair=>pair.join(',')).join(' ');
  const teal='#126b64',oak='#aa512e',ink='#294742';
  let svg='';
@@ -124,6 +124,11 @@ function showSiteRoute(north){
   svg+='<text transform="translate('+x+' '+z+') rotate('+angle+')" text-anchor="middle" font-weight="600" fill="'+color+'" font-size="'+size+'">'+name+'</text>'
  };
  const rect=(x,z,X,Z,color)=>patch([[x,z],[X,z],[X,Z],[x,Z]],color);
+ function steps(stair){
+  const line=d=>[-stair.half,stair.half].map(u=>yardPoint(stair,u,d));
+  patch([...line(0),...line(stair.length).reverse()],'#e9dac1');
+  for(let j=1;j<stair.count;j++)stroke(line(stair.run*j),oak,.09)
+ }
  const map=$('siteSvg'),dialog=$('sitePlan'),toggle=$('siteSwitch');
  const title=north?'球场与后门':'教学楼与球场 · 首层';
  $('siteTitle').textContent=title;
@@ -137,20 +142,22 @@ function showSiteRoute(north){
  map.setAttribute('aria-label',title+'。'+$('siteLegend').textContent);
  if(north){
   const g=rearGate,r=guardRoom;
-  svg+='<rect x="-40" y="-148" width="46" height="118" rx="23" fill="#cf8974"/>';
-  svg+='<rect x="-35" y="-143" width="36" height="108" rx="18" fill="#acd0ad"/>';
-  rect(-34,-123,-.5,-55,'#8bbd9a');
+  const {radius,lane,north:n,south:s}=trackBends;
+  for(const [r,color] of [[radius+4*lane+.25,'#cf8974'],[radius,'#acd0ad']]){
+   svg+='<rect x="'+(-16.55-r)+'" y="'+(-88.9-n-r)+'" width="'+2*r+'" height="'+(n+s+2*r)+'" rx="'+r+'" fill="'+color+'"/>'
+  }
+  rect(-32.65,-121.45,-.45,-56.35,'#8bbd9a');
   rect(24,-134,46,-96,'#d7ded9');
   for(const x of [23.2,40]){
    rect(x-7.5,-79.4,x+7.5,-51.4,'#abd1be');
    for(const z of [-79.4,-57.4])rect(x-2.6,z,x+2.6,z+6,'#e7b19c')
   }
-  rect(8.65,g.z,14.26,a.top,'#fffbef');
+  rect(8.65,g.z,k.x,a.edge,'#fffbef');
   for(const [l,h] of avenueBeds)rect(6.95,l,8.35,h,'#698565');
   for(const [x,X] of [[-54,g.left],[g.right,49]])stroke([[x,g.z],[X,g.z]],ink,.46);
   rect(r.west,r.back,r.east,r.front,'#be7250');
   stroke([[g.left,g.z],[g.right,g.z]],oak,1.15);
-  stroke([[11.44,a.top],[11.44,g.z+1.4]],teal,.94);
+  stroke([[11.44,k.z],[11.44,g.z+1.4]],teal,.94);
   for(const z of [-54,-90]){
    stroke([[-12,z],[19,z]],teal,.91);
    text(-6,z-2,z===-54?'南口':'北口',3.9,teal)
@@ -160,14 +167,13 @@ function showSiteRoute(north){
   text(-11,-154,'传达室',3.9,oak);text(12,-154,'后门',3.9,oak);
   text(-47,-143,'↑ 北',3.5);text(-19,-84,'足球场',4.2);
   text(31.6,-65,'篮球场',4.1);text(35,-114,'体育馆',4.1);
-  rect(a.x,a.top,a.right,a.bottom,'#e9dac1');
-  for(let i=1;i<a.count;i++)stroke([[a.x,a.top+i*a.run],[a.right,a.top+i*a.run]],oak,.14);
-  text(14.8,-35,'下阶 ↓',3.7,oak)
+  steps(k);
+  stroke([[11.44,k.z],[k.foot+2,k.z]],oak,.82);
+  text(14.8,-32.7,'向东下阶 →',3.35,oak)
  }else drawApproach();
  function drawApproach(){
  const sx=westAccess.x,b=bendSteps;
- patch([[-47,-75],[a.x,-75],[a.x,returnZ],[returnX,returnZ],
-  [returnX,b.north],[b.x,b.north],[b.x,yardEdge],[-47,yardEdge]],'#b3d2bd');
+ patch([[-47,-75],[a.x,-75],[a.x,returnZ],[b.x,returnZ],[b.x,yardEdge],[-47,yardEdge]],'#b3d2bd');
  rect(-39,-75,-4,-46,'#90c0a2');
  for(const x of [15.3,32.1]){
   rect(x,-75,x+15.8,-50,'#abd1be');rect(x+4.8,-57,x+11,-50,'#e7b19c')
@@ -177,14 +183,18 @@ function showSiteRoute(north){
  stroke([[-30,-54],[19,-54]],teal,.85);
  for(let x of [0,14])stroke([[x-1,-55],[x,-54],[x-1,-53]],teal);
  text(-18,-49,'两场同高',2.7,teal);
- patch([[a.x,a.top],[a.right,a.top],[a.right,a.bottom],[a.x,a.bottom]],'#e9dac1');
- for(let j=0;j<a.count;j++){
-  const z=a.top+j*a.run;
-  stroke([[a.x,z],[a.right,z]],oak,.13)
+ rect(a.x,a.top,k.x,a.edge,'#b3d2bd');
+ stroke([[k.x,a.top],[49,a.top]],ink,.21);
+ stroke([[a.x,a.top],[a.x,returnZ]],ink,.21);
+ const corner=[];
+ for(let j=0;j<=12;j++){
+  const angle=pi+j*pi/24;
+  corner.push([fieldBay.x+fieldBay.r*Math.cos(angle),fieldBay.z+fieldBay.r*Math.sin(angle)])
  }
+ patch([...corner,[-2.51,fieldBay.z-fieldBay.r],[-2.51,-15.81],[fieldBay.x-fieldBay.r,-15.81]],'#cbd3c9');
  for(let i=0;i<3;i++){
   const p=pitchParts[i],q=(u,v)=>pitchWorld(i,u,v);
-  patch([-5.94,5.94].map(v=>q(p.left*v,v)).concat([5.94,-5.94].map(v=>q(p.len-p.right*v,v))),'#d7ded9')
+  patch([-5.94,-3.51,p.back].map(v=>q(p.lo(v),v)).concat([p.back,-3.51,-5.94].map(v=>q(p.hi(v),v))),'#d7ded9')
  }
  rect(-28,-7.8,12,3.7,'#d7ded9');rect(-3,-16.16,3,-7.8,'#cbd3c9');
  rect(-12,-5.46,-8,3.7,'#fff7e2');
@@ -199,18 +209,14 @@ function showSiteRoute(north){
  const aisle=(t.centres[0][1]+t.centres[2][1])/2;
  text(sx+6,-25.83,'西侧下阶',2.22,oak);
  text(b.x-7,-25.45,'内院台阶',2.22,oak);
- for(const stair of fieldAccess){
-  const line=d=>[-stair.half,stair.half].map(u=>yardPoint(stair,u,d));
-  patch([...line(0),...line(yardSteps.length).reverse()],'#e9dac1');
-  for(let j=1;j<yardSteps.count;j++)stroke(line(yardSteps.run*j),oak,.09);
- }
+ for(const stair of fieldAccess)steps(stair);
  stroke([[sx,-32],[sx,aisle],[-32,aisle]],oak,.59);
- stroke([[-15,aisle],[-11,aisle],[-11,b.z],[-9.4,b.z],[-8.4,-28.6],[-6.6,-29.34],[-.5,-29.34],[-.5,-26.67]],teal,.48);
- stroke([[-.5,-29.34],[7.65,-29.34],[7.65,-32.4],[14,-32.4],[14,-40]],teal,.48);
+ stroke([[-15,aisle],[-11,aisle],[-11,b.z],[-.5,b.z],[-.5,galleryZ]],teal,.48);
+ stroke([[-.5,b.z],[7.65,b.z],[7.65,-32.4],[19.5,-32.4],[19.5,k.z]],teal,.48);
  stroke([[-11,b.z],[b.x-1.25,b.z],[b.x-1.25,-32]],oak,.59);
  stroke([[b.x+.63,b.z-.72],[b.x-.26,b.z],[b.x+.63,b.z+.72]],oak,.43);
  // One continuous route from the foyer to the field gallery and its east stair.
- rect(-2.81,-25.87,2.8,0,'#fff7e2');
+ rect(-2.81,rowZ-3.77,2.8,0,'#fff7e2');
  rect(-5.41,3.7,2.33,7.55,'#f3e4d5');
  rect(-27.99,galleryStair.north,classroom.west,galleryStair.south,'#f3e4d5');
  text(-24.8,-5.18,'西梯',1.97);text(-3.7,6.32,'主梯',1.84);
@@ -231,8 +237,8 @@ function showSiteRoute(north){
   const u=c.west+j*c.run;
   stroke([pitchWorld(0,u,-5.94),pitchWorld(0,u,-3.77)],oak,.14)
  }
- stroke([[-.5,5.94],[-.5,-26.67],bend(0,-4.64),bend(1,-4.64),pitchWorld(2,farRise.mid,-4.64),pitchWorld(2,farRise.mid,-3.11)],'#405c91',.56);
- for(const x of [10,17])stroke([[x-.88,-27.59],[x,-26.69],[x-.88,-25.79]],'#405c91',.42);
+ stroke([[-.5,5.94],[-.5,galleryZ],bend(0,-4.64),bend(1,-4.64),pitchWorld(2,farRise.mid,-4.64),pitchWorld(2,farRise.mid,-3.11)],'#405c91',.56);
+ for(const x of [9,14])stroke([[x-.88,galleryZ-.90],[x,galleryZ],[x-.88,galleryZ+.90]],'#405c91',.42);
  const r=farRise,q=(u,v)=>pitchWorld(2,u,v);
  patch([q(r.left,-3.51),q(pitchParts[2].len,-3.51),q(pitchParts[2].len,5.94),q(r.left,5.94)],'#f3e4d5');
  text(...q(r.mid,1),'东梯',2.14,ink,90+pitchParts[2].a*180/pi);
@@ -247,10 +253,11 @@ function showSiteRoute(north){
   const v=c.edge-j*c.run,b=pitchParts[1];
   stroke([pitchWorld(1,c.left,v),pitchWorld(1,b.len-b.right*v,v),pitchWorld(2,c.right,v)],oak,.18)
  }
- stroke([[19,-54],at(-22),at(-14.23),at(-3.77)],oak,.76);
+ stroke([[19,-54],[11.44,-54],[11.44,k.z],[19.5,k.z],at(-14.23),at(-3.77)],oak,.70);
+ stroke([[k.x+.64,k.z-.82],[k.x-.31,k.z],[k.x+.64,k.z+.82]],oak,.43);
  stroke([at(-3.77),northPath[0]],oak,.67,'1.05 .86');
  stroke(northPath,teal,.61);
- text(14.1,-37.22,'下阶',2.2,oak);text(19.8,-30.8,'长阶',2.2,oak);
+ text(14.1,-33.75,'下阶',2.2,oak);text(22,-30.35,'长阶',2.2,oak);
  text(40.21,-23.2,'推定出口',2.23,oak);text(30,-12.8,'北廊下',2.15,teal);
  for(const [x,z] of [[19,-54],at(-14.23),at(-3.77),...northPath]){
   svg+='<circle cx="'+x+'" cy="'+z+'" r=".76" fill="#fff" stroke="'+oak+'" stroke-width=".4"/>'

@@ -7,6 +7,8 @@ function standY(x,z){
  const step=s.aisles.some(a=>Math.abs(a-t)<1)?1:2;
  return Math.min(s.steps,step*(1+Math.floor((s.x-x)/(step*s.run))))*s.rise
 }
+// Keep the north bend and the football markings on their survey anchors.
+const trackBends={north:36.68,south:35.58,radius:17.52,lane:1.135};
 function buildGrounds() {
   const root=group(scene,-16.55,fieldRise,-88.9), TAU=Math.PI*2, pi=Math.PI;
   const chalk=0xe6e6db, rail=0x70a6b9, trim=0x88a5a2, metal=0xb3b9b9, grout=0x65746e;
@@ -34,11 +36,11 @@ function buildGrounds() {
     const c=canvas(1400,3360);
     c.scale(28,28);c.translate(26.45,60);
     c.fillStyle='#788864';c.fillRect(-26.45,-60,50,120);
-    const half=36.68,r=17.52,d=1.135,edge=r+d*4;
+    const {north,south,radius:r,lane:d}=trackBends,edge=r+d*4;
     function oval(q){
       c.beginPath();
-      c.arc(0,-half,q,pi,TAU);c.lineTo(q,half);
-      c.arc(0,half,q,0,pi);c.closePath()
+      c.arc(0,-north,q,pi,TAU);c.lineTo(q,south);
+      c.arc(0,south,q,0,pi);c.closePath()
     }
     function line(x,z,s,t,w,col){
       c.beginPath();c.moveTo(x,z);c.lineTo(s,t);
@@ -89,19 +91,19 @@ function buildGrounds() {
     for(let i=0;i<=4;i++){oval(r+i*d);c.stroke()}
     for(let side of [1]){
       c.save();c.scale(side,side);
-      line(r,half-2,edge,half-2,.095,white);
+      line(r,south-2,edge,south-2,.095,white);
       c.textAlign='center';c.textBaseline='middle';c.font='bold 0.78px sans-serif';
       c.fillStyle=white;
       for(let i=0;i<4;i++){
         let x=r+d*i;
-        c.save();c.translate(x+d*.5,half-1.28);c.scale(.008,.008);c.font='bold 99px sans-serif';
+        c.save();c.translate(x+d*.5,south-1.28);c.scale(.008,.008);c.font='bold 99px sans-serif';
         c.fillText(String(i+1),0,0);c.restore();
         for(let z=-35;z<34;z+=5){line(x,z,x+.18,z,.07,white)}
-        line(x,-half+.8+i*d*pi,x+d,-half+.8+i*d*pi,.083,white)
+        line(x,-north+.8+i*d*pi,x+d,-north+.8+i*d*pi,.083,white)
       }
       for(let j=0;j<4;j++){
         let angle=-(j+.2)*pi*.034;
-        c.save();c.translate(0,-half);c.rotate(angle);
+        c.save();c.translate(0,-north);c.rotate(angle);
         line(r+j*d,.01,r+(j+1)*d,.01,.083,white);c.restore()
       }
       c.restore()
@@ -109,7 +111,7 @@ function buildGrounds() {
     for(let i=0;i<=6;i++){
       const x=-r-i*d;
       if(i>4)line(x,-54.2,x,54.2,.078,white);
-      else {line(x,-54.2,x,-half,.078,white);line(x,half,x,54.2,.078,white)}
+      else {line(x,-54.2,x,-north,.078,white);line(x,south,x,54.2,.078,white)}
       if(i<6){
         c.save();c.translate(x-d*.5,-53.1);c.rotate(pi);c.scale(.008,.008);
         c.textAlign='center';c.textBaseline='middle';c.font='bold 99px sans-serif';c.fillStyle=white;
@@ -178,9 +180,8 @@ function buildGrounds() {
   const screen=group(scene,0,fieldRise,0),green=0x34745f;
   const grid=new T.MeshStandardMaterial({color:0x285d49,alphaMap:netMask,side:T.DoubleSide,transparent:true,depthWrite:false});
   grid.forceSinglePass=true;
-  const left=returnX-.11,right=southApron.x-.11,screenZ=returnZ-.11;
-  const panels=[[bendSteps.x,bendSteps.north-.11],[left,bendSteps.north-.11],
-    [left,screenZ],[right,screenZ],[right,southApron.top]];
+  const right=southApron.x-.11,screenZ=returnZ-.11;
+  const panels=[[bendSteps.x,screenZ],[right,screenZ],[right,southApron.top]];
   for(let j=1;j<panels.length;j++){
     const [x,z]=panels[j-1],[X,Z]=panels[j];
     const L=Math.hypot(X-x,Z-z),n=Math.ceil(L/2.25),p=group(screen,x,0,z,-Math.atan2(Z-z,X-x));

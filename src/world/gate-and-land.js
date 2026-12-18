@@ -336,12 +336,12 @@ function land(){
   // Continue the yard paving to the retaining wall around the window bay.
   // Its south edge abuts the previous slab, with no second paving layer.
   const seam=-22.54-12.42/2;
-  floor(p,(returnX+southApron.x)/2,-.018,(returnZ+seam)/2,southApron.x-returnX,seam-returnZ,ash);
+  floor(p,(bendSteps.x+southApron.x)/2,-.018,(returnZ+seam)/2,southApron.x-bendSteps.x,seam-returnZ,ash);
   buildCourtTables(p);
   const sports=group(p,0,fieldRise,0);
   buildRearGate(sports);
   // The sports deck already carries pathTile. Stop the edging where the path widens.
-  const length=southApron.top-guardRoom.front,mid=southApron.top-length/2;
+  const length=southApron.edge-guardRoom.front,mid=southApron.edge-length/2;
   for(let x of [8.71,14.16])box(sports,x,.008,mid,.101,.018,length,0xb7aa93);
   floor(sports,33.445,.006,-89.19,27.17,7.87,slate);
   floor(sports,18.85,.006,-119,8.02,56.5,slate);

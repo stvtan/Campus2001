@@ -36,10 +36,10 @@
   const hits=ray.intersectObjects(items,false).filter(h=>h.object.visible&&Math.abs(h.distance-.04)<.00004);
   assert.equal(new Set(hits.map(h=>h.object)).size,1,'墙面缺失或重叠 '+[x,y,z])
  }
- const jambs=subset(originalMeshes,-3,-28.2,3.2,-25.7,0,3.65);
+ const jambs=subset(originalMeshes,-3,rowEdge-.16,3.2,rowEdge+2.34,0,3.65);
  for(const y of [.225,.73,.965,.993,1.29,2.32,3.18]){
-  for(const x of [2.755,2.79,2.85,2.9,2.93,2.956])faceOwner(jambs,x,y,-25.87);
-  faceOwner(jambs,-2.807,y,-28.04)
+  for(const x of [2.755,2.79,2.85,2.9,2.93,2.956])faceOwner(jambs,x,y,rowZ-3.77);
+  faceOwner(jambs,-2.807,y,rowEdge)
  }
  const strip=subset(originalMeshes,-28.1,-7.94,-11.8,-7.42,0,3.6);
  for(let i=0;i<128;i++){
@@ -61,15 +61,14 @@
   const hits=ray.intersectObjects(built,false).filter(h=>h.object.visible&&Math.abs(h.point.y-y)<.0001);
   assert.equal(new Set(hits.map(h=>h.object)).size,1,'踏面重复或缺失 '+[x,y,z])
  }
- const apron={x:14.85,z:southApron.top,east:false};
- for(const stair of [apron,...fieldAccess]){
-  const {run,count}=stair===apron?southApron:yardSteps;
+ for(const stair of fieldAccess){
+  const {run,count}=stair;
   const {x,z,half:w}=stair;
-  built=subset(saved,x-2.25,z-2.25,x+3.1,z+3.1,0,2);
+  built=subset(saved,x-3.2,z-3.2,x+3.2,z+3.2,0,2);
   for(let j=0;j<count;j++){
    const t=(j+.5)*run,y=fieldY(...yardPoint(stair,0,t));
    for(const u of [-.71,0,.71])oneSurface(...yardPoint(stair,u,t),y);
-   if(stair===apron)continue;
+
    // Survey both side pads and the ends of the strip. The old strip
    // crossed the underside of the pads on every tread.
    for(const s of [-1,1]){
@@ -86,11 +85,14 @@
  }
  faceOwner(built,-17,.51,yardEdge+.175,0,1);
  for(const x of [-12.7,-11.4])faceOwner(built,x,.51,bendSteps.north,0,1);
- for(const x of [-8,-5.5,-1])oneSurface(x,-29.34,-.018);
- built=subset(saved,3,-40,16,-28,-.02,3);
- for(const z of [-29.34,-32.4,-39.7]){
+ for(const x of [-8,-5.5,-1,1,2.94])for(const z of [-29.34,-28.5,-26.74])oneSurface(x,z,-.018);
+ built=subset(saved,3,-44,22,-28,-.02,3);
+ for(const z of [-29.34,-32.4,-36.49]){
   for(const x of [7.65,9.42,9.46])oneSurface(x,z,-.012)
  }
+ for(const x of [8.8,11.44,13.91])oneSurface(x,-39.7,fieldRise+.004);
+ for(const x of [18,19.5,21])oneSurface(x,-39.7,-.012);
+ faceOwner(built,18.2,.6,-43,0,1);faceOwner(built,11.44,.6,-36.8,0,1);
  oneSurface(6.63,-29.34,-.018);oneSurface(6.67,-29.34,-.012);
  // Include the upper terraces above the low court ray filter.
  built=subset(sportMeshes,-54,-115,-43,-61,1.3,6);
@@ -118,15 +120,15 @@
  built=subset(originalMeshes,-9,-29,6,-15,0,22);
  for(let f=1;f<=4;f++){
   const y=frontSurface(f);
-  const path=[[-1.36,-16.62],[-1.36,-26.71],[4.2,-26.71]];
+  const path=[[-1.36,-16.62],[-1.36,galleryZ],[4.2,galleryZ]];
   travel(f,path);travel(f,path.reverse());
   for(const [x,z] of path)footing(x,z,y);
   for(const dy of [.33,pupilSize.eye,pupilSize.height,2.01]){
-   clear([-1.36,y+dy,-16.62],[-1.36,y+dy,-26.71]);
-   clear([-1.36,y+dy,-26.71],[4.2,y+dy,-26.71])
+   clear([-1.36,y+dy,-16.62],[-1.36,y+dy,galleryZ]);
+   clear([-1.36,y+dy,galleryZ],[4.2,y+dy,galleryZ])
   }
   for(const z of rearCells)clear([-1.36,y+1.5,z],[-4.4,y+1.5,z]);
-  for(const [from,to] of [[[4.46,-24.35],[5.36,-24.35]],[[-4.5,-23.5],[-4.5,-22.5]]]){
+  for(const [from,to] of [[[4.46,-21.55],[5.36,-21.55]],[[-4.5,-20.7],[-4.5,-19.7]]]){
    ray.near=.001;ray.far=1;
    const a=new T.Vector3(from[0],y+1.96,from[1]),b=new T.Vector3(to[0],y+1.96,to[1]);
    ray.set(a,b.sub(a).normalize());

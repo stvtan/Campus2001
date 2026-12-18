@@ -1,6 +1,6 @@
 // The two floors share an outline, with the music room below the meeting room. Y is measured
 // from yard paving, not from the road surface in the Jixiang Road panoramas.
-const northBay={u:8.35,half:1.35,get left(){return this.u-this.half},get right(){return this.u+this.half}};
+const northBay={u:8.35+bendExtra,half:1.35,get left(){return this.u-this.half},get right(){return this.u+this.half}};
 const lecture={floor:frontSurface(1),base:.15,doorT:3.50,half:1.35,
  rise:.15,rows:6,front:7.16,pitch:1.04,aisle:.82};
 const stageAnchor=5.12;
@@ -310,7 +310,7 @@ function northWalk(x,z,f){
 }
 function centralBay(x,z){
  // Join the first-floor passage and the field gallery across the column line.
- return x> -2.4&&x<=2.85&&z>=-27.31&&z< -26.24
+ return x> -2.4&&x<=2.85&&z>=galleryZ-.60&&z<galleryZ+.47
 }
 function lectureHeight(x,z,f){
  if(!f&&centralBay(x,z))return .15;

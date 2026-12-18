@@ -246,7 +246,12 @@ shade(G,0,.015,11,15,10);
 }
 
 // Centre lines in metres, east positive X, south positive Z. Upper and lower courts.
-const backLine=[[-5.8,-22.1],[22.4,-22.1],[32.65,-27.7],[39.1,-37.4]];
+// The field frontage moves inward, keeping the courtyard wall and the
+// eastern stair fixed. The first turn slides along the existing diagonal.
+const fieldBay={x:-4.52,z:-22.69,r:2.969,shift:2.8};
+const rowZ=-22.1+fieldBay.shift, galleryZ=rowZ-4.61, rowEdge=rowZ-5.94;
+const bendRun=fieldBay.shift*10.25/5.6, bendExtra=Math.hypot(bendRun,fieldBay.shift);
+const backLine=[[-5.8,rowZ],[22.4-bendRun,rowZ],[32.65,-27.7],[39.1,-37.4]];
 const frontLine=[[-44,29],[-44,14.4],[-36.8033984,4.2203511],[-28,-2.05]];
 const foot=[];
 function wings(p){
@@ -260,18 +265,34 @@ function wings(p){
  const u=first?0:Math.tan((a-A[i-1])/2),v=last?Math.tan(tail-a)*(front?1:0):Math.tan((A[i+1]-a)/2);
  const q=group(p,x,0,z,-a);
  const field=kind===0,west=front&&first;
+ const part=field?pitchParts[i]:null,back=part?part.back:d;
  const slabMid=.041,slabDepth=.215;
  const bottom=slabMid+slabDepth/2,ceiling=H+slabMid-slabDepth/2;
  // The west wing ends on mitered planes. A rectangular blocker leaves
  // triangular gaps on the outside of both bends and at the bridge wall.
  foot.push({x,z,c:Math.cos(a),s:Math.sin(a),len:L,d,pass,front,first,last,
-            left:front?u:0,right:front?v:0});
- const run=(y,h,l,r,m,s=0,e=L)=>{
+            left:front?u:0,right:front?v:0,part});
+ const run=(y,h,l,r,m,s=0,e=L,cut=0)=>{
+ // The gallery and the rooms meet on different mitres. Split a slab
+ // at the classroom wall so both wings share the same three vertices.
+ if(field&&i<2&&l< -3.51&&r> -3.51){
+  run(y,h,l,-3.51,m,s,e,1);run(y,h,-3.51,r,m,s,e,-1);return
+ }
  let g=new T.BoxGeometry(e-s,h,r-l),pos=g.attributes.position;
  for(let j=0;j<pos.count;j++){
  let k=pos.getZ(j)+(l+r)/2,t=pos.getX(j)>0;
- pos.setXYZ(j,t?e-(e===L?v:0)*k:s+(s===0?u:0)*k,pos.getY(j)+y,k)}
+ pos.setXYZ(j,t?(e===L?part?part.hi(k):L-v*k:e):(s===0?part?part.lo(k):u*k:s),pos.getY(j)+y,k)}
  g.computeVertexNormals();
+ // Only hide end faces where two solids meet over the whole face.
+ // Keep the BoxGeometry vertices for face UVs and lightmap registration.
+ if(field&&i<2){
+  const join=h===slabDepth||r<=-d+.30;
+  const hidden=[join&&i===0&&e===L,join&&i===1&&s===0,false,false,cut===1,cut===-1];
+  if(hidden.some(Boolean)){
+   g.setIndex(Array.from(g.index.array).filter((_,k)=>!hidden[Math.floor(k/6)]));
+   g.clearGroups()
+  }
+ }
  const o=mesh(q,g,m);
  // The wall and lamp shadows of the previous classroom cross the new corridor.
  if(field&&i===1&&h===slabDepth&&y<8)o.userData.noBounce=true
@@ -286,13 +307,14 @@ function wings(p){
   // Continuous cuts above each pair of flights, including the second and sixth floors.
   run(y+slabMid,slabDepth,-d,farRise.start,ivory);
   run(y+slabMid,slabDepth,farRise.start,d,ivory,0,farRise.left);
- }else run(y+slabMid,slabDepth,-d,d,ivory);
+ }else run(y+slabMid,slabDepth,-d,back,ivory);
  if(field&&f>=1&&f<n){
    run(y+.514,1.06,-d-.02,-d+.17,ivory);
    run(y+1.066,.055,-d-.04,-d+.205,band);
    for(let h of [1.19,1.33])run(y+h,.04,-d+.016,-d+.07,railing);
    const a=u*(-d+.39),end=L-v*(-d+.39),N=Math.ceil((end-a)/3.98);
    for(let j=0;j<N;j++){
+    if(pass&&!j)continue; // The curved end enclosure already supports the slab.
     const t=a+(end-a)*j/N;
     box(q,t,y+1.84,-d+.435,.331,H,.35,ivory);
     for(let h of [0,.5])box(q,t+h*(end-a)/N,y+1.19,-d+.051,.041,.318,.05,railing);
@@ -300,11 +322,11 @@ function wings(p){
    }
    continue
  }
- if(f===n){run(y+(field?.511:.39),field?.934:.61,-d,-d+.25,ivory);run(y+.39,.61,d-.24,d,ivory);
- run(y+.174,.05,-d+.2,d-.2,grey);
- run(y+(field?1.001:.71),.082,-d-.04,-d+.29,band);run(y+.71,.082,d-.29,d+.04,band);
+ if(f===n){run(y+(field?.511:.39),field?.934:.61,-d,-d+.25,ivory);run(y+.39,.61,back-.24,back,ivory);
+ run(y+.174,.05,-d+.2,back-.2,grey);
+ run(y+(field?1.001:.71),.082,-d-.04,-d+.29,band);run(y+.71,.082,back-.29,back+.04,band);
  break}
- let l=-d+2.17,r=d-(front?2.17:.19),start=west?6.11:0;
+ let l=-d+2.17,r=back-(front?2.17:.19),start=west?6.11:0;
  // The room ends meet the returns, never extending behind their exposed faces.
  const room=(from,to=L,low=bottom,high=ceiling)=>run((high+low)/2,high-low,l,r,ivory,from,to);
 
@@ -322,21 +344,21 @@ function wings(p){
     const z=side>0?l:-d;
     for(const [low,high,half,m] of [[bottom,trim,.13,base],[trim,ceiling,.11,ivory]]){
      const edge=h+side*half;
-     box(q,h,(low+high)/2,(z+d)/2,2*half,high-low,d-z,m);
+     box(q,h,(low+high)/2,(z+back)/2,2*half,high-low,back-z,m);
      if(side>0)room(edge,L,low,high);
      else room(0,edge,low,high)
     }
     // The east lintel stops at the window wall so the gallery stays open.
     if(side>0)box(q,h,(3.23+ceiling)/2,(l-d)/2,.22,ceiling-3.23,d+l,ivory)
    }
-   for(let t of [-4,0,4]){box(q,5.8,3.51,t,5.6,.24,.35,band);box(q,5.8,3.35,t,1.24,.1,.27,0xf9eed8)}
+   for(let t of [-4,0,back-1.02]){box(q,5.8,3.51,t,5.6,.24,.35,band);box(q,5.8,3.35,t,1.24,.1,.27,0xf9eed8)}
  }else {
  run(y+1.866,3.56,l,r,ivory,start);
  run(y+1.855,3.43,l-.032,l-.01,stone,start);
  run(y+3.436,.44,-d+.04,-d+.35,ivory,start)
  }
  for(let s of [-1,1]){
- let outer=d*s,fac=s<0?l:r,rail=s<0||front;
+ let outer=s>0?back:-d,fac=s<0?l:r,rail=s<0||front;
  const eastGallery=front&&s>0,pitch=field&&s<0;
  if(west&&s<0){
   let a=6.04,b=L-v*outer,nn=Math.round((b-a)/3.85);
@@ -383,7 +405,7 @@ function wings(p){
   }
  }
  if(!rail&&!(field&&i===1&&!f)){run(y+.116,.288,outer-.093,outer+.093,band)}
- let a0=start+u*fac+.07,b0=L-v*fac-.07,count=Math.max(1,Math.round((b0-a0)/3.82)),w=(b0-a0)/count;
+ let a0=start+part.lo(fac)+.07,b0=part.hi(fac)-.07,count=Math.max(1,Math.round((b0-a0)/3.82)),w=(b0-a0)/count;
  for(let j=0;j<count;j++){
  let t=a0+(j+.5)*w;
  if(!f&&pass&&Math.abs(t-5.8)<3.8)continue;
@@ -452,7 +474,7 @@ function wings(p){
  // Field-end enclosure beside the toilets. No stair flight confirmed here.
  // Its north wall ends before the passage through the teaching block.
  {
-  const g=group(p,-5.52,0,-25.49),r=2.969,roof=H*6;
+  const g=group(p,fieldBay.x,0,fieldBay.z),r=fieldBay.r,roof=H*6;
   const rim=0xacb2b0,shadow=0x667576;
   box(g,-.477,H/2,3.44,4.984,H,6.88,ivory);
   box(g,-.477,H*5.5+.494,3.44,4.984,H+.988,6.88,ivory);
@@ -510,14 +532,20 @@ function wings(p){
    for(let z of [-3.91,0,3.91]){box(deck,-2.69,y+1.84,z,.39,3.68,.44,ivory);box(deck,-2.89,y+1.15,z,.039,.26,.04,steel)}
  }}
  for(let j of [-1,1]){box(deck,j*2.86,1.86,0,.34,3.69,.49,ivory);box(deck,j*2.86,.49,0,.4,.98,.51,redtile)}
- box(p,0,.017,-18,5.96,.056,21.22,slate);
+ // Stop the paving beneath the north wing, inside its outer face.
+ box(p,0,.017,(-7.39+galleryZ)/2,5.96,.056,-7.39-galleryZ,slate);
 }
 function wingsBlocked(x,z){
- if((x+5.52)**2+(z+25.49)**2<12.6||x>-8.78&&x<-3.25&&z>-25.62&&z<-18.32)return true;
+ const b=fieldBay;
+ if((x-b.x)**2+(z-b.z)**2<(b.r+.36)**2||x>b.x-b.r-.29&&x< -2.56&&z>b.z-.13&&z<b.z+6.88+.29)return true;
  for(const p of foot){
   if(p.pass&&Math.abs(x)<2.42)continue;
   const u=(x-p.x)*p.c+(z-p.z)*p.s,v=(z-p.z)*p.c-(x-p.x)*p.s;
-  if(u>p.left*v-.3&&u<p.len-p.right*v+.3&&Math.abs(v)<p.d+.28)return true
+  if(p.part){
+  if(v>=-p.d-.28&&v<p.part.back+.28&&u>p.part.lo(v)-.3&&u<p.part.hi(v)+.3)return true;
+  continue
+ }
+ if(u>p.left*v-.3&&u<p.len-p.right*v+.3&&Math.abs(v)<p.d+.28)return true
  }
  return false
 }

@@ -15,7 +15,7 @@ async page=>page.evaluate(()=>{
   [2,6,"passage"],[2,9,"east"],[7,11,"lab"],[8,9,"cross"],[2,11,"classdoor"],[3,0,"class"],[8,6,"bridge"],[7,7,"westwell"]]){
   const t=sideViews[i][j][1].slice();t[1]-=.20;t[4]-=.20;poses.push([n,t])
  }
- poses.push(["nine",[15.4,2.90,-44.45,14.68,.78,-41.65,61]]);
+ poses.push(["nine",[12.8,2.90,basketSteps.z,16.4,.78,basketSteps.z,61]]);
  const points={fore:[772,479],sunpatch:[51,350],long:[290,426],down:[798,396]};
  const ties={},motion={},stats=[];
  for(const [name,[x,y,z,a,b,c,f]] of poses){
@@ -39,10 +39,10 @@ async page=>page.evaluate(()=>{
    for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++)q.push(4*((Ht-1-v+i)*W+u+j));
    samples.push(q)
   }
-  if(name==="nine")for(let j=0;j<southApron.count;j++){
+  if(name==="nine")for(let j=0;j<basketSteps.count;j++){
    const q=[];
    for(let i=-32;i<=32;i++){
-    const v=new T.Vector3(14.85+i*.025,apronLevel(j),southApron.top+(j+.5)*southApron.run-.03).project(cam);
+    const v=new T.Vector3(basketSteps.x+(j+.5)*basketSteps.run-.03,fieldRise*(1-j/basketSteps.count),basketSteps.z+i*.025).project(cam);
     const u=Math.floor((1+v.x)*W/2),t=Math.floor((1+v.y)*Ht/2);
     if(u>=0&&u<W&&t>=0&&t<Ht)q.push(4*(u+t*W))
    }

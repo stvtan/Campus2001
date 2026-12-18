@@ -184,7 +184,7 @@ const checkPath=(path,f)=>{
  built=all
 };
 
-const outerRoute=[[-1.48,2.4],[-1.48,-26.71],[19,-26.71],
+const outerRoute=[[-1.48,2.4],[-1.48,galleryZ],pitchWorld(0,pitchParts[0].hi(-4.61),-4.61),
  pitchWorld(1,2.2,-4.64),fieldEnd];
 travel(1,outerRoute);travel(1,[...outerRoute].reverse());
 travel(1,hallPath);travel(1,[...hallPath].reverse());
@@ -243,7 +243,7 @@ for(let f=0;f<=5;f++){
  travel(f,path);travel(f,[...path].reverse());
  const h=eastFloor(f);
  for(const [x,z] of eastWalk)footing(x,z,h);
- if(f)assert.equal(free(-4.12,-26.74),false,'可穿过北排弧形端墙');
+ if(f)assert.equal(free(-4.12,galleryZ),false,'可穿过北排弧形端墙');
  for(const side of [-1,1]){
   const u=farRise.mid+side*.96;
   const A=pitchWorld(2,u,-4.72),B=pitchWorld(2,u,-1.73);
@@ -272,7 +272,7 @@ for(const [x,z] of [[8.63,-3.24],[10,-2.9]]){
  mode='walk';assert.equal(free(x,z),false);
  mode='hall';assert.equal(free(x,z),false)
 }
-const officeToCourt=[[-.5,2.15],[-.5,-15.45],[-.5,-24.4],[-.5,-26.67],[10,-26.67],[19,-26.67],pitchWorld(1,2.2,-4.64),...eastWalk];
+const officeToCourt=[[-.5,2.15],[-.5,-15.45],[-.5,galleryZ],[10,galleryZ],elbow(0,-4.61),pitchWorld(1,2.2,-4.64),...eastWalk];
 travel(0,officeToCourt);travel(0,[...officeToCourt].reverse());
 checkPath(officeToCourt,0);
 for(let f=1;f<=5;f++)checkPath([...(f===5?outerRoute.slice(1):outerRoute),...eastWalk.slice(1)],f);
@@ -343,13 +343,17 @@ for(const x of [10.25,11.44,13.8]){
 }
 travel(0,[...toRearGate].reverse());
 const axis=v=>pitchWorld(1,northBay.u,v);
-const approach=[axis(-25.4),axis(-14.23),axis(-10),axis(-5.08),cross,depart,under,corner,northDoor];
+const approach=[[11.44,-44],[11.44,-39.9],[19.5,-39.9],axis(-14.23),axis(-10),axis(-5.08),cross,depart,under,corner,northDoor];
 const all=[[-3.3,-54],[15,-54],...approach];
 travel(0,all);travel(0,[...all].reverse());
-for(let n=0;n<southApron.count;n++){
- const z=southApron.top+southApron.run*(n+.5),y=fieldRise*(1-n/southApron.count);
+// No shortcut over the balustrade beside the old, south-facing flight.
+for(let x=14.6;x<48.3;x+=.25)assert.ok(!free(x,-43));
+for(let x=6.8;x<14.3;x+=.25)assert.ok(!free(x,-36.8));
+for(let z=-43;z< -30;z+=.1)assert.ok(!free(6.65,z));
+for(let n=0;n<basketSteps.count;n++){
+ const x=basketSteps.x+basketSteps.run*(n+.5),y=fieldRise*(1-n/basketSteps.count);
  for(const delta of [-.14,0,.14]){
-  closeTo(fieldY(19,z+delta),y);footing(19,z+delta,y)
+  closeTo(fieldY(x+delta,-39.9),y);footing(x+delta,-39.9,y)
  }
 }
 for(let n=0;n<courtFlight.count;n++){
@@ -372,7 +376,7 @@ for(let j=0;j<courtFlight.westCount;j++){
  const u=courtFlight.west+(j+.5)*courtFlight.run,[x,z]=pitchWorld(0,u,-4.85);
  closeTo(lectureHeight(x,z,0),galleryTop(u));footing(x,z,galleryTop(u))
 }
-const sideTrip=[axis(-5.08),pitchWorld(1,2,-5.08),pitchWorld(0,25,-5.08),pitchWorld(0,10.8,-5.08)];
+const sideTrip=[axis(-5.08),pitchWorld(1,2,-5.08),elbow(0,-5.08),pitchWorld(0,10.8,-5.08)];
 travel(0,sideTrip);travel(0,[...sideTrip].reverse());
 const westFlight=[[-40.8,-26],[-40.8,-24],[-40.8,-20]];
 travel(0,westFlight);travel(0,[...westFlight].reverse());
@@ -380,28 +384,39 @@ for(let j=0;j<9;j++){
  const z=-23.8+.33*(j+.5);
  footing(-40.8,z,fieldY(-40.8,z))
 }
-// V48. There are two descents to the yard, both west of the rounded bay.
+// V49. There are two descents to the yard, both west of the rounded bay.
 // Follow the low passage rather than taking a shortcut through the school.
 {
  const b=bendSteps;
- assert.equal(fieldAccess.length,2);
- assert.ok(b.x<b.foot&&b.foot<returnX&&b.north> -28.9);
- const viaCorner=[[-.5,6],[-.5,-26],[-.5,-29.34],[-6.6,-29.34],[-8.4,-28.6],[-9.4,-25.98],[-17.25,-25.98],[-17.25,-35]];
+ assert.equal(fieldAccess.length,3);
+ closeTo(b.north,returnZ);closeTo(b.south,yardEdge);
+ closeTo(basketSteps.north,southApron.top);closeTo(basketSteps.south,southApron.edge);
+ closeTo(fieldBay.z-fieldBay.r-returnZ,4.341);
+ const gap=Math.hypot(fieldBay.x+16.55,fieldBay.z+88.9-trackBends.south)-fieldBay.r-trackBends.radius-4*trackBends.lane-.25;
+ closeTo(gap,7.628716,1e-5);
+ for(const v of [-5.94,-3.51,pitchParts[0].back]){
+  const w=v===pitchParts[0].back?pitchParts[1].back:v;
+  const [x,z]=pitchWorld(0,pitchParts[0].hi(v),v),[X,Z]=pitchWorld(1,pitchParts[1].lo(w),w);
+  closeTo(x,X);closeTo(z,Z)
+ }
+ closeTo(axis(-14.23)[0],22.905094);closeTo(axis(-14.23)[1],-38.591218);
+ assert.ok(b.x<b.foot&&b.foot<fieldBay.x-fieldBay.r);
+ const viaCorner=[[-.5,6],[-.5,b.z],[-17.25,b.z],[-17.25,-35]];
  const viaTables=[[-.5,6],[-.5,-9],[-10,-9],[-10,-19],[-11,-19],[-11,b.z],[-17.25,b.z],[-17.25,-34]];
  const viaWest=[[-17.25,-32],[-17.25,b.z],[-11,b.z],[-11,-18.95],[-40.8,-18.95],[-40.8,-29]];
- const lowWalk=[[-11,b.z],[-9.4,b.z],[-8.4,-28.6],[-6.6,-29.34],[7.65,-29.34],[7.65,-32.4],[14,-32.4],[14,-39.7]];
- const viaBasket=[...lowWalk,[14,-44.5]];
+ const lowWalk=[[-11,b.z],[7.65,b.z],[7.65,-32.4],[19.5,-32.4],[19.5,basketSteps.z]];
+ const viaBasket=[...lowWalk,[11.44,basketSteps.z],[11.44,-54],[-3.3,-54]];
  for(const path of [viaCorner,viaTables,viaWest,viaBasket]){
   travel(0,path);travel(0,path.slice().reverse())
  }
  // Independent east-west transects, from the low windows to the upper deck.
- for(const dz of [-1.42,0,.94]){
-  const path=[[-10.8,b.z+dz],[-17.12,b.z+dz]];
+ for(const stair of [b,basketSteps])for(const dz of [-2.34,0,1.78]){
+  const path=[[stair.foot+1.2,stair.z+dz],[stair.x-1.12,stair.z+dz]];
   travel(0,path);travel(0,path.reverse());
   for(let j=0;j<9;j++){
-   const t=b.x+.33*(j+.5),y=fieldRise*(9-j)/9;
-   closeTo(fieldY(t,b.z+dz),y);footing(t,b.z+dz,y);
-   assert.ok(!free(t,b.north)&&!free(t,yardEdge))
+   const t=stair.x+stair.run*(j+.5),y=fieldRise*(9-j)/9;
+   closeTo(fieldY(t,stair.z+dz),y);footing(t,stair.z+dz,y);
+   assert.ok(!free(t,stair.north)&&!free(t,stair.south))
   }
  }
  // The entire low path past the toilets and hall must work without
@@ -429,16 +444,15 @@ for(let j=0;j<9;j++){
   const clearGap=Math.abs(u+40.8)<1.16||u>b.foot+.31;
   assert.equal(free(u,-23.8),clearGap,'南侧挡墙通行不符 '+u)
  }
- for(let x=b.x+.1;x<returnX;x+=.1)assert.ok(!free(x,b.north));
- for(let z=returnZ;z<b.north;z+=.1)assert.ok(!free(returnX,z));
+ for(let x=b.x+.1;x<southApron.x;x+=.1)assert.ok(!free(x,b.north));
  for(const x of [-12.5,-11,-10.2]){
-  travel(0,[[x,-19],[x,-27.55]]);closeTo(pos.y,routeEye);
+  travel(0,[[x,-19],[x,-29.47]]);closeTo(pos.y,routeEye);
   move(0,-2);assert.ok(pos.z>b.north);closeTo(pos.y,routeEye);
  }
  for(const [name,[u,y,v]] of sideViews[4].slice(6)){
   assert.ok(free(u,v),'操场视点被挡 '+name);closeTo(y,routeEye+fieldY(u,v))
  }
- console.log('通过 · 内院新阶三线双向、门厅绕弧窗、低路通篮球场、两排球台间往返西阶、南侧仅两口、中廊旧口收齐')
+ console.log('通过 · 圆弧窗至跑道距离、两座东西向台阶三线双向、门厅绕弧窗、低路通篮球场、两排球台间往返西阶、南侧仅两口、中廊旧口收齐')
 }
 for(const [name,[x,y,z]] of sideViews[5]){
  assert.ok(free(x,z),'球场视点 '+name+' 被挡');

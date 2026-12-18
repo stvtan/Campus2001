@@ -105,12 +105,13 @@ function surfaceFinish(){
     `:''}
     float light4=vBake.x>0.0?texture2D(indirectMap,vBake).r:.886;
     ${m.userData.gravel?`
-     // The original L-shaped wall shadow crosses the new lower landing.
-     // Retain the rest of this shared paving chart, including the school edge.
-     if(pt4.y<0. && pt4.z< -22.8 && pt4.z> -29. && pt4.x> -14. && pt4.x< -8.6){
+     // The old terrace and field facade are still baked into the yard.
+     // Fade their footprint on the exposed low paving, retaining direct sun.
+     if(pt4.y<0. && pt4.z< -22.8 && pt4.z> -29. && pt4.x> -14. && pt4.x<8.4){
       float landing=smoothstep(-14.,-13.,pt4.x)*(1.-smoothstep(-9.5,-8.6,pt4.x))
-                   *smoothstep(-29.,-28.,pt4.z)*(1.-smoothstep(-23.6,-22.8,pt4.z));
-      light4=mix(light4,.886,landing);
+                   *(1.-smoothstep(-23.6,-22.8,pt4.z));
+      float walk=smoothstep(-10.,-9.,pt4.x)*(1.-smoothstep(-25.4,-24.6,pt4.z));
+      light4=mix(light4,.886,smoothstep(-29.,-28.55,pt4.z)*max(landing,walk));
      }
     `:''}
     // The V24 atlas still contains the deleted wing on two shared paving meshes.

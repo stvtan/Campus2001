@@ -29,7 +29,7 @@ function entryHeight(x,z){
   return high
  }
  if(z< -16.16&&z>=-17.22&&x>=-2.58&&x<=.86)return .60-.15*clamp(Math.floor((-16.16-z)/.338),0,3);
- if(x> -2.42&&x<2.42&&z< -16.16&&z>=-28.04)return .15;
+ if(x> -2.42&&x<2.42&&z< -16.16&&z>=rowEdge)return .15;
  if(x> -12&&x< -8&&z<1.25&&z>=-5.47)
   return high-(high-.15)*clamp(Math.floor((inner-z)/run),0,innerCount)/innerCount;
  if(x>=.86&&x<=5.05&&z>=-5.40&&z< -1.5)return .60;

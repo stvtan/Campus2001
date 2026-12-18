@@ -2,7 +2,7 @@
 // runs along the facade, v increases from the courts towards the folded link.
 // Only the outer flight is visible in the photograph. The two returns are estimates.
 const courtFlight={
- level:1.215,count:9,run:.31,edge:-5.94,left:6.16,right:3.37,
+ level:1.215,count:9,run:.31,edge:-5.94,left:6.16+bendExtra,right:3.37,
  descent:.74,inside:8,west:11.2,westCount:8,
  get foot(){return this.edge-this.count*this.run},
  get westTop(){return this.west+this.westCount*this.run}
