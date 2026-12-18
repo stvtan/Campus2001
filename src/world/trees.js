@@ -394,9 +394,15 @@ function flora(){
   for(let j=0;j<N;j++){let t=j/(N-1);bush(p,x+(x1-x)*t+.17*rand(),y+rand()*.08,z+(z1-z)*t+rand()*.18,r*(.76+rand()*.43))}
  }
  function bed(x1,x2,z1,z2){lifeBeds.push([x1-.2,x2+.2,z1-.2,z2+.2])}
- // Four elongated planters and the avenue between the gym and the track.
- for(let [a,b] of avenueBeds){
-   bed(6.95,8.35,a,b);
+ // Keep established tree spacing and the random sequence beyond this avenue.
+ // The solid beds are continuous past the north crossing, including both infills.
+ for(const [a,b] of avenueBeds)bed(6.95,8.35,a,b);
+ const avenueSeed=seed0;
+ plant(7.30,-140,5.52,1,.34,.85);
+ row(7.29,guardRoom.front+.8,7.29,-135.6,10,fieldRise+.59,.59);
+ row(7.29,-116.6,7.29,-113.4,4,fieldRise+.59,.59);
+ seed0=avenueSeed;
+ for(const [a,b] of [[-135,-117],[-113,avenueBeds[0][1]],...avenueBeds.slice(1)]){
    let n=Math.ceil((b-a)/6.95);
    for(let i=0;i<n;i++)plant(7.30,a+(i+.5)*(b-a)/n,5.1+rand()*1.49,i%3,.34,.91);
    row(7.29,a+.6,7.29,b-.6,Math.ceil((b-a)/1.09),fieldRise+.59,.59)
@@ -407,7 +413,7 @@ function flora(){
  bed(23,41,-47.5,-44.5);
  for(let x of [24.1,29.4,34.3,39.4])plant(x,-46,6.3+rand()*1.22,0,.34);
  row(23.46,-45.35,40.3,-45.35,24,fieldRise+.71,.81);
- for(let x of [-46,-38,-31,-23,-15,-8,2,10,19])plant(x,-149.93+rand()*.47,5.96+rand()*2.8,3);
+ for(let x of [-46,-38,-31,-23,-15,-8,.2,26,19])plant(x,-149.93+rand()*.47,5.96+rand()*2.8,3);
  for(let z of [-133,-116,-104,-69,-45])plant(-54.23,z,7.2+rand()*1.7,3);
  for(let x of [-49,-44.7,-35,-28,-21])plant(x,-27.62,4.88+rand()*1.5,0);
  for(let [x,z] of [[-31,-15],[-23,-14],[-12,-15],[30.58,-37],[29.92,-40.4],[46,-37],[46,-14],[46,-4],[45.9,1.1],[39,14],[30,19]])plant(x,z,6+rand()*1.4,1);

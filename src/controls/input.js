@@ -234,6 +234,7 @@ const preview=location.hash==='#canopy'?7:location.hash==='#sunpatch'?8:0;
 if(location.hash==='#flag')select(4,5);
 else if(location.hash==='#records')select(0,9);
 else if(location.hash==='#pingpong')select(1,20);
+else if(location.hash==='#backgate')select(5,9);
 else select(place,preview);
 draw();requestAnimationFrame(()=>{reveal();requestAnimationFrame(tick)})}
 catch(e){console.error(e);useStills()}

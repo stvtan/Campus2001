@@ -207,6 +207,79 @@ let count=Math.ceil(w/4);
 for(let i=0;i<=count;i++){let t=i*w/count-w/2;box(q,t,1.245,0,.43,2.49,.42,redtile);box(q,t,2.52,0,.52,.11,.5,0xc4bda5)}
 for(let y of [1.23,2.07,2.22])box(q,0,y,0,w,.037,.05,0x344547);
 for(let x=.1;x<w;x+=.176)box(q,x-w/2,1.677,0,.03,1.31,.03,0x364444)}
+// The north boundary is on the sports terrace. The small roof west of the
+// opening is visible in later views. Gate hardware and the interior are inferred.
+function buildRearGate(p){
+ const {left,right,pier,z}=rearGate,{west,east,front,back}=guardRoom;
+ const iron=0x365558,trim=0x56706b,stone=0xb5afa0,cream=0xe1decc;
+ for(const [a,b] of [[-54.75,west-.18],[right+pier+.18,49.14]])
+  fence(p,(a+b)/2,northFenceZ,b-a,0);
+ for(const x of [left,right]){
+  box(p,x,.25,z,2*pier+.06,.5,.8,slate);
+  box(p,x,1.64,z,2*pier,2.28,.74,ivory);
+  box(p,x,2.82,z,.8,.08,.8,iron);
+  box(p,x,2.94,z,.91,.16,.91,stone);
+  box(p,x,3.05,z,.72,.06,.72,cream)
+ }
+ const mid=(left+right)/2,w=mid-left-pier-.066;
+ box(p,mid,.012,z,right-left-2*pier,.024,.68,stone);
+ for(const s of [-1,1]){
+  const leaf=group(p,mid+s*(w/2+.016),0,z);
+  // Open ironwork above a solid kick plate. Separate frame, pickets and latch.
+  for(const x of [-w/2+.042,w/2-.042])box(leaf,x,1.16,0,.084,2.18,.103,iron);
+  for(const y of [.116,.67,1.82,2.18])box(leaf,0,y,0,w-.168,.079,.09,iron);
+  box(leaf,0,.393,0,w-.168,.475,.044,trim);
+  for(let j=1;j<14;j++){
+   const x=(j/14-.5)*(w-.168);
+   box(leaf,x,1.53,0,.032,1.65,.04,iron);
+   if(j%2)box(leaf,x,.396,.031,.034,.445,.025,iron)
+  }
+  for(const y of [.49,1.88])cyl(leaf,s*(w/2+.022),y,0,.058,.058,.24,iron,10);
+  box(leaf,-s*(w/2-.096),1.02,.061,.19,.2,.037,iron)
+ }
+ box(p,mid,1.035,z+.104,.55,.047,.047,stone);
+ box(p,mid+.13,.987,z+.128,.068,.12,.049,0xab8348);
+
+ const width=east-west,depth=front-back,room=group(p,(east+west)/2,0,(front+back)/2);
+ box(room,0,.05,0,width,.1,depth,slate);
+ box(room,0,1.54,-depth/2+.09,width,2.88,.18,ivory);
+ box(room,-width/2+.09,1.54,.09,.18,2.88,depth-.18,redtile);
+ box(room,0,3.08,0,width+.54,.2,depth+.48,cream);
+ box(room,0,3.23,0,width+.44,.10,depth+.38,redtile);
+ box(room,0,3.32,0,width+.61,.08,depth+.53,0xd1cfc0);
+ // Both windows look into one room. The solid wall returns stop at their reveals.
+ function windowWall(wall,a,b){
+  const x=(a+b)/2,span=b-a;
+  box(wall,x,.5,0,span,.8,.18,redtile);
+  box(wall,x,.945,0,span,.09,.32,stone);
+  box(wall,x,2.695,0,span,.57,.18,ivory);
+  for(const y of [1.026,2.06,2.374])box(wall,x,y,0,span,.072,.103,trim);
+  for(let j=0;j<=4;j++)box(wall,a+.031+j*(span-.062)/4,1.7,0,.062,1.42,.088,trim);
+  card(wall,x,1.70,0,span-.062,1.38,groundGlaze).castShadow=false
+ }
+ const south=group(room,0,0,depth/2-.09),side=group(room,width/2-.09,0,0,pi/2);
+ for(const [x,w] of [[-1.90,.28],[-.46,.26],[2.005,.43]])
+  box(south,x,1.54,0,w,2.88,.18,ivory);
+ windowWall(south,-.33,1.79);
+ windowWall(side,-depth/2+.18,depth/2-.62);
+ box(side,depth/2-.4,1.54,0,.44,2.88,.18,redtile);
+ box(south,-1.175,2.695,0,1.17,.57,.18,ivory);
+ box(south,-1.175,1.255,0,1.17,2.31,.097,iron);
+ box(south,-1.175,.635,.06,1.018,.93,.043,trim);
+ box(south,-1.175,1.742,.061,1.018,1.104,.033,0x35505a);
+ for(const y of [1.53,2.02])box(south,-1.175,y,.087,1.018,.04,.037,trim);
+ box(south,-.764,1.108,.116,.136,.045,.118,stone);
+ box(south,-1.175,.055,.31,1.34,.11,.44,slate);
+ label(south,-1.175,2.68,.102,.97,.33,'传达室','#23514d','#fff1c7');
+ // A wooden counter, logbook and enamel thermos behind the glass.
+ box(room,.73,.52,1.56,2.38,.84,.63,0x85513a);
+ box(room,.73,.98,1.56,2.5,.08,.76,0x66472f);
+ box(room,.46,1.044,1.55,.44,.046,.3,cream,-.26);
+ cyl(room,1.46,1.22,1.54,.1,.107,.4,0xab4232,12);
+ cyl(room,1.46,1.455,1.54,.066,.098,.07,stone,12);
+ box(room,.31,1.74,-depth/2+.21,1.84,1.15,.06,trim);
+ for(let i=0;i<4;i++)box(room,-.28+.399*i,1.71,-depth/2+.25,.32,.54,.012,cream)
+}
 // Centre and footprint also drive the ground cover and the walking boundary.
 const frontGardenBeds=[[-19,12.3,10,5],[5.8,14,3,3.5]];
 function land(){
@@ -249,7 +322,7 @@ function land(){
     box(p,xx,.24,29.01,.135,.48,.135,0x868378)
   }
   // School perimeter, with a clear entrance between the circular office and the sculpted wall.
-  span(-55,-151,49.4,-151);span(-55,-151,-55,44.35);span(49.38,-151,49.38,26.5);
+  span(-55,-151,-55,44.35);span(49.38,-151,49.38,26.5);
   span(-55,44.35,-16.4,30.84);span(-16.4,30.84,-13.48,23.82);
   span(13.47,24.48,24.3,26.5);span(24.3,26.5,49.38,26.5);
   // Main courtyard, stone path to the building, and north/south path beside the track.
@@ -262,8 +335,9 @@ function land(){
   floor(p,-21.93,-.018,-22.54,60.5,12.42,ash);
   buildCourtTables(p);
   const sports=group(p,0,fieldRise,0);
-  const length=southApron.top+147.53,mid=southApron.top-length/2;
-  floor(sports,11.44,.006,mid,5.64,length,pathTile);
+  buildRearGate(sports);
+  // The sports deck already carries pathTile. Stop the edging where the path widens.
+  const length=southApron.top-guardRoom.front,mid=southApron.top-length/2;
   for(let x of [8.71,14.16])box(sports,x,.008,mid,.101,.018,length,0xb7aa93);
   floor(sports,33.445,.006,-89.19,27.17,7.87,slate);
   floor(sports,18.85,.006,-119,8.02,56.5,slate);

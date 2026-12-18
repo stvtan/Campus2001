@@ -388,8 +388,10 @@ body.lectureView #sub button[aria-pressed]{color:#ffe1a6;border:1px solid #ffe1a
 #sitePlan{width:min(96vw,720px);padding:16px 18px;max-height:94dvh;background:#f9f7ef;color:#28473d}
 #sitePlan header{position:static;display:flex;align-items:center;justify-content:space-between;pointer-events:auto;text-shadow:none;color:inherit}
 #sitePlan h2{margin:0;font-size:18px}
+#siteSwitch{margin-left:auto;margin-right:6px;padding:0 12px;height:32px;border-radius:8px;background:#dfebe0;color:#235a50;font-size:14px}
 #siteClose{width:32px;height:32px;font-size:24px}
 #siteSvg{stroke:none;display:block;background:#f1ede1;border-radius:10px;width:100%;height:min(66dvh,76vw);margin:10px auto}
+#siteSvg.north{height:min(62dvh,112vw)}
 #sitePlan p{font-size:13px;margin:8px 0;color:#445d53}
 #siteStops{display:flex;flex-wrap:wrap;gap:5px}
 #siteStops button{flex:auto;background:#235a50;color:#fff7e0;font-size:13px;border-radius:7px;height:35px;padding:0 7px}

@@ -4,7 +4,11 @@ const fieldRise=1.42;
 const southApron={x:6.65,top:-43,right:22.8,run:.34,count:9,
  get bottom(){return this.top+this.count*this.run}};
 const fieldAccess=[[-40.8,-23.8,1.53],[0,-32.97,2.18]];
-const avenueBeds=[[-135,-117],[-113,-92],[-88,-56],[-52,-43]];
+// North is -Z. The booth completes the divider all the way to the perimeter.
+const northFenceZ=-150.66;
+const rearGate={left:9.31,right:15.11,z:-150.47,pier:.37};
+const guardRoom={west:4.50,east:rearGate.left-rearGate.pier,front:-146.5,back:-150.89};
+const avenueBeds=[[guardRoom.front,-92],[-88,-56],[-52,southApron.top]];
 function apronLevel(n){return fieldRise*(southApron.count-n)/southApron.count}
 function insideField(x,z){
  return x>=-54.8&&x<=49.4&&z>=-150.9&&z<=(x>southApron.x?southApron.top:x< -10?-23.8:Math.abs(x)<2.18?-32.97:-30)
@@ -22,6 +26,13 @@ function fieldY(x,z){
 function fieldStop(x,z){
  if(z> -20.35)return false;
  const a=southApron;
+ if(z<guardRoom.front+.3){
+  if(x>guardRoom.west-.3&&x<guardRoom.east+.3)return true;
+  const g=rearGate;
+  if(z<g.z+g.pier+.3&&[g.left,g.right].some(u=>Math.abs(x-u)<g.pier+.3))return true;
+  // Leave room for the camera at either the iron leaves or the fence piers.
+  if(z<(x>=g.left&&x<=g.right?g.z+.34:northFenceZ+.5))return true
+ }
  // The boards and raised beds sit between the two level playing surfaces.
  if(x>=6.71&&x<=8.64&&avenueBeds.some(([l,r])=>z>l-.30&&z<r+.30))return true;
  if(x>a.x+.36){

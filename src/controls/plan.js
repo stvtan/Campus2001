@@ -107,7 +107,8 @@ $('wingSvg').onclick=e=>{if(e.target.hasAttribute('data-k'))goWing(+e.target.dat
 
 // This diagram shares the model's X/Z coordinates (north up). The first-floor
 // court route is independent of the upper gallery and its floor selector.
-function showSiteRoute(){
+function showSiteRoute(north){
+ if(typeof north!=='boolean')north=place===5&&[1,2,3,9,10].includes(subIndex);
  clearMove();
  const a=southApron,c=courtFlight,at=v=>pitchWorld(1,northBay.u,v);
  const pts=path=>path.map(pair=>pair.join(',')).join(' ');
@@ -123,6 +124,47 @@ function showSiteRoute(){
   svg+='<text transform="translate('+x+' '+z+') rotate('+angle+')" text-anchor="middle" font-weight="600" fill="'+color+'" font-size="'+size+'">'+name+'</text>'
  };
  const rect=(x,z,X,Z,color)=>patch([[x,z],[X,z],[X,Z],[x,Z]],color);
+ const map=$('siteSvg'),dialog=$('sitePlan'),toggle=$('siteSwitch');
+ const title=north?'球场与后门':'教学楼与球场 · 首层';
+ $('siteTitle').textContent=title;
+ toggle.textContent=north?'看教学楼':'看后门';
+ toggle.onclick=()=>showSiteRoute(!north);
+ $('siteLegend').textContent=north?
+  '两场同高。过北口后，沿体育馆西侧直走到后门。传达室在门西，门的位置和通口宽度为估计。':
+  '蓝线从门厅经过办公室，右转沿外廊到东梯。绿线为同高路段，赭色为台阶路线，虚线为推定通道。';
+ map.classList.toggle('north',north);
+ map.setAttribute('viewBox',north?'-55 -161 108 135':'-52 -76 104 91');
+ map.setAttribute('aria-label',title+'。'+$('siteLegend').textContent);
+ if(north){
+  const g=rearGate,r=guardRoom;
+  svg+='<rect x="-40" y="-148" width="46" height="118" rx="23" fill="#cf8974"/>';
+  svg+='<rect x="-35" y="-143" width="36" height="108" rx="18" fill="#acd0ad"/>';
+  rect(-34,-123,-.5,-55,'#8bbd9a');
+  rect(24,-134,46,-96,'#d7ded9');
+  for(const x of [23.2,40]){
+   rect(x-7.5,-79.4,x+7.5,-51.4,'#abd1be');
+   for(const z of [-79.4,-57.4])rect(x-2.6,z,x+2.6,z+6,'#e7b19c')
+  }
+  rect(8.65,g.z,14.26,a.top,'#fffbef');
+  for(const [l,h] of avenueBeds)rect(6.95,l,8.35,h,'#698565');
+  for(const [x,X] of [[-54,g.left],[g.right,49]])stroke([[x,g.z],[X,g.z]],ink,.46);
+  rect(r.west,r.back,r.east,r.front,'#be7250');
+  stroke([[g.left,g.z],[g.right,g.z]],oak,1.15);
+  stroke([[11.44,a.top],[11.44,g.z+1.4]],teal,.94);
+  for(const z of [-54,-90]){
+   stroke([[-12,z],[19,z]],teal,.91);
+   text(-6,z-2,z===-54?'南口':'北口',3.9,teal)
+  }
+  for(const z of [-110,-143])stroke([[10,z+2],[11.44,z],[12.88,z+2]],teal,.76);
+  stroke([[-4,-155],[2,-155],[6.5,-149.5]],oak,.36);
+  text(-11,-154,'传达室',3.9,oak);text(12,-154,'后门',3.9,oak);
+  text(-47,-143,'↑ 北',3.5);text(-19,-84,'足球场',4.2);
+  text(31.6,-65,'篮球场',4.1);text(35,-114,'体育馆',4.1);
+  rect(a.x,a.top,a.right,a.bottom,'#e9dac1');
+  for(let i=1;i<a.count;i++)stroke([[a.x,a.top+i*a.run],[a.right,a.top+i*a.run]],oak,.14);
+  text(14.8,-35,'下阶 ↓',3.7,oak)
+ }else drawApproach();
+ function drawApproach(){
  const [sx,sz,halfStair]=fieldAccess[0];
  patch([[-47,-75],[5,-75],[5,-30],[-10,-30],[-10,sz],[-47,sz]],'#b3d2bd');
  rect(-39,-75,-4,-46,'#90c0a2');
@@ -204,12 +246,15 @@ function showSiteRoute(){
  for(const [x,z] of [[19,-54],at(-14.23),at(-3.77),...northPath]){
   svg+='<circle cx="'+x+'" cy="'+z+'" r=".76" fill="#fff" stroke="'+oak+'" stroke-width=".4"/>'
  }
- $('siteSvg').innerHTML=svg;
+ }
+ map.innerHTML=svg;
  const stops=$('siteStops');stops.replaceChildren();
- for(const [name,i,k] of [['两场之间',5,3],['下阶',5,4],['长阶',5,5],['东梯',2,9],['台阶顶',5,6],['廊下',8,7],['北门',8,8],['过道',1,10],['侧阶',1,9],['乒乓台',1,20],['前院',1,12]]){
+ const links=north?[['南口',5,3],['北口',5,10],['长廊',5,2],['后门',5,9],['球场',5,0],['下阶',5,4]]:
+  [['南口',5,3],['下阶',5,4],['长阶',5,5],['东梯',2,9],['台阶顶',5,6],['廊下',8,7],['阶梯教室北门',8,8],['过道',1,10],['侧阶',1,9],['乒乓台',1,20],['前院',1,12]];
+ for(const [name,i,k] of links){
   const b=document.createElement('button');b.textContent=name;
   b.onclick=()=>{$('sitePlan').close();jump(i,k,i===2?0:1)};stops.append(b)
  }
- $('sitePlan').showModal()
+ if(!dialog.open)dialog.showModal()
 }
 $('siteClose').onclick=()=>$('sitePlan').close();

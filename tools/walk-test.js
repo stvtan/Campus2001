@@ -297,7 +297,7 @@ console.log('通过 · V24 原有表面光照坐标匹配，已检查建筑网�
 
 // V28. Include the real beds, court equipment, walls and terrace meshes.
 const added=scene.children.length;
-buildGrounds();buildGym();flora();raiseField();actorStart=lifeBounds.length;
+buildGrounds();buildGym();flora();raiseField();people();
 scene.updateMatrixWorld(true);
 built=originalMeshes.filter(o=>o.visible);
 for(const g of scene.children.slice(added))g.traverse(o=>{
@@ -306,9 +306,9 @@ for(const g of scene.children.slice(added))g.traverse(o=>{
 const sportMeshes=built;
 built=built.filter(o=>{
  const b=new T.Box3().setFromObject(o);
- return b.max.y>=-.02&&b.min.y<4.2&&b.max.z>=-119&&b.min.z<-15
+ return b.max.y>=-.02&&b.min.y<4.2&&b.max.z>=-152&&b.min.z<-15
 });
-for(const z of [-54,-90,-115]){
+for(const z of [-54,-90]){
  const route=[[-3.3,z],[11,z],[z===-54?19:15,z]];
  travel(0,route);travel(0,[...route].reverse());
  for(const x of [-3.3,5,6.64,6.66,8.27,9.62,11.44,15]){
@@ -316,7 +316,32 @@ for(const z of [-54,-90,-115]){
  }
  for(const h of [.28,pupilSize.eye,pupilSize.height,1.68,2.01])clear([-3.3,fieldRise+h,z],[15,fieldRise+h,z])
 }
-for(const z of [-46,-60,-107])assert.equal(free(8.27,z),false);
+// Sweep the full divider including the old gym gap and both ends of the booth.
+for(let i=0;i<1074;i++){
+ const z=-43.05-i/10;
+ const opening=Math.abs(z+54)<1.7||Math.abs(z+90)<1.7;
+ assert.equal(free(7.65,z),opening,'操场东界通行不符 '+z)
+}
+for(const z of [-46,-60,-107,-115,-138,-146.45,-149]){
+ assert.equal(free(8.27,z),false);
+ assert.ok(trace([10,fieldRise+.19,z],[4,fieldRise+.19,z]),'缺少可见分隔 '+z)
+}
+const toRearGate=[[11.44,-44],[11.44,-90],[11.44,-149.9]];
+travel(0,toRearGate);
+move(0,-1);
+closeTo(pos.z,rearGate.z+.34,.11);
+assert.equal(free(11.44,rearGate.z+.1),false);
+for(const x of [3.3,17]){
+ assert.ok(free(x,northFenceZ+.8));
+ assert.equal(free(x,northFenceZ+.4),false)
+}
+for(const x of [rearGate.left,rearGate.right])assert.equal(free(x,rearGate.z+.5),false);
+assert.ok(trace([11.44,fieldRise+.39,-149.9],[11.44,fieldRise+.39,-151]));
+for(const z of [-44,-90,-115,-141,-149.9])footing(11.44,z,fieldRise);
+for(const x of [10.25,11.44,13.8]){
+ for(const y of [.28,pupilSize.eye,2.01])clear([x,fieldRise+y,-44],[x,fieldRise+y,-149.9])
+}
+travel(0,[...toRearGate].reverse());
 const axis=v=>pitchWorld(1,northBay.u,v);
 const approach=[axis(-25.4),axis(-14.23),axis(-10),axis(-5.08),cross,depart,under,corner,northDoor];
 const all=[[-3.3,-54],[15,-54],...approach];
@@ -359,4 +384,4 @@ for(const [name,[x,y,z]] of sideViews[5]){
  assert.ok(free(x,z),'球场视点 '+name+' 被挡');
  closeTo(y,1.68+(lectureHeight(x,z,0)??fieldY(x,z)))
 }
-console.log('通过 · 两场三个平层开口、篮球场下阶、楼前折阶、穿楼至北门、西侧下阶，双向通行与实际踏面');
+console.log('通过 · 两场两个平层通口、体育馆段封闭、后门与传达室、篮球场下阶、楼前折阶、穿楼至北门、西侧下阶，双向通行与实际踏面');

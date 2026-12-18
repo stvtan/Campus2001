@@ -43,7 +43,7 @@ function noticeWalk(){
  });
  let seq=0;
  const wood=westFin.walnut,iron=0x495754,cop=0x995c3d;
- for(let [a,b,n] of [[-88,-56,7],[-113,-92,5],[-52,-43,2]]){
+ for(let [a,b,n] of [[...avenueBeds[1],7],[-113,avenueBeds[0][1],5],[...avenueBeds[2],2]]){
   const l=b-a,w=l/n,q=group(scene,8.27,fieldRise,b,pi/2),put=(...t)=>box(q,...t);
   for(let j=0;j<=n;j++){
    const x=w*j;

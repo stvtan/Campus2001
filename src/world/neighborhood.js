@@ -467,7 +467,11 @@ function buildNeighborhood(){
   }
   for(let z=-143;z<25;z+=6.73)sapling(59+rnd()*1.4,z,5.3+rnd()*3.7);
   for(let z of [-102,-77,-49,-27,-1,24])for(let x=68;x<106;x+=8.2)sapling(x,z-2.24,4.9+rnd()*3);
-  for(let x=-133;x<43;x+=5.9)sapling(x,-151.87-rnd()*.5,4.5+rnd()*2.1);
+  // Keep the rear gate and the guard room roof clear of the street trees.
+  for(let x=-133;x<43;x+=5.9){
+    const u=x>guardRoom.west&&x<rearGate.right?(x<rearGate.left?4:17.6):x;
+    sapling(u,-151.87-rnd()*.5,4.5+rnd()*2.1)
+  }
   for(let x=-129;x<45;x+=8.27)sapling(x,-185.8,5.5+rnd()*2.7);
   for(let z=-190;z<68;z+=6.2){
     sapling(-145.2+4*rnd(),z,8+rnd()*4);
