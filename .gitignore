@@ -9,3 +9,6 @@ __pycache__/
 /references/audio/
 /references/*.html
 /private/
+
+/release/
+/tools/site/node_modules/

@@ -4,6 +4,10 @@
 
 **当前场景 V44**　[建筑变化](docs/CAMPUS.md) · [工程验收](docs/ENGINEERING.md#v44-文字旗面与重叠面) · [本机对照索引](docs/PREVIEWS.md)
 
+**Nostovia 在线测试版**　[打开校园](https://nostovia-d1gyd3gtq905d8f0a-1564403819.tcloudbaseapp.com/) · [构建与发布](DEPLOYMENT.md) · [运维](OPERATIONS.md) · [实测](PERFORMANCE.md) · [技术路线](PROJECT_VISION.md)
+
+在线版仅供小范围测试，从校门开始漫步。下文命令针对完整离线开发版。两种构建分开，推送 Git 不触发网站更新。
+
 ## 开始漫游
 
 已有本地预览时，双击 `dist/Campus2001.html`。从 GitHub 首次获取时，需要 Git、Python 3.9 以上和 Node.js 18 以上。构建使用 Python 标准库，无需 npm 安装或本地服务器。

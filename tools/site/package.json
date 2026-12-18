@@ -1,0 +1,10 @@
+{
+  "name": "nostovia-build",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Offline site packaging and browser verification, no runtime npm dependencies",
+  "dependencies": {
+    "playwright": "1.57.0",
+    "sharp": "0.34.5"
+  }
+}
