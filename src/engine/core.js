@@ -72,8 +72,11 @@ let pack=packets.get(k);pack.items.push([o,part,simple?m.color:white]);pack.nv+=
 }});
 const groups=localBatches(packets);
 for(let pack of groups){let {m,items,nv,ni,cast,rec}=pack,pos=new Float32Array(nv*3),norm=new Float32Array(nv*3),uv=new Float32Array(nv*2),col=m.vertexColors?new Float32Array(nv*3):null,idx=nv>65535?new Uint32Array(ni):new Uint16Array(ni),u=0,v=0;const a=new T.Vector3(),b=new T.Matrix3(),unlit=new Float32Array(nv*2);
-for(let [o,part,clr] of items){let g=o.geometry,A=g.attributes,P=A.position,N=A.normal,U=A.uv,C=A.color;b.getNormalMatrix(o.matrixWorld);if(o.userData.uvBounce)unlit.set(o.userData.uvBounce,u*2);
-for(let i=0;i<P.count;i++){let j=i+u;a.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld).toArray(pos,j*3);if(N)a.fromBufferAttribute(N,i).applyNormalMatrix(b).toArray(norm,j*3);if(U){uv[j*2]=U.getX(i);uv[j*2+1]=U.getY(i)}if(col){if(C)a.fromBufferAttribute(C,i).toArray(col,j*3);else if(m===ivory){
+const crown=foliage.includes(m)?new Uint8Array(nv*4):null;
+const contacts=items.some(([o])=>o.userData.contactUV)?new Uint16Array(nv*2):null;
+if(contacts){m.userData.court=true;m.defaultAttributeValues={courtUV:[0,0]}}
+for(let [o,part,clr] of items){let g=o.geometry,A=g.attributes,P=A.position,N=A.normal,U=A.uv,C=A.color;b.getNormalMatrix(o.matrixWorld);if(o.userData.uvBounce)unlit.set(o.userData.uvBounce,u*2);if(o.userData.contactUV)contacts.set(o.userData.contactUV,u*2);
+for(let i=0;i<P.count;i++){let j=i+u;a.fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld).toArray(pos,j*3);if(crown)crownExposure(crown,j,a,o);if(N)a.fromBufferAttribute(N,i).applyNormalMatrix(b).toArray(norm,j*3);if(U){uv[j*2]=U.getX(i);uv[j*2+1]=U.getY(i)}if(col){if(C)a.fromBufferAttribute(C,i).toArray(col,j*3);else if(m===ivory){
 let x=pos[j*3],y=pos[j*3+1],z=pos[j*3+2],t=z-arc(x),strength=1;
 if(x>-28.1&&x<12.3&&y<18.5){
 let dark=clamp((t-.14)/2.15,0,1)*clamp((2.65-t)*4,0,1);
@@ -85,7 +88,7 @@ if(norm[j*3+1]<-.55)strength*=.49;
 }col[j*3]=strength*.985;col[j*3+1]=strength;col[j*3+2]=Math.min(1,strength+.015)
 }else clr.toArray(col,j*3)}}
 for(let i=part.start;i<part.start+part.count;i++)idx[v++]=u+(g.index?g.index.getX(i):i);u+=P.count}
-let g=new T.BufferGeometry();for(let [name,buf,dim] of [['position',pos,3],['normal',norm,3],['bounceUV',unlit,2],['uv',uv,2],['color',col,3]])if(buf)g.setAttribute(name,new T.BufferAttribute(buf,dim));g.setIndex(new T.BufferAttribute(idx,1));tiledUV(g,m);let out=mesh(merged,g,m);out.userData.kid=items[0][0].userData.kid;out.userData.infill=items[0][0].userData.infill;if(out.userData.infill)out.visible=!crossingOpen;out.castShadow=cast&&m!==groundGlaze;out.receiveShadow=rec;selector+=ni/3}
+let g=new T.BufferGeometry();if(contacts)g.setAttribute('courtUV',new T.BufferAttribute(contacts,2,true));if(crown)g.setAttribute('crown',new T.BufferAttribute(crown,4,true));for(let [name,buf,dim] of [['position',pos,3],['normal',norm,3],['bounceUV',unlit,2],['uv',uv,2],['color',col,3]])if(buf)g.setAttribute(name,new T.BufferAttribute(buf,dim));g.setIndex(new T.BufferAttribute(idx,1));tiledUV(g,m);let out=mesh(merged,g,m);out.userData.kid=items[0][0].userData.kid;out.userData.infill=items[0][0].userData.infill;if(out.userData.infill)out.visible=!crossingOpen;out.castShadow=cast&&m!==groundGlaze;out.receiveShadow=rec;selector+=ni/3}
 scene.clear();scene.add(merged);for(let g of trash)g.dispose();caches.clear();console.log('Campus geometry',selector,'triangles',groups.length,'batches')
 }
 const shadeMap=paint(128,128,(c,w,h)=>{let g=c.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(29,24,17,.65)');g.addColorStop(.53,'rgba(36,30,26,.31)');g.addColorStop(1,'rgba(30,36,27,0)');c.fillStyle=g;c.fillRect(0,0,w,h)});

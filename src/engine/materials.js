@@ -52,7 +52,7 @@ function surfaceFinish(){
   const windowPane=m===groundGlaze||m.userData.window||paneMats.includes(m);
   const tile=m.userData.len&&!m.userData.gravel&&m!==classroomFinishes.boards;
   const wear=!(o.userData.kid||m.userData.plant||m.transparent||m.alphaTest);
-  let features=(windowPane?1:0)+(tile?2:0)+(wear?4:0)+(m.userData.gravel?8:0)+(m===groundGlaze?16:0)+(paneMats.includes(m)?32:0)+(o.userData.kid?64:0)+(m.userData.ridge?128:0);
+  let features=(windowPane?1:0)+(tile?2:0)+(wear?4:0)+(m.userData.gravel?8:0)+(m===groundGlaze?16:0)+(paneMats.includes(m)?32:0)+(o.userData.kid?64:0)+(m.userData.ridge?128:0)+(m.userData.court?256:0);
   if(tile&&m.roughness===.88)m.roughness=.69;
   m.customProgramCacheKey=()=>'courtyard'+features;
   m.onBeforeCompile=s=>{
@@ -86,6 +86,14 @@ function surfaceFinish(){
      float soil4=clamp((.081+bands4*.14+low4*.45)*(.46-rain4*1.55-gr4),0.0,.52)*(1.-absY4);
      float grain4=clamp(1.+gr4*.41+w4*.58+age4*.49-soil4,.48,1.42);
      diffuseColor.rgb *= mix(1.,grain4,mix(.72,.24,illustration))*mix(vec3(1.),vec3(1.01,.977,.931),clamp(-2.7*(age4+gr4),.0,1.));
+     ${m===ivory?`
+      // A small, warm return at the feet of the tiled walls; break up
+      // the repeated tile grid in broad patches using existing samples.
+      float kick4=1.-smoothstep(.14,1.65,mod(pt4.y+.05,3.68));
+      float coat=illustration*(1.-absY4);
+      diffuseColor.rgb*=1.+coat*(vec3(.097,.019,-.055)*kick4+
+                            clamp(.42*age4+.19*rain4-.17*soil4,-.18,.12));
+     `:''}
      ${m.userData.gravel?`
        float chip4=texture2D(roughPlaster,appUV*1.42).r-.365;
        diffuseColor.rgb*=mix(clamp(1.+.34*gr4+chip4*.27+.53*age4,.47,1.43),1.,illustration*.71);
@@ -205,6 +213,12 @@ function surfaceFinish(){
     vec3 hl4=max(outgoingLight-.68,vec3(0.));
     outgoingLight=min(outgoingLight,vec3(.68))+.345*(1.-exp(-hl4/.345));
     outgoingLight=pow(max(vec3(.00002),outgoingLight),vec3(1.052,1.051,1.044))*vec3(1.018,1.01,.996);
+    ${m.userData.court?`
+     if(illustration>.5&&vCourt.x>0.){
+       float contact=texture2D(courtShade,vCourt).r;
+       outgoingLight*=max(vec3(.27),1.-vec3(1.38,1.27,1.14)*contact);
+     }
+    `:''}
     #include <opaque_fragment>
    `).replace('#include <fog_fragment>',`
    #ifdef USE_FOG
@@ -217,6 +231,11 @@ function surfaceFinish(){
     gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,haze);
    #endif
    `)
+   if(m.userData.court){
+    s.uniforms.courtShade={value:contactMap};
+    s.vertexShader='attribute vec2 courtUV; varying vec2 vCourt;\n'+s.vertexShader.replace('vBake=bounceUV;', 'vBake=bounceUV; vCourt=courtUV;');
+    s.fragmentShader='uniform sampler2D courtShade; varying vec2 vCourt;\n'+s.fragmentShader
+   }
   };
  })
 }

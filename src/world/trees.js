@@ -46,10 +46,12 @@ const leafPlanes=new T.PlaneGeometry(1,1,2,2);
 }
 function tuft(p,x,y,z,r,n,h=1){
  let R=groveRand;
+ const spray={x,y,z,r,h:h*r,hue:(1+Math.sin(x+z*2.63+y*4.9))*.5};
  rand();
  for(let i=0;i<5;i++){
   let a=i*2.4+x+.45*R(),d=i===4?0:r*(.21+.37*R()),v=i===4?.42:-.2+.46*R();
   let o=mesh(p,leafPlanes,leaves(n),x+d*Math.sin(a),y+h*v*r,z+d*Math.cos(a));
+  o.userData.spray=spray;
   o.scale.set((1.77+R()*.35)*r,(1.77+R()*.33)*h*r,1.42*r);
   o.rotation.order='YXZ';o.rotation.y=a;o.rotation.x=i===4?-1.38:-.18-.58*R();o.rotation.z=1.42*R()-.71;
   if(i<4)rand()
@@ -82,6 +84,7 @@ function twig(p,x,y,z,X,Y,Z,d,D){
 }
 function tree(p,x,y,z,h,n=0,fan=1){
  const G=group(p,x,y,z),R=groveRand;
+ G.userData.crown={x,y:y+h*.676,z,r:h*fan*.344,h:h*.326,hue:.5+.4*Math.sin(32*x+3.42*z)};
  let L=h*.13,dx=h*(R()-.5)*.045,dz=h*(R()-.5)*.053;
  cyl(G,0,L/2,0,h*.021,h*.029,L,barkMap(true),11);
  twig(G,0,L-.04,0,dx,h*.39,dz,h*.021,h*.018);
@@ -96,7 +99,7 @@ function tree(p,x,y,z,h,n=0,fan=1){
   tuft(G,X,Y,Z,width,(i%4===0?1:n),.91/fan);
   let u=m-Z*.44,v=k+X*.46,t=g+(Y-g)*.7;
   twig(G,m,g,k,u,t,v,h*.0055,h*.0021);
-  let f=mesh(G,leafPlanes,leaves(n),u,t,v);f.scale.set(1.68*width,1.68*width,width);f.rotation.order='YXZ';f.rotation.set(-.39,a-.92,R()-.5)
+  let f=mesh(G,leafPlanes,leaves(n),u,t,v);f.userData.spray={x:u,y:t,z:v,r:width,h:width,hue:G.userData.crown.hue};f.scale.set(1.68*width,1.68*width,width);f.rotation.order='YXZ';f.rotation.set(-.39,a-.92,R()-.5)
  }
  shade(p,x,y+.016,z,h*.83,h*.71);
  shade(p,x,y+.017,z,1.44,1.27);

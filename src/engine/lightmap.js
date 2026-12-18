@@ -24,6 +24,35 @@ function originalSlots(bytes){
  }
  return slots
 }
+// Local, short-range occlusion in a second atlas. Do not reinterpret the
+// original daylight atlas when a surface was moved since its bake.
+let contactMap;
+function readCourtAtlas(bytes){
+ const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.byteLength);
+ const side=v.getUint16(0,true),count=v.getUint16(2,true),table=new Map();
+ if(4+16*count+side*side!==bytes.length)throw Error('Invalid contact atlas');
+ for(let i=0;i<count;i++){
+  const p=4+i*16;
+  table.set(v.getFloat64(p,true),[0,2,4,6].map(j=>v.getUint16(p+8+j,true)))
+ }
+ const format=renderer.capabilities.isWebGL2?T.RedFormat:T.LuminanceFormat;
+ contactMap=new T.DataTexture(bytes.subarray(4+16*count),side,side,format);
+ contactMap.minFilter=contactMap.magFilter=T.LinearFilter;
+ contactMap.needsUpdate=true;
+ return table
+}
+function mapContact(r,[x,y,W,H]){
+ const {o,i,j,k,l,cols,rows,idx}=r;
+ const uv=o.userData.contactUV??=new Uint16Array(o.geometry.attributes.position.count*2);
+ const scale=65535/contactMap.image.width;
+ function at(a,u,v){
+  uv[2*a]=Math.round(scale*(x+.5+(W-1)*u));
+  uv[2*a+1]=Math.round(scale*(y+.5+(H-1)*v))
+ }
+ if(idx){
+  for(let h=0;h<=rows;h++)for(let w=0;w<=cols;w++)at(i+h*(cols+1)+w,w/cols,h/rows)
+ }else{at(i,0,0);at(j,1,0);at(k,0,1);at(l,1,1)}
+}
 function unwrapDaylight(){
  const V=T.Vector3, slots=[], all=[], geom=new Map();
  scene.updateMatrixWorld(true);
@@ -58,7 +87,7 @@ function unwrapDaylight(){
    if(area<.6)s*=1.35;
    if(y>11&&area<.19)return;
    if(!data)data=o.userData.uvBounce=new Float32Array(A.count*2);
-   slots.push({i,j,k,l,cols,rows,idx,data,a,b,c,d,n,ux:u*s,vy:v*s,sn:serial++})
+   slots.push({o,i,j,k,l,cols,rows,idx,data,a,b,c,d,n,ux:u*s,vy:v*s,sn:serial++})
   }
   if(g.type==='BoxGeometry'||g.type==='PlaneGeometry'){
    let w=P.widthSegments,h=P.heightSegments,d=P.depthSegments;
@@ -67,6 +96,8 @@ function unwrapDaylight(){
    }
   }else face(0,1,3,2)
  });
+ if(typeof window.collectCourtAO==='function')window.collectCourtAO(slots,surfaceKey);
+ const detail=!offlineBake&&renderer&&window.campusMedia[38]?readCourtAtlas(window.campusMedia[38]):null;
  const atlas=offlineBake?null:originalSlots(window.campusMedia[36]);
  const corners=new Float32Array(15);
  if(offlineBake)for(let scale=1;;scale*=.935){
@@ -87,7 +118,9 @@ function unwrapDaylight(){
   if(atlas){
    r.a.toArray(corners,0);r.b.toArray(corners,3);r.c.toArray(corners,6);
    r.d.toArray(corners,9);r.n.toArray(corners,12);
-   let chart=atlas.get(surfaceKey(corners));
+   const id=surfaceKey(corners),block=detail?.get(id);
+   if(block&&!r.round)mapContact(r,block);
+   let chart=atlas.get(id);
    rot=!chart;
    if(rot){
     r.c.toArray(corners,3);r.b.toArray(corners,6);

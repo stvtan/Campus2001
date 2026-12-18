@@ -19,23 +19,49 @@ function paintAtmosphere(){
  sky.material.color.setHex(w.sky).multiplyScalar(w.gain)
 }
 
-// Saturated middle greens and broad groups of light keep distant foliage
-// legible without changing the silhouettes, alpha test or cast shadows.
+// All planes belonging to a bough share a smooth field in world space.
+// Bake exposure for the two sun directions and a sky term while merging the mesh.
+function crownExposure(data,i,p,o){
+ const c=o.userData.spray, tree=o.parent.userData.crown;
+ if(!c){data.set([100,100,127,113],i*4);return}
+ // Some hedges are nested under rotated, raised terrace groups.
+ const center=c.center??=new T.Vector3(c.x,c.y,c.z).applyMatrix4(o.parent.matrixWorld);
+ const u=(p.x-center.x)/c.r,v=(p.y-center.y)/c.h,w=(p.z-center.z)/c.r;
+ const a=tree?(p.x-tree.x)/tree.r:u;
+ const b=tree?(p.y-tree.y)/tree.h:v;
+ const d=tree?(p.z-tree.z)/tree.r:w;
+ const x=.50*a+.45*u, y=.58*b+.48*v, z=.50*d+.45*w;
+ const sky=.45+.28*y+.08*(a*a+d*d);
+ const saturation=tree?tree.hue:c.hue;
+ function byte(t){return Math.round(clamp(t,0,1)*255)}
+ data[i*4]=byte(.44+.50*(.447*x+.524*y+.726*z)+.25*(sky-.5));
+ data[i*4+1]=byte(.44+.53*(-.767*x+.435*y+.473*z)+.26*(sky-.5));
+ data[i*4+2]=byte(sky);
+ data[i*4+3]=byte(saturation*.57+c.hue*.43);
+}
 function paintCanopy(m){
- m.customProgramCacheKey=()=>'campusLeaves';
+ m.customProgramCacheKey=()=>'crown35';
  m.onBeforeCompile=s=>{
   s.uniforms.illustration=illustrated;s.uniforms.lightPeriod=shadeParams;
-  s.fragmentShader='uniform float illustration,lightPeriod;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+  s.vertexShader='attribute vec4 crown;varying vec4 vCrown;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCrown=crown;');
+  s.fragmentShader='uniform float illustration,lightPeriod;varying vec4 vCrown;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
    if(illustration>.5){
-    float sunlit=reflectedLight.directDiffuse.g/(.025+diffuseColor.g);
-    float leaf=saturate(.36*sunlit+outgoingLight.g*1.25+diffuseColor.g*.42);
-    vec3 shade=vec3(.008,.054,.065);
-    vec3 halfTone=vec3(.027,.196,.115);
-    vec3 top=lightPeriod==1.?vec3(.85,.52,.12):vec3(.47,.775,.165);
-    vec3 foliage=mix(shade,halfTone,smoothstep(.08,.26,leaf));
-    foliage=mix(foliage,vec3(.113,.405,.095),smoothstep(.24,.59,leaf));
-    foliage=mix(foliage,top,smoothstep(.66,.99,leaf));
-    outgoingLight=mix(outgoingLight,foliage,.65);
+    float openness=vCrown.z;
+    float sunlit=lightPeriod==1.?vCrown.y:vCrown.x;
+    float detail=clamp((diffuseColor.g-.155)*1.36,-.19,.29);
+    float daylight=lightPeriod==2.?.78*openness:mix(openness,sunlit,.82);
+    float t=daylight+detail*.75+.115*(vCrown.w-.54);
+    vec3 shade=vec3(.010,.052,.066);
+    vec3 mid=vec3(.036,.176,.111);
+    vec3 upper=vec3(.139,.381,.108);
+    vec3 tips=vec3(.55,.747,.208);
+    vec3 paint=mix(shade,mid,smoothstep(.11,.51,t));
+    paint=mix(paint,upper,smoothstep(.47,.76,t));
+    paint=mix(paint,tips,smoothstep(.75,1.08,t));
+    paint*=mix(vec3(.66,.95,1.32),vec3(1.27,1.02,.72),vCrown.w);
+    if(lightPeriod==1.)paint*=mix(vec3(.96,.58,.85),vec3(1.53,.82,.42),sunlit);
+    if(lightPeriod==2.)paint*=vec3(.78,.91,1.01);
+    outgoingLight=paint*(.94+detail*.42)+outgoingLight*.08;
    }
    #include <opaque_fragment>
   `)

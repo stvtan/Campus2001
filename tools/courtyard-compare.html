@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>前院光影对照 · 贵阳实验二中</title>
+<title>前院树影与外廊 · 贵阳实验二中</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;background:#f6f5ef;color:#153f46;font:14px system-ui,"PingFang SC",sans-serif}
@@ -24,16 +24,16 @@ button{font:inherit;color:#436368;cursor:pointer;border:1px solid transparent;ba
 button:hover{background:#dfe7e4}
 button[aria-pressed=true]{border-color:#478480;background:#deece7;color:#164b4c}
 footer{gap:12px;flex-wrap:wrap}footer span{color:#577477;font-size:13px}
-@media(max-width:780px){main{padding-top:16px}nav{width:100%;justify-content:space-between;gap:0}button{padding:6px .95vw;font-size:13px}b{left:8px;top:8px;font-size:11px;padding:5px 8px}b+b{right:8px}small{font-size:11px}a{font-size:13px;padding:9px 12px}}
+@media(max-width:780px){main{padding-top:16px}nav{width:100%;flex-wrap:wrap;justify-content:space-between;gap:0}button{padding:6px .95vw;font-size:13px}b{left:8px;top:8px;font-size:11px;padding:5px 8px}b+b{right:8px}small{font-size:11px}a{font-size:13px;padding:9px 12px}}
 </style>
 <main>
- <header><div><small>贵阳实验二中　·　宅吉校区　2001</small><h1>前院光影对照</h1></div><a href="Campus2001.html">进入漫游　↗</a></header>
+ <header><div><small>贵阳实验二中　·　宅吉校区　2001</small><h1>前院树影与外廊</h1></div><a href="Campus2001.html">漫游试样　↗</a></header>
  <figure>
-  <img id="right" src="yard34.jpg" alt="动画风格">
-  <img id="left" src="yard33.jpg" alt="原景">
-  <b>V33　原景</b><b>V34　动画</b>
+  <img id="right" src="tree35.jpg" alt="树影试样">
+  <img id="left" src="tree34.jpg" alt="V34">
+  <b>V34　原版</b><b>树影试样</b>
   <div id="divider"></div>
-  <input type="range" min="0" max="100" value="42" aria-label="原景显示比例">
+  <input type="range" min="0" max="100" value="42" aria-label="V34显示比例">
  </figure>
  <footer><nav aria-label="对照机位"></nav><span>拖动分界线，或按左右方向键对照</span></footer>
 </main>
@@ -43,19 +43,19 @@ const buttons=document.querySelector('nav'),labels=document.querySelectorAll('b'
 bar.oninput=()=>{
  frame.style.setProperty('--at',bar.value+'%');
  labels[0].hidden=bar.value<22;labels[1].hidden=bar.value>78;
- bar.setAttribute('aria-valuetext','原景 '+bar.value+'%');
+ bar.setAttribute('aria-valuetext','V34 '+bar.value+'%');
 };
-for(const [id,name] of Object.entries({yard:'前院',gate:'校门',gallery:'二楼外廊',window:'北窗',field:'操场',stairs:'西楼'})){
+for(const [id,name] of Object.entries({tree:'树下',yard:'前院',walkway:'教室门口',gallery:'外廊',gate:'校门',field:'操场'})){
  const btn=document.createElement('button');
- btn.textContent=name;btn.setAttribute('aria-pressed',id==='yard');
+ btn.textContent=name;btn.setAttribute('aria-pressed',id==='tree');
  btn.onclick=async()=>{
   const old=document.getElementById('left'),current=document.getElementById('right');
   for(const b of buttons.children)b.setAttribute('aria-pressed',b===btn);
-  const pair=[33,34].map(v=>{const img=new Image();img.src=id+v+'.jpg';return img});
+  const pair=[34,35].map(v=>{const img=new Image();img.src=id+v+'.jpg';return img});
   await Promise.all(pair.map(img=>img.decode()));
   if(btn.getAttribute('aria-pressed')!=='true')return;
   old.src=pair[0].src;current.src=pair[1].src;
-  old.alt=name+'原景';current.alt=name+'动画风格';
+  old.alt=name+'V34';current.alt=name+'树影试样';
  };
  buttons.append(btn)
 }

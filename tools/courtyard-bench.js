@@ -1,11 +1,11 @@
 // playwright-cli run-code --filename=tools/courtyard-bench.js
-// Start with the working dist/Campus2001.html open and V33 in dist/V33/.
+// Start with the working dist/Campus2001.html open and V34 in dist/V34/.
 async page=>{
- const root=page.url().replace(/(V3[34]\/)?Campus2001\.html.*$/,'');
+ const root=page.url().replace(/(V3[45]\/)?Campus2001\.html.*$/,'');
  const samples={};
  await page.setViewportSize({width:1920,height:1080});
  async function pass(version){
-  await page.goto(root+(version===33?'V33/':'')+'Campus2001.html');
+  await page.goto(root+(version===34?'V34/':'')+'Campus2001.html');
   await page.waitForSelector('html[data-ready="3d"]',{timeout:30000});
   await page.waitForTimeout(650);
   return page.evaluate(async version=>{
@@ -60,7 +60,7 @@ async page=>{
    }
   },version)
  }
- for(const ver of [33,34,34,33]){
+ for(const ver of [34,35,35,34]){
   const data=await pass(ver);
   (samples[ver]??=[]).push(data)
  }
