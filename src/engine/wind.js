@@ -119,15 +119,26 @@ const flagLight=`
  vec3 clothNormal=gl_FrontFacing?n4:-n4;
  float facingSky=clothNormal.y;
  float ridge=dot(clothNormal,vec3(.38,0.,-.925));
- float glint=smoothstep(-.26,.52,ridge+.68*facingSky);
- float lightEdge=smoothstep(-.36,.66,facing+.33*facingSky);
- float through=smoothstep(.07,.86,-facing)*(lightPeriod==2.?.11:.32);
+ float lightEdge=smoothstep(-.4,.72,facing+.26*facingSky);
+ float through=smoothstep(.08,.86,-facing)*(lightPeriod==2.?.10:.26);
  vec3 pigment=diffuseColor.rgb;
- vec3 textile=outgoingLight*.57+pigment*(.23+through)*vec3(1.,.81,.65);
- vec3 shade=mix(vec3(.66,.72,1.),vec3(1.11,1.07,.95),lightEdge);
- float folds=.74+.39*glint+.145*facingSky;
- vec3 painted=textile*shade*folds+vec3(.012,.009,.023)*(1.-lightEdge*glint);
- outgoingLight=mix(textile,painted,illustration);
+ vec3 textile=outgoingLight*.57+pigment*(.20+through)*vec3(1.,.78,.61);
+ // Broad folds and scattered skylight affect the print and ground together.
+ float fold=smoothstep(-.08,.56,ridge+.86*facingSky);
+ float grazing=1.-abs(dot(normal,normalize(vViewPosition)));
+ float farCloth=smoothstep(10.,57.,length(vViewPosition));
+ vec3 bounce=lightPeriod==1.?vec3(1.,.64,.45):vec3(.62,.80,1.);
+ vec3 painted=textile*mix(vec3(.68,.70,.94),vec3(1.05,1.01,.95),lightEdge);
+ painted*=.72+.42*fold+.17*facingSky;
+ painted+=bounce*(.026+.041*grazing*grazing+.014*fold);
+ vec3 fibre=mix(textile+.021*bounce,painted,illustration);
+ outgoingLight=mix(fibre,bounce*.42,.18*farCloth);
+`;
+
+// Soften the pigment at the projected texel footprint, including at glancing
+// angles. This keeps the cloth opaque and requires just one material sample.
+const flagPrint=`
+ diffuseColor*=texture2D(map,vMapUv,.56+.61*smoothstep(13.,53.,length(vViewPosition)));
 `;
 
 // While moving the scene already draws. At rest test actual visible flag

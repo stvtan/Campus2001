@@ -69,9 +69,9 @@ function experimental(q,j,run,L,u,v){
  label(g,2.194,3.026,1.015,3.36,.392,'好好学习　天天向上','#f6edd9','#a23624',pi/2);
  let blackTx=paint(1050,320,(c,w,h)=>{
   c.fillStyle='#21463e';c.fillRect(0,0,w,h);c.textAlign='center';
-  c.fillStyle='#fcf9da';c.font='42px KaiTi,serif';
+  c.fillStyle='#fcf9da';c.font='42px '+schoolType.kai;
   c.fillText(['化学实验基本操作','计算机基础　　键盘练习','欢 迎 同 学 们'][j-3],w/2,78);
-  c.fillStyle='#e8e8d7';c.font='32px KaiTi,serif';
+  c.fillStyle='#e8e8d7';c.font='32px '+schoolType.kai;
   c.fillText(['一　认识常用仪器　　　　　二　记录实验现象','左手基本键　　　　右手基本键','校园读书交流会'][j-3],w/2,171);
   if(j===4)c.fillText('A   S   D   F　　　　　J   K   L   ；',w/2,248);
   if(j===3)c.fillText('日期　　　实验名称　　　观察记录　　　结论',w/2,250);

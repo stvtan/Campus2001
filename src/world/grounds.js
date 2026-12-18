@@ -292,7 +292,7 @@ function buildGrounds() {
   cyl(stands,x,11.46,z,.081,.081,.065,metal);
   mesh(stands,new T.SphereGeometry(.107,12,8),metal,x,11.56,z);
   rod(stands,x+.093,.95,z,x+.08,11.45,z,.009,chalk,4);
-  const fc=canvas(768,512);fc.fillStyle='#db241e';fc.fillRect(0,0,768,512);
+  const fc=canvas(768,512);fc.fillStyle='#c53732';fc.fillRect(0,0,768,512);
   // Narrow turned hems and reinforced hoist, baked into the same canvas.
   fc.fillStyle='#860e1042';fc.fillRect(0,0,12,512);
   fc.strokeStyle='#8c121349';fc.lineWidth=2;fc.strokeRect(10,5,752,502);
@@ -305,9 +305,13 @@ function buildGrounds() {
       const ang=dir+TAU*j*2/5,R=sx===5?3:1;
       fc.lineTo(sx+R*Math.cos(ang),sy+R*Math.sin(ang))
     }
-    fc.closePath();fc.fillStyle='#ffde42';fc.fill('nonzero')
+    fc.closePath();fc.fillStyle='#edc160';fc.fill('nonzero')
   }
+  // Dye variation is fixed to the cloth UVs. It must travel with the fabric.
+  const savedState=state;
+  grain(fc,32,.085);grain(fc,3,.047);state=savedState;
   const flag=pigment(fc,{side:T.DoubleSide});
+  flag.map.anisotropy=2;
   flag.userData.flag=true;
   // The sun shadow atlas is static. Only the fixed mast casts into it.
   cloth(stands,48,24,1,1,flag,(u,v)=>[x+.078,11.34-v*1.78,z-u*2.67]).castShadow=false;

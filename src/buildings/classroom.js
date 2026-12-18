@@ -6,7 +6,7 @@ function chalkBoard(front){
  c.fillStyle='#234039';c.fillRect(0,0,W,H);
  for(let i=0;i<680;i++){c.fillStyle='rgba(230,250,244,.013)';c.beginPath();c.ellipse(rand()*W,rand()*H,30+rand()*137,2+rand()*21,rand()-.5,0,tw);c.fill()}
  function chalk(s,x,y,sz=37,h='#f7fae9'){
- c.font=sz+'px "STKaiti","KaiTi","Noto Serif CJK SC",serif';c.fillStyle=h;
+ c.font=sz+'px '+schoolType.kai;c.fillStyle=h;
  for(let l of s){c.save();c.translate(x,y+rand()*4-2);c.rotate(.067*rand()-.033);c.fillText(l,0,0);c.restore();x+=c.measureText(l).width+sz*.045}}
  function line(x,y,X,Y,col='#ebeede'){c.strokeStyle=col;c.lineWidth=3;c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.stroke()}
  if(front){
@@ -132,7 +132,7 @@ const text=paint(768,512,(c,w,h)=>{
   c.fillStyle='#'+covers[i].toString(16);c.fillRect(-128,-128,256,256);
   c.fillStyle='#2537426b';c.fillRect(-122,-128,3,256);
   c.fillStyle='#eff0d0';c.fillRect(-75,-86,156,64);
-  c.textAlign='center';c.fillStyle='#283238';c.font='bold 34px "KaiTi","STKaiti",serif';
+  c.textAlign='center';c.fillStyle='#283238';c.font='bold 34px '+schoolType.kai;
   c.fillText(['作业本','数 学','语 文','练习簿','历 史','英 语'][i],4,-42);
   c.strokeStyle='#f6eaca';c.lineWidth=2;
   for(let j of [41,63,85]){c.beginPath();c.moveTo(-44,j);c.lineTo(54,j);c.stroke()}

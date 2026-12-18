@@ -162,8 +162,8 @@ function buildFoyer(p){
   const z=forecourt.inner-i*forecourt.run,t=high-(high-.15)*i/forecourt.innerCount;
   tread(-12,-8,z-forecourt.run,z,t,t-.15,true)
  }
- // Low parapet along the raised section.
- b(-1.75,-1.62,-5.46,1.25,.822,.772,0xd3cfc2);
+ // The parapet starts on the raised landing, clear of its exposed stone edge.
+ b(-1.75,-1.62,-5.46,1.25,(high+1.195)/2,1.195-high,0xd3cfc2);
  b(-1.77,-1.60,-5.46,1.25,1.22,.05,base);
  for(let j=0;j<7;j++)cyl(p,-1.68,1.46,1.19-1.08*j,.023,.023,.46,iron,10);
  for(let y of [1.38,1.63])rod(p,-1.68,y,1.21,-1.68,y,-5.34,.033,iron);
@@ -197,16 +197,19 @@ function buildFoyer(p){
  tree(p,6.35,.02,8.52,4.94,0,1.03);
  for(let x of [5.82,6.51,7.01])bush(p,x,.36,8.72,.55);
  // Corridor wall on the far side of the left branch.
- b(-3.065,-2.861,-5.46,1.237,1.84,3.57,shell);
- b(-2.874,-2.835,-5.46,1.252,1.01,1.36,moss);
- b(-2.857,-2.814,-5.46,1.262,1.691,.047,iron);
- b(-2.857,-2.811,-4.31,1.252,.659,.115,base);
+ // The floor and the adjacent classroom plinth meet at -2.95. Neither
+ // continues up into the end of this wall beside the office steps.
+ b(-3.065,-2.861,-5.46,1.237,(high+3.625)/2,3.625-high,shell);
+ // Keep the three return mouldings between the plinth and the top rail.
+ b(-2.861,-2.835,-5.46,1.237,1.192,.951,moss);
+ b(-2.861,-2.814,-5.46,1.237,1.691,.047,iron);
+ b(-2.861,-2.811,-5.46,1.237,.65825,.1165,base);
  const notice=(x,y,z,angle,title,w)=>{
   const q=group(p,x,y,z,angle);
   box(q,0,0,0,w,1.127,.083,wood);box(q,0,0,.04,w-.105,1.04,.05,0x345351);
   const ink=['#635d55','#6f6359','#595752'];
   let t=paint(768,330,(c,W,D)=>{
-   c.fillStyle='#345351';c.fillRect(0,0,W,D);c.textAlign='center';c.font='bold 32px serif';
+   c.fillStyle='#345351';c.fillRect(0,0,W,D);c.textAlign='center';c.font='bold 32px '+schoolType.song;
    c.fillStyle='#fae7bc';c.fillText(title,W/2,46);
    for(let i=0;i<4;i++){
     let x=25+i*183;c.fillStyle=['#eee4cd','#faf5dd','#eadfcb','#e6e7dc'][i];
@@ -312,8 +315,8 @@ function buildTowerStairs(p){
  const a=-5.276,b=-2.513,mid=-3.90,st=3.70,ed=6.40,dep=.27;
  // Only the west portion of the tower contains the folded flights.
  // The adjacent blue-glass bays form a lit return corridor on the upper storeys.
- slab(a,b,3.69,7.414,frontSurface(0),frontSurface(0),stone);
- slab(a,mid+.012,3.714,6.422,2.022,1.469,moss);
+ slab(a,b,forecourt.edge,7.414,frontSurface(0),frontSurface(0),stone);
+ slab(a,mid+.012,3.714,6.422,2.022,2.022-frontSurface(0),moss);
  slab(a,mid+.005,3.718,3.796,2.209,.117,trim);
  box(p,-4.56,1.324,3.696,1.13,1.412,.053,0x4a544b);
  box(p,-4.56,1.318,3.66,1.03,1.316,.036,0x59766b);

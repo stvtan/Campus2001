@@ -2,6 +2,12 @@
 
 从 [V24 通道定位图](../references/plans/Campus2001-v24-Plan.png)、[手绘平面](../references/plans/1000016969.webp) 和 [实景与复原对照册](../references/贵阳实验二中_实景与复原对照.html) 开始。对照册含五幅生成的校景推想及分年代实景，保留了原图链接。内嵌图片可离线查看，外链的可用性未逐项验证。
 
+## V44 金仓路与校门
+
+- [金仓路斜碑近景](https://mapsv0.bdimg.com/?qt=pr3d&fovy=12&quality=100&panoid=09008200011612081548537742C&heading=29&pitch=-4&width=980&height=402)与[浮雕近景](https://mapsv0.bdimg.com/?qt=pr3d&fovy=27&quality=100&panoid=09008200011612081548537742C&heading=49&pitch=9&width=785&height=720)来自百度街景同一机位，场景编号日期为 2016 年 12 月 8 日，从街道朝校门看。结合[2020 年校门报道照片](https://www.sohu.com/a/431463048_503442)与[贵州广播电视台刊登的正面照](https://www.gzstv.com/a/7781f3e18cb14c9ba0cdc8a0a12f2a78)，碑上为方正的印刷字，竖笔较重，左有方印。依字形近似，印章只取轮廓与笔画关系。浮雕按[中段近景](https://mapsv0.bdimg.com/?qt=pr3d&fovy=26&quality=100&panoid=09008200011612081548537742C&heading=38&pitch=7&width=804&height=670)分两行，突出「好」「乐」，两侧小字对照完整句和校名补足。无法据此确认 2001 年字模或雕刻细部。
+- 同街段朝商铺看的[2015 年文具店](https://mapsv0.bdimg.com/?qt=pr3d&fovy=72&quality=100&panoid=09008200011510210305049045X&heading=142&pitch=1&width=870&height=470)和[2016 年粉店](https://mapsv0.bdimg.com/?qt=pr3d&fovy=67&quality=100&panoid=09008200011612081548537742C&heading=178&pitch=0&width=870&height=470)可见红底白字、深底黄字、横招和小竖牌。借用配色与排字习惯。音像店兼售光碟和磁带据校友补充，招牌内容与陈列为推想。
+- 观察[双子驿站远景](https://zeldawiki.wiki/wiki/Dueling_Peaks_Stable)和[游戏实机画面](https://note.com/m_o_t_w/n/n1c79f0afbf91)中高处布料和屋顶在远景的相对反差。仅作视觉参照，没有引入游戏图案或资产。旗面用项目自己的材质模拟，未推断原作具体算法。
+
 ## V43 球台与航拍
 
 - 校友回忆通常有四张，东西向、两排两列，比 V42 更靠西、更靠操场。采用这组相对关系，保留通往西阶的路。见[本机三种摆法与八期卫星图](../reviews/V43/Tables.html)。

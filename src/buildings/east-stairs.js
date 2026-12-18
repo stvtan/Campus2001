@@ -21,7 +21,7 @@ function buildEastStair(q){
  const run=r.length,end=r.end,back=5.74,depth=back-end,halfZ=(end+back)/2;
  // The front landing is part of the gallery. The return looks through the
  // end window at the half-storey instead of into another classroom wall.
- beam(0,(-3.77+r.start)/2,4.14,3.77+r.start,.14,eastFloor(0),stone);
+ beam(0,(-3.76+r.start)/2,4.14,3.76+r.start,.14,eastFloor(0),stone);
  beam(-2.07,1.01,.16,9.62,.14,6*H,lime);
  beam(0,back,4.18,.22,.14,(eastFloor(0)+eastFloor(1))/2,ivory);
  for(let f=0;f<=r.top;f++){
@@ -46,7 +46,7 @@ function buildEastStair(q){
   if(f===r.top)break;
   const Y=eastFloor(f+1),mid=(y+Y)/2,n=eastSteps(f),runStep=run/n;
   const next=f===r.top-1?6*H-.071:(Y+eastFloor(f+2))/2-.21;
-  beam(0,halfZ,4.126,depth,mid-.208,mid,stone);
+  beam(0,halfZ-.055,4.126,depth-.11,mid-.208,mid,stone);
   b(0,next-.053,halfZ,1.47,.082,.216,light);
   const sill=mid+.94,lintel=mid+2.59;
   beam(0,back,4.18,.22,mid,sill,ivory);

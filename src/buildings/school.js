@@ -314,7 +314,7 @@ function wings(p){
  // End the east jamb at the room face. The field-side gallery crosses its end.
  for(const h of [2.99,8.61]){
   const z=h>5?l:-d;
-  box(q,h,1.89,(z+d)/2,.22,3.6,d-z,ivory);
+  box(q,h,2.3325,(z+d)/2,.22,2.715,d-z,ivory);
   box(q,h,.52,(z+d)/2,.26,.91,d-z,base)
  }
  box(q,8.61,3.44,(l-d)/2,.22,.42,d+l,ivory)
@@ -452,7 +452,7 @@ function wings(p){
    mesh(g,geo,m,0,y,0)
   };
   // The curved windows sit behind the tiled sill and head rather than on a cylinder.
-  quadrant(r-.171,roof/2,roof,shadow,true);
+  quadrant(r-.171,roof/2,roof,shadow);
   function slit(x,z,y,rot,w,h){
    const m=group(g,x,y,z,rot);
    box(m,0,0,.018,w+.075,h+.078,.034,shadow);

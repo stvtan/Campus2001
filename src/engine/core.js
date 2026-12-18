@@ -16,7 +16,36 @@ function paint(w,h,draw){let c=document.createElement('canvas');c.width=w;c.heig
 function mapped(map,options={}){return new T.MeshStandardMaterial({map,roughness:.88,...options})}
 function card(p,x,y,z,w,h,m,a=0){let o=mesh(p,new T.PlaneGeometry(w,h),m,x,y,z);o.rotation.y=a;return o}
 function floor(p,x,y,z,w,d,m){let o=card(p,x,y,z,w,d,m);o.rotation.x=-pi/2;o.castShadow=false;return o}
-function label(p,x,y,z,w,h,str,bg,fg,a=0,v=false){let ww=v?160:960,hh=v?1536:Math.round(h/w*960),tx=paint(ww,hh,(c,W,H)=>{c.fillStyle=bg;c.fillRect(0,0,W,H);c.fillStyle=fg;c.textAlign='center';c.textBaseline='middle';c.font='bold '+Math.floor(v?W*.78:Math.min(H*.71,W/(str.length+1)))+'px "STKaiti","KaiTi","Noto Serif CJK SC",serif';if(v)Array.from(str).forEach((t,i)=>c.fillText(t,W/2,H*(i+1)/(str.length+1)));else c.fillText(str,W/2,H*.525)});return card(p,x,y,z,w,h,mapped(tx),a)}
+// Lettering painted into the scene. Keep UI fonts and the user's OS separate.
+const schoolType={
+ song:'"Songti SC","STSong","SimSun","Noto Serif CJK SC","Source Han Serif SC",serif',
+ kai:'"STKaiti","Kaiti SC","KaiTi","FangSong","Noto Serif CJK SC",serif',
+ hei:'"PingFang SC","Microsoft YaHei","Noto Sans CJK SC",sans-serif'
+};
+function label(p,x,y,z,w,h,str,bg,fg,a=0,v=false){
+ const ww=v?160:Math.min(960,Math.max(256,Math.round(w*600))),hh=v?1536:Math.round(h/w*ww);
+ const tx=paint(ww,hh,(c,W,H)=>{
+  const enamel=parseInt(bg.slice(1,3),16)<128,face=enamel?schoolType.song:schoolType.kai;
+  c.fillStyle=bg;c.fillRect(0,0,W,H);
+  const glaze=c.createLinearGradient(0,0,0,H);
+  glaze.addColorStop(0,'#fffae725');glaze.addColorStop(.48,'#c8c8ab08');glaze.addColorStop(1,'#100f1c24');
+  c.fillStyle=glaze;c.fillRect(0,0,W,H);
+  const pad=Math.min(H,W)*.062;
+  c.lineWidth=pad*.19;c.strokeStyle=fg;c.globalAlpha=enamel?.55:.28;
+  c.strokeRect(pad,pad,W-2*pad,H-2*pad);c.globalAlpha=1;
+  c.textAlign='center';c.textBaseline='middle';c.fillStyle=fg;
+  // Size against the actual advances, including narrow digits and arrows.
+  const phrase=str.trim().replace(/ +/g,' ');
+  c.font='bold 100px '+face;
+  const size=v?W*.71:Math.min(H*.65,(W-pad*4)*100/Math.max(1,c.measureText(phrase).width));
+  c.font='bold '+size+'px '+face;
+  if(v)Array.from(phrase).forEach((t,i)=>c.fillText(t,W/2,H*(i+1)/(phrase.length+1)));
+  else c.fillText(phrase,W/2,H*.52,W-pad*4)
+ });
+ const sign=card(p,x,y,z,w,h,mapped(tx),a);
+ sign.castShadow=false;
+ return sign
+}
 function noise(c,w,h,n){let im=c.getImageData(0,0,w,h),q=im.data;for(let i=0;i<q.length;i+=4){let d=n*(rand()-.5);q[i]+=d;q[i+1]+=d;q[i+2]+=d}c.putImageData(im,0,0)}
 function brick(bg,ln,cols,rows,len,jitter=8,offset=false){let t=paint(512,512,(c,w,h)=>{c.fillStyle=bg;c.fillRect(0,0,w,h);let bw=w/cols,bh=h/rows;
 if(cols>1)for(let j=0;j<rows;j++)for(let i=-1;i<cols;i++){let xx=(i+(offset?(j%2)*.5:0))*bw,yy=j*bh;c.fillStyle=rand()<.52?'rgba(47,30,19,'+rand()*.06+')':'rgba(248,245,226,'+rand()*.14+')';c.fillRect(xx,yy,bw,bh);c.strokeStyle=ln;c.lineWidth=.95;c.strokeRect(xx,yy,bw,bh)}noise(c,w,h,jitter)});t.wrapS=t.wrapT=T.RepeatWrapping;let m=mapped(t);m.userData.len=len;return m}

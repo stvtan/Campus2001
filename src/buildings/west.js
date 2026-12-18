@@ -38,7 +38,7 @@ function westSection(q,i,L,u,v,run){
   const stone=brick('#879698','#5f7176',7,14,3.24,44,true);
   stone.bumpMap=stone.map;stone.bumpScale=.008;
   const chalk=paint(1152,408,(c,W,T)=>{
-   c.fillStyle='#24433e';c.fillRect(0,0,W,T);c.font='35px "KaiTi",serif';
+   c.fillStyle='#24433e';c.fillRect(0,0,W,T);c.font='35px '+schoolType.kai;
    c.fillStyle='#fff3be';c.fillText('一次函数的图象',78,66);
    c.strokeStyle='#e8ddac';c.lineWidth=2;
    const l=(a,b,x,y)=>{c.beginPath();c.moveTo(a,b);c.lineTo(x,y);c.stroke()};
@@ -186,8 +186,8 @@ function westWell(g,j){
  for(let n=0;n<2;n++)b(.05,.02+n*H/2,0,.171,.063,4.65,alloy);
  if(!j){
   for(let x of [.288,1.978,3.694]){
-   b(x,1.747,5.483,.487,3.50,.612,ivory);
-   b(x,.706,5.483,.502,1.418,.628,0xae9888);
+   b(x,2.456,5.483,.487,2.082,.612,ivory);
+   b(x,.77675,5.483,.502,1.2765,.628,0xae9888);
    b(x,.069,5.483,.517,.139,.647,0x776c60)
   }
   b(1.965,3.083,5.479,3.93,.832,.616,ivory);

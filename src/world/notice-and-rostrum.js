@@ -14,7 +14,7 @@ function noticeWalk(){
     c.fillStyle=['#203b34','#273d3c','#243837'][i%3];c.fillRect(0,0,w,h);
     c.lineWidth=2;c.strokeStyle=ink[i];c.strokeRect(14,13,w-28,h-26);
     function text(str,x,y,n,col,step=n+1){
-     c.font='bold '+n+'px KaiTi,STKaiti,"Noto Serif CJK SC",serif';c.fillStyle=col;
+     c.font='bold '+n+'px '+schoolType.kai;c.fillStyle=col;
      for(let ch of str){c.save();c.translate(x,y+rand()*3);c.rotate((rand()-.5)*.105);c.fillText(ch,0,0);c.restore();x+=step}
     }
     text(title,480-title.length*34,90,62,ink[i],69);
@@ -61,12 +61,13 @@ function noticeWalk(){
   }
   for(let j=0;j<n;j++){
    const x=w*(j+.5),r=w-.28;
-   put(x,1.402,0,r,1.578,.098,wood);
+   // Keep the backing between its two printed faces, even from across the field.
+   put(x,1.402,0,r,1.578,.072,wood);
    for(let yy of [.665,2.14])put(x,yy,.066,r,.065,.07,cop);
    put(x,.638,.116,r+.032,.046,.147,0xafa294);
    card(q,x,1.402,.052,r-.12,1.408,panels[seq%6]);
    card(q,x,1.402,-.052,r-.12,1.408,panels[(seq+3)%6],pi);
-   for(let k of [-1,1])put(x+k*(r/2-.032),1.403,.069,.064,1.495,.069,cop);
+   for(let k of [-1,1])put(x+k*(r/2-.032),1.403,.069,.064,1.404,.069,cop);
    seq++
   }
  }

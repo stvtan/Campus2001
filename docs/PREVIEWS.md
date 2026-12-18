@@ -2,6 +2,7 @@
 
 这些链接指向项目根目录下的 `reviews/`。它保留比较图、实景校勘和视频，在 GitHub 或全新克隆中不可用。各对照页的「进入当前漫游」链接指向工作版，V35 单独保留当时的试样。要体验任一旧版，按 [README](../README.md#版本管理) 用版本号构建。
 
+- V44 [校门、音像店、国旗与门厅同机位对照](../reviews/V44/Compare.html)可并排比较 V43 与 V44。「跑动回放」可逐帧查看从办公室跑到前院的 90 帧画面。另见[浮雕与斜碑](../reviews/V44/corner44.jpg)、[门厅弧窗](../reviews/V44/window44.jpg)与[检查方法](ENGINEERING.md#v44-文字旗面与重叠面)。
 - V43 [内院球台、同机位航拍与八期卫星图](../reviews/V43/Tables.html)可切换旧版一排、回忆四张和航拍疑似两张。漫游选「教学楼 → 乒乓台」查看[东西向两排两列](../reviews/V43/court.jpg)。见[位置依据](SOURCES.md#v43-球台与航拍)和[通行测试](ENGINEERING.md#v43-内院四张球台)。
 - V42 [约 21 秒实机录像](../reviews/campus-v42.mp4)先看三种天气中的旗面，再到[对街音像店](../reviews/records-v42.jpg)和[内院四张球台](../reviews/court-v42.jpg)。见[资料与不确定处](SOURCES.md#v42-金仓路街铺和内院球台)和[测试记录](ENGINEERING.md#v42-国旗街铺和球台)。
 - V41 选「操场 → 国旗」观察风起风落。查看[晴日、夕照和阴天的 17 秒实机录像](../reviews/flag-v41.mp4)与[风力和性能测试](ENGINEERING.md#v41-操场的风)。

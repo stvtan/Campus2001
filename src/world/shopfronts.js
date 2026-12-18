@@ -1,5 +1,5 @@
 // Facing out through the gate, east (+X) is on the left. Only the direction
-// and the type of the cassette shop are remembered. Names here describe trades.
+// and the type of the music shop are remembered. Names here describe trades.
 const gateShops=[
  {x:-24.2,z:58.78,angle:Math.PI+Math.atan(.35),width:27.43,depth:12.31,tone:4,bays:[3,6,5,7,6,1,4]},
  {x:2.26,z:49.54,angle:Math.PI+Math.atan(.35),width:28.4,depth:12.31,tone:0,bays:[0,4,8,7,1,3,2]},
@@ -21,13 +21,13 @@ function storefrontFree(x,z){
 function streetAtlas(){
  const R=summerRandom(200110),ink='#2d3941',paper='#ffedbc';
  const names=['文 具 店','小 卖 部','复印打字','粉 面 馆','书  店','理 发 店','','米  皮','音  像'];
- const paintwork=['#a04233','#277577','#235074','#aa4b32','#286663','#874444','#737d75','#9f3727','#135761'];
+ const paintwork=['#9b302d','#24736c','#234772','#502d23','#e2cda6','#7c3b38','#737d75','#4d3023','#21434b'];
  const colours=['#ebc478','#db6842','#9286a2','#487887','#7f9d94','#e6d2a2','#b54a36','#3e5763','#9ab2b3'];
  const pick=()=>colours[Math.floor(R()*colours.length)];
  const atlas=paint(2048,2048,(c,W,H)=>{
   const rect=(x,y,w,h,b)=>{c.fillStyle=b;c.fillRect(x,y,w,h)};
   function disc(x,y,r,b){c.fillStyle=b;c.beginPath();c.arc(x,y,r,0,tw);c.fill()}
-  function text(x,y,s,n,b=paper,font='"STKaiti","KaiTi","Noto Serif CJK SC",serif'){
+  function text(x,y,s,n,b=paper,font=schoolType.kai){
    c.font='bold '+n+'px '+font;c.textAlign='center';c.textBaseline='middle';c.fillStyle=b;c.fillText(s,x,y)
   }
   function grad(x,y,w,h,a,b){
@@ -107,23 +107,58 @@ function streetAtlas(){
     for(const x of [4,162,342,496])rect(x,10,9,312,'#80624b')
    }
    grad(0,0,512,320,'#1d1f2790','#15243251');grad(0,0,512,95,'#0c121bce','#21171600');
-   // The lettering deliberately avoids invented proper names or street numbers.
+   // Enamel, painted timber and backlit acrylic seen along Jincang Road.
+   // These are generic trades, not a claim about shop names or addresses.
    c.translate(0,324);
-   rect(0,0,512,124,paintwork[i]);grad(0,0,512,124,'#fff3b620','#31162436');
-   for(const y of [7,114])rect(7,y,498,3,'#e1c693');
-   for(const x of [7,502])rect(x,7,3,110,'#e1c693');
-   if(i===8){
-    rect(48,30,98,65,paper);tape(52,34,90,57,'#da7c40');
-    for(let j=0;j<3;j++)rect(394,46+11*j,71,5,j===1?paper:'#d48245')
-   }
-   const font=i===1||i===2||i===4?'"Songti SC","STSong",serif':undefined;
-   c.save();c.translate(i===8?272:255,0);c.scale(.78,1);
-   text(3,68,names[i],85,'#211822b3',font);
-   text(0,64,names[i],85,paper,font);c.restore();
+   const dark=i===3||i===7||i===8;
+   rect(0,0,512,124,paintwork[i]);
+   if(dark)for(let j=0;j<12;j++)rect(0,j*11,512,1,'#0d101345');
+   grad(0,0,512,124,'#fff3b616','#31162436');
+   if(i===1||i===4){
+    c.strokeStyle='#dec690';c.lineWidth=3;c.strokeRect(9,8,494,108)
+   }else if(dark){
+    for(const y of [3,115])rect(0,y,512,6,'#cfbda4')
+   }else if(i===0||i===2)rect(0,113,512,5,'#ecd3aa');
+   const face=i===0||i===2||i===5?schoolType.hei:i===3||i===7?schoolType.kai:schoolType.song;
+   const enamel=i===7?'#ffd25e':i===4?'#254449':'#f7edda';
+   c.save();c.translate(256,60);c.scale(.69,1);
+   const glyphs=Array.from(names[i].replace(/\s/g,''));
+   const step=i===8?127:109;
+   glyphs.forEach((ch,j)=>{
+    const x=(j-(glyphs.length-1)*.5)*step,n=i===8?83:i===2?75:80;
+    text(x+3,5,ch,n,'#25191d9c',face);text(x,0,ch,n,enamel,face)
+   });
+   c.restore();
    for(let j=0;j<85;j++)rect(512*R(),124*R(),5*R(),1+R()*2,'#ddcb973d');
    grad(0,0,512,19,'#16121566','#261c1300');
    c.restore()
   }
+  // Square jewel cases in a spare area of the atlas. Break up the rows with
+  // exposed silver discs and printed inserts, keeping the cassette sleeves narrow.
+  function compactDisc(x,y,r,label){
+   disc(x,y,r+2,'#131c25');disc(x,y,r,'#bdbfbd');
+   const bands=['#fbeabe','#afd8dd','#aca6b6','#738a9e','#bbc8d1','#fff8df','#e3aca9','#9eb9bb'];
+   for(let j=0;j<16;j++){
+    c.beginPath();c.moveTo(x,y);c.arc(x,y,r-.8,j*pi/8,(j+1.02)*pi/8);c.fillStyle=bands[j%8];c.fill()
+   }
+   disc(x,y,r*.46,label);disc(x,y,r*.249,'#cbd3d0');disc(x,y,r*.147,'#26313a');
+   c.lineWidth=1;c.strokeStyle='#f9f2eaa8';c.beginPath();c.arc(x,y,r*.92,0,tw);c.stroke()
+  }
+  for(let j=0;j<4;j++)for(let i=0;i<10;i++){
+   const x=521+i*116,y=904+j*108;
+   rect(x,y,115,107,'#1d2931');rect(x+2,y+1,111,104,'#a8a693');
+   rect(x+4,y+3,107,100,'#27303a');
+   if((3*i+j)%5<2)compactDisc(x+59,y+53,46,pick());
+   else{
+    cover(x+10,y+5,98,96,(i*7+j*4)%9);
+    rect(x+17,y+10,29+i%3*13,4,paper);
+    rect(x+17,y+17,24,2,paper)
+   }
+   for(let k=0;k<3;k++)rect(x+4+2*k,y+3,1,100,'#ffffff69');
+   rect(x+3,y+2,107,2,'#fffeecd6')
+  }
+  rect(1690,913,316,309,'#293039');
+  compactDisc(1848,1067,143,'#8d3b2a');
   // Album cases, cassette counter and advertising prints occupy the remaining slots.
   for(let j=0;j<6;j++){
    for(let i=0;i<10;i++)cover(515+i*51,1347+j*77,49,74,Math.floor(9*R()));
@@ -150,10 +185,10 @@ function streetAtlas(){
   for(let i=0;i<90;i++)rect(1557+i*5.2,1360,1,i%5?8:18,'#cac193');
   rect(1779,1356,5,29,'#e94c26');tape(1735,1477,114,79,'#64675d');
   for(let i=0;i<4;i++)disc(1751+28*i,1420,10,'#b0ac9c');
-  for(let i=0;i<5;i++){
+  for(let i=1;i<5;i++){
    rect(1536+i*102,1640,100,164,['#dcb375','#963a24','#294a56','#702b2a','#efce8b'][i]);
-   text(1586+i*102,1688,['磁','文','书','粉','冷'][i],48,i===0||i===4?ink:paper);
-   text(1586+i*102,1754,['带','具','刊','面','饮'][i],48,i===0||i===4?ink:paper)
+   text(1586+i*102,1688,['','文','书','粉','冷'][i],48,i===4?ink:paper);
+   text(1586+i*102,1754,['','具','刊','面','饮'][i],48,i===4?ink:paper)
   }
   // Front covers of the bookshop and the stationer's exercise books.
   for(let j=0;j<2;j++){
@@ -211,7 +246,7 @@ function buildShop(p,w,id,print){
  }
  if(id!==6){
   B(0,2.614,1.018,w-.027,.622,.268,frame);
-  P(0,2.615,1.155,w-.108,.573,ax+3,ay+327,506,118);
+  P(0,2.615,1.164,w-.108,.573,ax+3,ay+327,506,118);
   B(0,2.918,1.102,w-.032,.046,.243,0xd3c7a7);
   B(0,2.235,1.103,inside,.116,.187,0x606960);
   for(let j=0;j<4;j++)B(0,2.174-j*.029,1.092,inside-.032,.026,.083,0x9a9b88);
@@ -249,24 +284,26 @@ function buildShop(p,w,id,print){
  }
  if(music){
   cabinet(-.35,inside-.8,0x554437);
-  // Two stepped racks of upright cassette cases and an angled table display.
+  // Narrow cassette sleeves, square CD cases and an angled counter display.
   for(let j=0;j<2;j++){
    const x=j?-.66:-1.38;
    B(x,1.459,.527,.699,1.05,.312,wood);
    for(let k=0;k<6;k++){
     const row=(k+j*3)%6;
-    P(x,1.035+k*.168,.689,.651,.152,515,1347+row*77,507,74).rotation.x=-.115
+    if(j)P(x,1.035+k*.168,.705,.651,.15,521+116*(k%3*3),904+(row%4)*108,464,108).rotation.x=-.115;
+    else P(x,1.035+k*.168,.705,.651,.152,515,1347+row*77,507,74).rotation.x=-.115
    }
    for(let i=0;i<=6;i++)B(x,.95+i*.168,.706,.702,.016,.092,trim)
   }
   for(let j=0;j<2;j++){
    const x=-1.04+1.26*j;
    B(x,.542,1.101,1.2,.56,.035,0x293936);
-   P(x,.554,1.121,1.151,.474,1026,1348,500,149);
-   B(x,.465,1.132,1.151,.014,.024,trim);B(x,.624,1.132,1.151,.014,.024,trim);
+   if(j)P(x,.554,1.127,1.151,.474,521,904,812,324);
+   else P(x,.554,1.127,1.151,.474,1026,1348,500,149);
+   B(x,.475,1.143,1.151,.014,.024,trim);B(x,.633,1.143,1.151,.014,.024,trim);
    for(const s of [-1,1])B(x+s*.586,.551,1.128,.019,.51,.027,trim)
   }
-  for(let i=0;i<3;i++){
+  for(let i=0;i<2;i++){
    const x=-1.36+i*.536;
    B(x,.968,1.013,.514,.075,.222,wood);
    P(x,1.023,1.023,.492,.178,514+507*i,1829,500,201).rotation.x=-1.404;
@@ -286,12 +323,19 @@ function buildShop(p,w,id,print){
    P(x,y,.119,.39,.577,1030+165*j,1511,158,236)
   }
   B(1.468,1.086,.48,.577,1.87,.801,0x453e30);
-  for(let j=0;j<2;j++)P(1.47,.613+j*.853,.884,.516,.818,515,1347,507,460);
+  for(let j=0;j<2;j++)P(1.47,.613+j*.853,.891,.516,.818,515,1347,507,460);
   B(1.47,1.023,.893,.553,.045,.104,trim);
   B(1.462,1.929,.902,.537,.132,.14,0x954430);
-  // Enamel blade sign near the jamb, readable when coming along the street.
-  B(-wall+.264,1.637,1.16,.331,.601,.087,wood);
-  P(-wall+.264,1.637,1.207,.306,.554,1538,1641,96,161);
+  // Open CD cases on the front lip, with a booklet on the left and disc on the right.
+  for(let j=0;j<2;j++){
+   const q=group(p,-.299+j*.317,.992,1.097,j?.072:-.094);
+   q.rotation.order='YXZ';q.rotation.x=-.42;
+   for(const s of [-1,1]){
+    const x=s*.074;
+    box(q,x,0,0,.146,.133,.014,0xa3afaf);
+    print(q,x,0,.008,.138,.128,...(s===1?[1690,913,316,309]:[521+(j?1:4)*116,904,115,107]))
+   }
+  }
  }else if(food){
   cabinet(-.73,1.64,0x9f967a,.87);
   for(const x of [-1.426,-.064])B(x,1.202,.967,.033,.68,.034,frame);

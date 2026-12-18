@@ -1,3 +1,66 @@
+const schoolName='贵阳市第二实验中学';
+// A square seal and shallow bronze lettering set into polished grey granite.
+// Keep the whole inscription on one texture, never a decal above a second face.
+function gateTablet(){
+ return paint(1792,496,(c,w,h)=>{
+  const a=c.createLinearGradient(0,0,w,h);
+  for(const [k,colour] of [[0,'#454857'],[.42,'#615c60'],[.64,'#565360'],[1,'#393944']])a.addColorStop(k,colour);
+  c.fillStyle=a;c.fillRect(0,0,w,h);noise(c,w,h,29);
+  c.textAlign='center';c.textBaseline='middle';
+  c.lineJoin='round';c.lineCap='square';
+  const gold=c.createLinearGradient(0,116,20,302);
+  gold.addColorStop(0,'#b49a70');gold.addColorStop(.49,'#dbc694');gold.addColorStop(1,'#ad9268');
+  for(const [dx,dy,ink] of [[4,9,'#1d1920'],[2,5,'#614e3c'],[-1,-2,'#eadbb5'],[0,0,gold]]){
+   c.save();c.translate(dx,dy);
+   c.fillStyle=c.strokeStyle=ink;c.lineWidth=9;
+   c.strokeRect(91,98,228,228);
+   c.beginPath();
+   for(const [x,y,X,Y] of [[115,125,203,125],[128,151,177,151],[145,125,145,181],[179,125,179,181],[115,181,204,181],
+    [115,213,201,213],[117,240,160,240],[159,213,159,273],[115,273,159,273],[198,240,198,300],[115,300,198,300],
+    [230,124,230,264],[256,124,256,264],[284,124,284,277],[220,300,294,300]]){
+    c.moveTo(x,y);c.lineTo(X,Y)
+   }
+   c.stroke();
+   c.font='900 139px '+schoolType.song;
+   for(let j=0;j<schoolName.length;j++){
+    c.save();c.translate(466+j*146,213);c.scale(.79,1);
+    c.lineWidth=1.7;c.strokeText(schoolName[j],0,0);c.fillText(schoolName[j],0,0);c.restore()
+   }
+   c.restore()
+  }
+ })
+}
+// Register the carved type in the mural's existing UVs. Coordinates below are
+// measured at 3x in the region starting at (690,140) of the reference.
+function reliefLettering(art){
+ if(!art.image?.naturalWidth)return art;
+ const texture=paint(1170,1305,(c,w,h)=>{
+  c.scale(w/1170,h/1305);
+  c.drawImage(art.image,690,140,390,435,0,0,1170,1305);
+  function tile(ch,x,y,W,H,ink,stone,angle,shear,face){
+   c.save();c.translate(x,y);c.transform(1,angle,shear,1,0,0);
+   const a=c.createLinearGradient(-W/2,-H/2,W/2,H/2);
+   a.addColorStop(0,stone);a.addColorStop(1,'#bbaa9577');c.fillStyle=a;
+   c.fillRect(-W/2,-H/2,W,H);
+   c.textAlign='center';c.textBaseline='middle';
+   c.scale(W/100,H/100);c.font='bold 86px '+face;
+   for(const [dx,dy,col] of [[2,4,'#493932a6'],[-2,-2,'#f5ead5'],[0,0,ink]]){
+    c.fillStyle=col;c.fillText(ch,dx,dy)
+   }
+   c.restore()
+  }
+  const russet='#673d36',ochre='#a1723b';
+  for(const [j,ch] of [...'好之者'].entries())
+   tile(ch,470+j*66,786-j*6,61,61,j?russet:ochre,'#d7c5ad',-.11,.115,schoolType.song);
+  for(const [j,ch] of [...'不如乐之者'].entries())
+   tile(ch,418+j*67,865-6.6*j,62,61,j===2?ochre:russet,'#dacbb6',-.105,.12,schoolType.song);
+  for(const [j,ch] of [...'知之者不如好之者'].entries())
+   tile(ch,389+j*2.65,648+j*23.8,36,24,'#776353','#d7cbb9',-.11,.11,schoolType.kai);
+  for(const [j,ch] of [...schoolName].entries())
+   tile(ch,876+j*7.35,439+j*32.2,39,33,'#675957','#d6c8b8',-.31,.21,schoolType.song)
+ });
+ texture.anisotropy=8;return texture
+}
 function buildGate(art){
 const p=group(scene),g=group(p,-10.1,0,22),n=24,da=tw/n,R=3.58,
   span=2*R*Math.sin(da/2),flat=R*Math.cos(da/2),frame=0xe0e1d4,edge=0xbbb8a7;
@@ -97,27 +160,18 @@ let soil=mesh(p,new T.ShapeGeometry(bed,9),0x564537,.27,.423,.564);
 soil.rotation.x=-pi/2;soil.scale.set(.969,.976,1);
 let slope=group(p,7.6,.989,23.62,-.033);slope.rotation.order='YXZ';slope.rotation.x=-.875;
 const granite=0x554f50;
-box(slope,0,0,0,6.35,1.755,.167,granite);
+const tablet=box(slope,0,0,0,6.35,1.755,.167,granite);
 let support=group(p,7.6,0,23.62,-.033),wedge=new T.Shape();
 wedge.moveTo(-.564,.415);wedge.lineTo(.701,.415);wedge.lineTo(.701,1.49);wedge.closePath();
 mesh(support,new T.ExtrudeGeometry(wedge,{depth:6.275,bevelEnabled:false}),granite,-3.1375).rotation.y=pi/2;
 const reseed=seed0;
-let inscription=paint(1280,352,(c,w,h)=>{
-  let a=c.createLinearGradient(0,0,w,h);a.addColorStop(0,'#554f53');a.addColorStop(.57,'#706365');a.addColorStop(1,'#4f4a4d');
-  c.fillStyle=a;c.fillRect(0,0,w,h);noise(c,w,h,34);
-  c.textBaseline='middle';c.textAlign='center';c.font='bold 99px "STKaiti","KaiTi","Noto Serif CJK SC",serif';
-  c.lineJoin='round';c.lineWidth=9;
-  for(let [dy,ink] of [[6,'#392b1f'],[0,'#f1d093']]){
-    c.fillStyle=c.strokeStyle=ink;
-    c.fillText('贵阳市第二实验中学',739,168+dy,955);
-    c.strokeRect(61,99+dy,148,148);
-    c.beginPath();c.moveTo(74,137+dy);c.lineTo(122,118+dy);c.lineTo(122,206+dy);c.lineTo(76,219+dy);
-    c.moveTo(138,228+dy);c.lineTo(138,119+dy);c.lineTo(189,135+dy);c.lineTo(189,218+dy);c.lineTo(138,205+dy);c.stroke();
-  }
-});
-seed0=reseed;card(slope,0,0,.086,6.318,1.728,mapped(inscription,{roughness:.42}));
+const inscription=gateTablet();
+seed0=reseed;
+// Apply the inscription directly to the inclined slab's upper face.
+const stoneFace=mat(granite);
+tablet.material=[stoneFace,stoneFace,stoneFace,stoneFace,mapped(inscription,{roughness:.47}),stoneFace];
 // Curved ceramic mural rectified from the original street photograph.
-let m=mapped(art,{side:T.DoubleSide}),v=[],idx=[],uv=[];
+let m=mapped(reliefLettering(art),{side:T.DoubleSide}),v=[],idx=[],uv=[];
 let curve=t=>[4.52+8.64*t,21.715+2.99*t*t,5.63+.77*t];
 for(let j=0;j<=32;j++){
   let t=j/32,[x,z,h]=curve(t);
@@ -127,8 +181,8 @@ for(let j=0;j<=32;j++){
     box(seg,0,(h+H)/4+.216,-.245,w+.016,(h+H)/2-.432,.454,0xc7ae9a);
     box(seg,0,(h+H)/2+.012,-.225,w+.021,.067,.508,0xd5c4ad);
   }
-  let s=t*1.055-.055*t*t,px=689+381*s,py=303-64*s-113*s*s,by=499+7*s+11*s*s;
-  v.push(x,.43,z+.013,x,h,z+.013);uv.push(px/1080,1-by/675,px/1080,1-py/675);
+  let s=t*1.055-.055*t*t,px=690+380*s,py=Math.max(140,303-64*s-113*s*s),by=499+7*s+11*s*s;
+  v.push(x,.43,z+.013,x,h,z+.013);uv.push((px-690)/390,1-(by-140)/435,(px-690)/390,1-(py-140)/435);
   let k=j*2;if(j>0)idx.push(k-2,k,k+1,k-2,k+1,k-1);
 }
 let geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(v,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));geo.setIndex(idx);geo.computeVertexNormals();mesh(p,geo,m);

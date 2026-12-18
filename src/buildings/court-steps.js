@@ -54,12 +54,15 @@ function buildCourtSteps(p){
   function strip(l,r,v,V,y,h,m){
    return slab(q,[[l(v),v],[r(v),v],[r(V),V],[l(V),V]],y,h,m)
   }
-  strip(lo,i===2?()=>b.len-.22:hi,a.edge,-3.76,.14,a.level-.14,terrazzo);
+  // One shared line where the western stair and external gallery meet.
+  const inner=-3.76;
+  strip(lo,i===2?()=>b.len-.22:hi,a.edge,inner,.14,a.level-.14,terrazzo);
   if(!i){
    for(let j=0;j<a.westCount;j++){
     const u=a.west+(j+.5)*a.run,y=galleryTop(u);
-    box(q,u,(y+.14)/2,-4.85,a.run,y-.14,2.18,terrazzo);
-    box(q,u-a.run/2+.026,y+.002,-4.85,.036,.004,2.07,joint)
+    const outer=-5.791;
+    box(q,u,(y+.14)/2,(outer+inner)/2,a.run,y-.14,inner-outer,terrazzo);
+    box(q,u-a.run/2+.026,y+.002,(outer+inner)/2,.036,.004,inner-outer-.06,joint)
    }
   }
   const l=i===2?()=>a.right:!i?()=>a.west:lo,r=i===1?()=>a.left:hi;

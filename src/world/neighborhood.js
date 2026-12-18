@@ -1,3 +1,51 @@
+// Subtract a convex footprint in x/z. Split off the outside of each edge
+// in turn, so that the pieces have no shared area even at a road junction.
+function cutPaving(poly,cut){
+ let remainder=poly;
+ const pieces=[];
+ for(let i=0;i<cut.length;i++){
+  const [x,z]=cut[i],[X,Z]=cut[(i+1)%cut.length];
+  const side=([a,b])=>(X-x)*(b-z)-(Z-z)*(a-x);
+  const inside=[],outside=[];
+  let prev=remainder[remainder.length-1],d=side(prev);
+  for(const p of remainder){
+   const e=side(p);
+   if(e*d<0){
+    const q=p.map((v,j)=>v+(prev[j]-v)*e/(e-d));
+    inside.push(q);outside.push(q)
+   }
+   if(e>=0)inside.push(p);
+   if(e<=0)outside.push(p);
+   prev=p;d=e
+  }
+  if(inside.length<3)return [poly];
+  if(outside.length>=3)pieces.push(outside);
+  remainder=inside
+ }
+ return pieces
+}
+// All neighbouring ground sheets share one plane. Higher drawing priority
+// means a footprint cut out of the underlying sheets, never a depth bias.
+function paveBlocks(parent,layers){
+ const prior=[];
+ for(const {corners,m} of layers.sort((a,b)=>b.priority-a.priority)){
+  const xs=corners.map(p=>p[0]),zs=corners.map(p=>p[1]);
+  const l=Math.min(...xs),r=Math.max(...xs),n=Math.min(...zs),s=Math.max(...zs);
+  let polys=[corners];
+  for(const v of prior){
+   if(v.l>=r||v.r<=l||v.n>=s||v.s<=n)continue;
+   polys=polys.flatMap(poly=>cutPaving(poly,v.corners))
+  }
+  prior.push({corners,l,r,n,s});
+  for(const poly of polys){
+   const shape=new T.Shape(poly.map(([x,z])=>new T.Vector2(x,-z)));
+   const g=new T.ShapeGeometry(shape);
+   if(!g.index.count){g.dispose();continue}
+   const surface=mesh(parent,g,m,0,-.081,0);
+   surface.rotation.x=-pi/2;surface.castShadow=false
+  }
+ }
+}
 // Housing backing on to the school, shopfronts facing the entrance, and wooded hills.
 function buildNeighborhood(){
   let key=1201129;
@@ -166,7 +214,7 @@ function buildNeighborhood(){
     }
     if(j!==6){
       fill(2,4,252,49,pick(['#774338','#a93b2b','#324e59','#285655','#9d3a2c']));
-      c.fillStyle='#fff4d2';c.font='bold 35px "Noto Sans CJK SC","Microsoft YaHei",sans-serif';c.textAlign='center';c.textBaseline='middle';
+      c.fillStyle='#fff4d2';c.font='bold 35px '+[schoolType.hei,schoolType.song,schoolType.hei,schoolType.kai][j%4];c.textAlign='center';c.textBaseline='middle';
       c.fillText(shops[j],128,29);weather(0,4,252,45,65);
     }
     c.restore();
@@ -248,7 +296,7 @@ function buildNeighborhood(){
       if(projections.includes(i)){
         const uv=balcony();uv[3]-=base;
         const pw=dx-.06,pd=1.13;
-        block(local,u,(h+base*fl)/2,b/2+.54,pw,h-base*fl,pd,facade,uv,null,[3,8,1,4]);
+        block(local,u,(h+base*fl)/2,b/2+pd/2,pw,h-base*fl,pd,facade,uv,null,[3,8,1,4]);
         box(local,u,h+.09,b/2+.54,pw+.09,.23,1.35,cap);
         if(near){
           for(let k=base+1;k<f;k++){
@@ -322,12 +370,13 @@ function buildNeighborhood(){
     house(x-width-wb*.5+.018,z+(width+wb*.5)*angle+wing,angle,3,f,color,0,null,wb,mainDepth+wing);
   }
   // Coarse lanes and planted verges use the same materials as the campus.
-  function strip(x,z,X,Z,width,m=ash,y=-.081){
-    const tile=floor(neighborhood,(x+X)/2,y,(z+Z)/2,Math.hypot(X-x,Z-z),width,m);
-    tile.rotation.order='YXZ';tile.rotation.y=-Math.atan2(Z-z,X-x);
+  const lanes=[];
+  function strip(x,z,X,Z,width,m=ash,priority=-.081){
+    const f=width/(2*Math.hypot(X-x,Z-z)),u=(z-Z)*f,v=(X-x)*f;
+    lanes.push({m,priority,corners:[[x-u,z-v],[X-u,Z-v],[X+u,Z+v],[x+u,z+v]]})
   }
   const court=0x9b9c8b,grass=0x708055;
-  function pad(x,z,w,d,col=court,y=-.108){floor(neighborhood,x,y,z,w,d,col)}
+  function pad(x,z,w,d){strip(x-w/2,z,x+w/2,z,d,court,-.108)}
   pad(-104,-94,97,241);pad(-4,-181,133,58);pad(113,-64,109,183);
   pad(71,86,179,83);pad(-35,105,97,57);pad(-118,132,82,53);
   strip(-104,-215,-104,60,4.9,street);
@@ -356,6 +405,7 @@ function buildNeighborhood(){
   strip(119,42,116,143,5.5,street);
   strip(33,70,147,69,3.5,ash,-.069);
   strip(-42,100,141,96,4.6,street,-.07);
+  paveBlocks(neighborhood,lanes);
   // The long north row is slightly staggered. Grey walls, flush stair cores and
   // red coping can be seen in the photographs taken from the playing field.
   for(const [l,r,y,f,k] of [[-10,77,109,6,4],[78,166,107,6,1],[186,278,85,7,2],[279,365,86,7,1],[369,470,73,7,1],[471,577,71,7,0]]){
@@ -380,7 +430,7 @@ function buildNeighborhood(){
   block(shed,0,3.19,0,28.48,6.38,28.53,stucco[2],[0,0,8,2],[0,0,8,2],[0,3,8,2]);
   for(let i=0;i<8;i++){
     let id=[7,6,4,5,3,0,6,1][i];
-    block(shed,3.55*(i-3.5),1.5,14.75,3.53,3,1.08,stucco[1],[id*2,14,2,2]);
+    block(shed,3.55*(i-3.5),1.5,14.805,3.53,3,1.08,stucco[1],[id*2,14,2,2]);
   }
   box(shed,0,3.16,15.25,28.65,.21,2.61,mutedBlue);
   for(let s of [-1,1]){

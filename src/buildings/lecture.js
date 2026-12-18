@@ -218,7 +218,7 @@ function buildLecture(p){
      const u=x+offset;
      box(g,u,y+.36,z-.233,.038,.72,.052,iron);
      box(g,u,y+.452,z-.898,.043,.90,.045,iron);
-     box(g,u,y+.235,z-.766,.044,.47,.242,iron)
+     box(g,u,y+.205,z-.766,.044,.41,.242,iron)
     }
    }
    box(g,s*(w-.05),y+.44,z-pitch/2,.057,.886,pitch,0x497567);

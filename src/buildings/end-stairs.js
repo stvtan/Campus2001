@@ -36,7 +36,7 @@ function buildEndStairs(p){
      c.fillStyle=c.strokeStyle=notice?'#8b3625':'#f7efd2';c.lineWidth=2;
      c.strokeRect(x+6,y+6,W-12,116);
      let text=j===6?'上下楼梯　靠右行走':j===7?'轻声慢步　保持安静':'一二三四五六'[j]+' 楼';
-     c.font='bold '+(notice?69:72)+'px "STKaiti","KaiTi","Noto Serif CJK SC",serif';
+     c.font='bold '+(notice?69:72)+'px '+(notice?schoolType.kai:schoolType.song);
      c.fillText(text,x+W/2,y+68)
    }
  }));
@@ -61,11 +61,13 @@ function buildEndStairs(p){
  span(mouth,classroom.west,south-.22,south,0,22.01,plaster);
  b(0,levels[5]/2,stop-.07,3.82,levels[5],.14,plaster);
  // A covered sixth-floor return meets the bridge door without extending into the yard.
- span(classroom.west-.15,classroom.west,north,-.05,levels[5],22.01-levels[5],ivory);
+ // The stair enclosure already has full-height walls on both sides.
+ for(const [a,b] of [[north+.22,south-.22],[south,-.21]])
+  span(classroom.west-.15,classroom.west,a,b,levels[5],22.01-levels[5],ivory);
  span(west,classroom.west,-.21,-.05,levels[5],22.01-levels[5],ivory);
  span(west,classroom.west,north,-.05,22.01,.23,ivory);
  span(west,classroom.west,north,-.05,22.24,.045,0x868584);
- span(west,classroom.west,south,-.05,levels[5]-.085,.085,stone);
+ // The sixth floor is already closed south of the stair opening by school().
  box(p,west+depth/2,21.92,-2.15,.99,.075,.16,lamp);
  // Enclose the floor-level dead space under the lower flight.
  b(0,.37,-1.336,.144,.445,3.412,plaster);
@@ -74,12 +76,15 @@ function buildEndStairs(p){
  b(0,levels[0]+.054,.386,.145,.108,.017,base);
  b(0,levels[0]+1.077,.380,.145,.024,.021,trim);
  function skirting(s,z0,z1,y0,y1){
+   // Reference the inside face, in the scaled stair coordinates. A fixed
+   // 1.811 buried the paint in the wall and left two faces at the jamb.
+   const inside=((south-north)/2-.22)/g.scale.x;
    const slope=(y1-y0)/(z1-z0);
    for(let [bottom,top,m,d] of [[.118,1.067,dado,.015],[1.067,1.091,trim,.019],[-.013,.118,base,.027]]){
     const q=new T.BoxGeometry(d,top-bottom,Math.abs(z1-z0)),a=q.attributes.position;
     for(let j=0;j<a.count;j++)a.setY(j,a.getY(j)+slope*a.getZ(j));
     q.computeVertexNormals();
-    mesh(g,q,m,s*(1.811-d/2),(y0+y1+bottom+top)/2,(z0+z1)/2)
+    mesh(g,q,m,s*(inside-d/2),(y0+y1+bottom+top)/2,(z0+z1)/2)
    }
  }
  for(let j=0;j<6;j++){

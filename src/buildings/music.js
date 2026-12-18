@@ -59,7 +59,7 @@ function musicInside(p){
    c.fillStyle='rgba(235,247,216,.017)';c.beginPath();c.ellipse(rand()*w,rand()*h,26+125*rand(),2+rand()*15,rand()*.36-.18,0,tw);c.fill()
   }
   function hand(t,x,y,size,col){
-   c.font=size+'px "STKaiti","KaiTi","Noto Serif CJK SC",serif';c.fillStyle=col;
+   c.font=size+'px '+schoolType.kai;c.fillStyle=col;
    for(const l of t){
     c.save();c.translate(x,y+rand()*4-2);c.rotate((rand()-.5)*.091);c.transform(1,0,-.085,1,0,0);c.fillText(l,0,0);c.restore();x+=c.measureText(l).width+size*.082
    }
@@ -136,7 +136,7 @@ function musicInside(p){
  b(0,.864,.234,.587,.022,.096,glaze);
  const sheet=paint(512,648,(c,w,h)=>{
   c.fillStyle='#fff3d1';c.fillRect(0,0,w,h);
-  c.font='bold 25px "Noto Serif CJK SC",serif';c.fillStyle='#372c22';c.textAlign='center';c.fillText('视 唱 练 习',256,51);
+  c.font='bold 25px '+schoolType.song;c.fillStyle='#372c22';c.textAlign='center';c.fillText('视 唱 练 习',256,51);
   for(let i=0;i<6;i++)staff(c,28,93+i*93,8.3,9.2,'#352f23',.116,tune.map(seq=>seq.map(v=>(v+i)%7)),false);
   noise(c,w,h,8)
  });

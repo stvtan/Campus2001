@@ -81,7 +81,12 @@ function buildFrontOffice(p){
 
  b(.55,2.34,-2.17,.49,.194,.042,walnut);
  label(q,.55,2.34,-2.145,.463,.17,'办公室','#31554f','#fff1d9');
- b(2.955,1.35,-1.39,4.20,3.1,.085,walnut);
+ // A recessed timber surround leaves the picture area clear. The old
+ // backing board was only 1.5 mm behind the mural seen through the gate.
+ for(const s of [-1,1]){
+  b(2.955+s*2.06,1.35,-1.39,.08,3.1,.085,walnut);
+  b(2.955,1.35+s*1.5075,-1.39,4.04,.085,.085,walnut)
+ }
  const muralMat=new T.MeshStandardMaterial({roughness:.88});muralMat.userData.mural=true;
  card(q,2.955,1.35,-1.346,4.04,2.93,muralMat);
  // Battens above the two desks.
@@ -98,8 +103,8 @@ function buildFrontOffice(p){
  const september=paint(416,554,(c,W,J)=>{
   c.fillStyle='#f7f1da';c.fillRect(0,0,W,J);
   c.fillStyle='#99271b';c.fillRect(0,0,W,113);c.fillStyle='#ffefbe';c.textAlign='center';c.textBaseline='middle';
-  c.font='bold 52px "KaiTi",serif';c.fillText('2001 年 9 月',W/2,62);
-  c.font='bold 30px "KaiTi",serif';
+  c.font='bold 52px '+schoolType.song;c.fillText('2001 年 9 月',W/2,62);
+  c.font='bold 30px '+schoolType.song;
   for(let i=0;i<7;i++){
    c.fillStyle=(i===0||i===6)?'#b72d1d':'#293b3b';
    c.fillText('日一二三四五六'[i],43+i*55,157);
@@ -119,11 +124,11 @@ function buildFrontOffice(p){
  calendar(2.34,1.799,-1.61,pi);
  const board=paint(900,355,(c,W,J)=>{
   c.fillStyle='#274a41';c.fillRect(0,0,W,J);
-  c.fillStyle='#f9e6bd';c.font='bold 39px "KaiTi",serif';c.textAlign='center';c.fillText('本 周 安 排',W/2,57);
+  c.fillStyle='#f9e6bd';c.font='bold 39px '+schoolType.kai;c.textAlign='center';c.fillText('本 周 安 排',W/2,57);
   c.strokeStyle='#b2b8a2';c.lineWidth=2;
   for(let i=0;i<6;i++)c.strokeRect(30+140*i,80,140,245);
   c.beginPath();c.moveTo(30,138);c.lineTo(870,138);c.stroke();
-  c.font='29px "KaiTi",serif';
+  c.font='29px '+schoolType.kai;
   ['星期一','星期二','星期三','星期四','星期五','星期六'].forEach((v,i)=>{
    c.fillStyle='#fff7d3';c.fillText(v,100+i*140,120);
    c.fillStyle='#dbe9db';c.fillText(['班 会','备 课','教 研','听 课','周 总 结',''][i],100+i*140,218)
@@ -135,7 +140,7 @@ function buildFrontOffice(p){
  card(wall,0,1.786,.04,2.66,1.031,mapped(board,{emissive:0x3f4438,emissiveMap:board}));
  box(wall,0,1.248,.07,2.76,.036,.127,walnut);
  const ruled=paint(320,436,(c,W,J)=>{
-  c.fillStyle='#f6ebd5';c.fillRect(0,0,W,J);c.fillStyle='#565451';c.font='bold 32px "KaiTi",serif';c.textAlign='center';c.fillText('教 学 计 划',W/2,52);
+  c.fillStyle='#f6ebd5';c.fillRect(0,0,W,J);c.fillStyle='#565451';c.font='bold 32px '+schoolType.kai;c.textAlign='center';c.fillText('教 学 计 划',W/2,52);
   for(let i=0;i<13;i++){
    c.fillStyle='#688684';c.fillRect(29,83+i*26,262,1);
    c.fillStyle=i===5||i===7?'#ba5941':'#63574a';
@@ -257,19 +262,22 @@ function buildWindowBay(p){
   }
   geom.computeVertexNormals();mesh(g,geom,m)
  }
- // The join with the rectangular foyer slab is exactly x=2.37.
- const outline=new T.Shape();
- outline.moveTo(.02667,0);outline.lineTo(R,0);
+ // Notch the sector against both rectangular landings. The outer arc
+ // extends beyond the south edge of the entrance slab at the column.
+ const outline=new T.Shape(),west=(2.37-2.33)/1.50;
+ const south=(7.76-4.69)/1.12,corner=(3.62-2.33)/1.50;
+ outline.moveTo(west,0);outline.lineTo(R,0);
+ const cutAngle=Math.acos(corner/R);
  for(let i=1;i<=32;i++){
-  const a=Math.acos(.02667/R)*i/32;
+  const a=cutAngle*i/32;
   outline.lineTo(R*Math.cos(a),-R*Math.sin(a))
  }
- outline.closePath();
+ outline.lineTo(corner,-south);outline.lineTo(west,-south);outline.closePath();
  const deck=new T.ExtrudeGeometry(outline,{depth:portal.level,bevelEnabled:false});
  deck.rotateX(-pi/2);mesh(g,deck,paving);
  arcBand(.003,R+.066,3.525,3.813,0xeeeae0);
  // Open side of the bay joins the outdoor terrace.
- arcBand(2.91,R,.02,1.24,0xe4e1d8);
+ arcBand(2.91,R,.245,1.24,0xe4e1d8);
  arcBand(2.905,R+.02,.01,.245,stone);
  arcBand(2.85,R+.072,1.24,1.324,stone);
  arcBand(2.909,R,3.11,3.55,0xe7e6e0);
@@ -295,8 +303,8 @@ function buildWindowBay(p){
  }
  // Three shelves between radial dividers. The inner radius is 2.545 m.
  let a=.148,b=1.521,span=(b-a)/7;
- arcBand(2.886,2.91,.435,1.446,0x8d816c,a,b);
- arcBand(2.61,2.89,portal.level,portal.level+.084,0x483829,a,b);
+ arcBand(2.886,2.91,portal.level,1.446,0x8d816c,a,b);
+ arcBand(2.61,2.886,portal.level,.460,0x483829,a,b);
  for(let j=0;j<4;j++){
   const y=.474+j*.321;
   arcBand(j===3?2.516:2.545,2.907,y-.014,y+.016,cream,a,b);
@@ -332,7 +340,7 @@ function buildWindowBay(p){
    c.fillStyle='#f7e6b4';c.fillRect(0,0,w,h);
    c.strokeStyle='#b68b3c';c.lineWidth=4;c.strokeRect(9,9,w-18,h-18);
    c.lineWidth=1;c.strokeRect(15,15,w-30,h-30);
-   c.fillStyle='#a12c1d';c.textAlign='center';c.font='bold 41px "STKaiti","KaiTi",serif';c.fillText('奖　状',160,72);
+   c.fillStyle='#a12c1d';c.textAlign='center';c.font='bold 41px '+schoolType.kai;c.fillText('奖　状',160,72);
    c.fillStyle='#79614c';for(let j=0;j<4;j++)c.fillRect(45+j%2*20,95+15*j,205-j%2*25,3);
    c.fillRect(160,179,101,3);c.strokeStyle='#c04739';c.lineWidth=2.4;c.beginPath();c.arc(235,174,20,0,tw);c.stroke()
  }),{roughness:.54});

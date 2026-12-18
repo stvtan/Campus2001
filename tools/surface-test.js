@@ -2,10 +2,32 @@
 // renderer sorting. Include the sector next to the field-end curved windows.
 {
  const saved=built;
+ const pad=[[0,0],[4,0],[4,3],[0,3]];
+ const footprint=pieces=>pieces.reduce((sum,p)=>sum+p.reduce((a,[x,z],i)=>{
+  const [u,v]=p[(i+1)%p.length];
+  return a+(x*v-u*z)/2
+ },0),0);
+ closeTo(footprint(cutPaving(pad,[[1,1],[3,1],[3,2],[1,2]])),10);
+ closeTo(footprint(cutPaving(pad,pad)),0);
+ closeTo(footprint(cutPaving(pad,[[4,1],[5,1],[5,3],[4,3]])),12);
+ for(const aspect of [9/16,5/3,16/9]){
+  const near=walkingNear(72,aspect);
+  assert.ok(near>.085&&near*Math.hypot(1,Math.tan(pi/5)*Math.hypot(1,aspect))<.22)
+ }
  const subset=(items,x,z,X,Z,y,Y)=>items.filter(o=>{
   const a=bounds.get(o)||new T.Box3().setFromObject(o);
   return a.max.x>=x&&a.max.z>=z&&a.max.y>=y&&a.min.x<=X&&a.min.z<=Z&&a.min.y<=Y
  });
+ // A single visible owner at the parapet, corner return and curved window sill.
+ for(const [point,normal] of [[[-1.62,.527,.554],[1,0,0]],[[-2.956,.288,-5.46],[0,0,-1]],[[2.91,.45,7.864],[0,1,0]]]){
+  const n=new T.Vector3(...normal);
+  ray.near=0;ray.far=.06;
+  ray.set(new T.Vector3(...point).addScaledVector(n,.05),n.negate());
+  const hits=ray.intersectObjects(subset(originalMeshes,-4,-6,4,9,0,1),false)
+   .filter(h=>h.object.visible&&Math.abs(h.distance-.05)<.00004);
+  assert.equal(new Set(hits.map(h=>h.object)).size,1,'门厅表面重复或缺失 '+point)
+ }
+ console.log('通过 · 门厅护墙、端头与弧窗单面，铺地区域扣除及常用宽高比近裁面');
  // One opaque surface per tread (allow the two triangles of the same quad).
  function oneSurface(x,z,y){
   ray.near=0;ray.far=.061;

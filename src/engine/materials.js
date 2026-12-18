@@ -262,6 +262,7 @@ function surfaceFinish(){
     gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,haze);
    #endif
    `)
+   if(m.userData.flag)s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>',flagPrint);
    if(m.userData.court){
     s.uniforms.courtShade={value:contactMap};
     s.vertexShader='attribute vec2 courtUV,faceUV; varying vec2 vCourt,vFace;\n'+s.vertexShader.replace('vBake=bounceUV;', 'vBake=bounceUV; vCourt=courtUV; vFace=faceUV;');

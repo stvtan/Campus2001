@@ -1,7 +1,10 @@
 // Read-only survey before batching. Counts geometric candidates, including hidden
 // faces. A face pair alone does not prove a visible defect. Use the camera test too.
 const fs=require('node:fs'),path=require('node:path');
-const root=path.resolve(process.argv[2]||path.join(__dirname,'..'));
+// Default covers every static opaque building and the whole neighbourhood.
+// --legacy reproduces V40's narrower bounds and primitive selection.
+const args=process.argv.slice(2),legacy=args.includes('--legacy');
+const root=path.resolve(args.find(a=>!a.startsWith('--'))||path.join(__dirname,'..'));
 const read=file=>fs.readFileSync(path.join(root,file),'utf8');
 const locations=[];
 let code='',offset=0;
@@ -13,22 +16,29 @@ for(const file of read('src/order.txt').trim().split(/\s+/)){
  code+=src
 }
 // Capture call sites without adding metadata to the release.
-code=code.replace('let o=new T.Mesh(g,mat(m));',"$&if(['BoxGeometry','PlaneGeometry','ExtrudeGeometry'].includes(g.type))o.site=window.site(new Error().stack);");
+code=code.replace('let o=new T.Mesh(g,mat(m));',"$&if(window.full||['BoxGeometry','PlaneGeometry','ExtrudeGeometry'].includes(g.type))o.site=window.site(new Error().stack);");
 const keyLine=stack=>{
  const lines=[...stack.matchAll(/evalmachine\.<anonymous>:(\d+):/g)].map(m=>locations[m[1]-1]).filter(p=>p&&!p.startsWith('engine/'));
  return lines.slice(0,2).join(' / ')
 };
 const groups=new Map();
 let count=0,area=0;
+const types={},excluded={};
+function skip(reason){excluded[reason]=(excluded[reason]||0)+1}
 function survey(scene,T){
  const pt=new T.Vector3(),v=new T.Vector3(),n=new T.Vector3();
  scene.updateMatrixWorld(true);
  scene.traverseVisible(o=>{
-  if(!o.isMesh||o.material.transparent||o.material.alphaTest||!o.material.depthWrite||o.userData.kid||o.material.userData.plant)return;
+  if(!o.isMesh)return;
+  const multi=Array.isArray(o.material),m=multi?o.material[0]:o.material;
+  if(!m||multi&&legacy||m.transparent||m.alphaTest||!m.depthWrite)return skip('nonSolid');
+  if(o.userData.kid||m.userData.plant||m.userData.flag)return skip('plantsAndMotion');
   const g=o.geometry,P=g.attributes.position;
-  if(!o.site)return;
+  if(!o.site&&legacy)return;
+  const site=o.site||g.type;
+  types[g.type]=(types[g.type]||0)+1;
   pt.setFromMatrixPosition(o.matrixWorld);
-  if(pt.x< -68||pt.x>68||pt.z< -157||pt.z>52)return;
+  if(legacy&&(pt.x< -68||pt.x>68||pt.z< -157||pt.z>52))return;
   const faces=[];
   if(g.type!=='BoxGeometry'&&g.type!=='PlaneGeometry'){
    // Include the extruded stairs and track cutouts rebuilt by raiseField().
@@ -46,7 +56,10 @@ function survey(scene,T){
     start+=(cols+1)*(rows+1)
    }
   }
-  for(const face of faces){
+  for(let f=0;f<faces.length;f++){
+   const face=faces[f],offset=f*(face.length===3?3:6);
+   const mat=multi?o.material[g.groups.find(p=>offset>=p.start&&offset<p.start+p.count)?.materialIndex]:m;
+   if(!mat||mat.transparent||mat.alphaTest||!mat.depthWrite)continue;
    const vs=face.map(i=>new T.Vector3().fromBufferAttribute(P,i).applyMatrix4(o.matrixWorld));
    n.subVectors(vs[1],vs[0]).cross(v.subVectors(vs.at(-1),vs[0])).normalize();
    if(!n.lengthSq())continue;
@@ -61,7 +74,7 @@ function survey(scene,T){
    const key=[n.x,n.y,n.z,d].map(e=>Math.round(e*1000)).join('/');
    if(!groups.has(key))groups.set(key,[]);
    groups.get(key).push({p:poly,lo:Math.min(...xs),hi:Math.max(...xs),bot:Math.min(...ys),top:Math.max(...ys),axis:ax,fac:Math.abs(n[ax]),
-    id:o.id,mat:o.material.id,s:o.site,N:n.clone(),d,pt:vs[0]});
+    id:o.id,mat:mat.id,s:site,N:n.clone(),d,pt:vs[0]});
    count++
   }
  });
@@ -89,7 +102,7 @@ function overlap(a,b){
 require('./geometry.cjs')(code,`
  buildGate(new T.Texture());buildGrounds();buildGym();buildNeighborhood();flora();raiseField();
  window.survey(scene,T);
-`,{window:{campusMedia:[],site:keyLine,survey}});
+`,{window:{campusMedia:[],site:keyLine,survey,full:!legacy}});
 const pairs=[];
 for(const group of groups.values()){
  group.sort((a,b)=>a.lo-b.lo);
@@ -106,4 +119,4 @@ for(const group of groups.values()){
   }
  }
 }
-console.log(JSON.stringify({faces:count,pairs:pairs.length,sumArea:+area.toFixed(2),different:pairs.filter(p=>p[4]).length,details:pairs}))
+console.log(JSON.stringify({types,excluded,faces:count,pairs:pairs.length,sumArea:+area.toFixed(2),different:pairs.filter(p=>p[4]).length,details:pairs}))

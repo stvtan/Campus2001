@@ -249,6 +249,12 @@ if(off){select(i);return}
 clearMove();if(i===6)pauseInput();clearTimeout(transition);$('veil').style.opacity=.88;
 transition=setTimeout(()=>{select(i,k,level);draw();requestAnimationFrame(()=>$('veil').style.opacity=0)},139)
 }
+// Spend available walking clearance on far depth precision. Keep even the
+// corner of the near plane inside the body on wide and portrait displays.
+function walkingNear(vertical,aspect){
+ const tangent=Math.tan(vertical*pi/360);
+ return clamp(.215/Math.sqrt(1+tangent*tangent*(1+aspect*aspect)),.085,.18)
+}
 function draw(photo=false){if(off||!started)return;
 let a=camera.aspect;
 if(mode==='air'){
@@ -265,7 +271,7 @@ if(mode!=='air'){
 }
 if(equipped)practice.frame();
 if(dirty&&!photo)resetFlagView();
-camera.near=mode==="air"?1.45:.085;camera.updateProjectionMatrix();sky.position.copy(camera.position);renderer.render(scene,camera);
+camera.near=mode==="air"?1.45:walkingNear(camera.fov,a);camera.updateProjectionMatrix();sky.position.copy(camera.position);renderer.render(scene,camera);
 if(equipped)practice.render();
 dirty=false;
 }

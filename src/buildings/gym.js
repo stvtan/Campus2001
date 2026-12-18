@@ -67,7 +67,7 @@ function buildGym(){
   box(west,0,11.72,.22,3.36,.93,.37,gray);
   // The west entrance has a shallow canopy with two pyramidal skylights.
   for(let k=0;k<3;k++)box(west,0,.078+k*.15,1.08-.195*k,10.6,.149,2.16-.39*k,slate);
-  box(west,0,1.95,.22,9.5,3.1,.44,0x2a3032);
+  box(west,0,1.975,.22,9.5,3.05,.44,0x2a3032);
   for(let j=-3;j<=3;j++){
     const x=j*1.29;
     box(west,x,1.88,.47,1.225,2.79,.12,0x505c58);

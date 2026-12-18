@@ -18,7 +18,7 @@ function buildBridge(q,L,u,v,run){
   run(Y-.116,.232,-5.75,-3.57,hallStone());
   if(f===6){
    run(y+.326,.67,5.53,5.75,ivory);run(y+.68,.078,5.43,5.84,trim);
-   run(Y+.32,.64,-5.75,-5.51,ivory);run((y+Y)/2,Y-y,-3.69,-3.46,ivory);break
+   run(Y+.32,.64,-5.75,-5.51,ivory);run((y+Y)/2,Y-y,-3.57,-3.46,ivory);break
   }
   const h=(f===5?22.24:frontSurface(f+1))-y-.23;
   // Tiled frame and a single wide strip of metal sash windows between the piers.
@@ -104,7 +104,7 @@ function buildBridge(q,L,u,v,run){
   for(let h0 of [1.14,1.763,2.174])wall(-.818,y+h0,-.2,1.401,.082,.098,ink);
   wall(-1.359,y+.952,-.12,.139,.053,.08,brass);
   card(G,-.819,y+1.678,-.197,1.285,.979,groundGlaze);
-  if(!f)wall(0,y/2,0,.18,y,11.50/bc,stone);
+  // Both ground-floor slabs already extend to this joint at x = -28.
   wall(.115,y+h/2,6.376,.095,h+.23,1.51,ivory);
   wall(.10,y+h/2,-6.375,.106,h+.23,1.51,ivory);
   if(f===5)wall(.118,y+h/2,4.422,.106,h+.23,2.48,ivory);
