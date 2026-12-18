@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>夏日风过前院 · 贵阳实验二中</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f6f5ef;color:#153f46;font:14px system-ui,"PingFang SC",sans-serif}
+main{width:min(95%,1420px,max(720px,calc(160svh - 302px)));margin:0 auto;padding:24px 0 12px}
+header,nav,footer{display:flex;align-items:center;gap:8px}header,footer{justify-content:space-between}
+h1{margin:0;font:600 clamp(22px,3vw,30px)/1.4 "Songti SC",serif;letter-spacing:.07em}
+small{font-size:13px;letter-spacing:.13em;color:#577477}
+a{border-radius:28px;background:#175a61;color:white;padding:10px 17px;text-decoration:none}
+figure{margin:16px 0 12px;position:relative;aspect-ratio:8/5;overflow:hidden;border-radius:12px;background:#cfdfdc;--at:42%;isolation:isolate}
+img,figure input{position:absolute;inset:0;width:100%;height:100%;margin:0}
+#left{clip-path:inset(0 calc(100% - var(--at)) 0 0)}
+#divider{position:absolute;top:0;bottom:0;left:var(--at);transform:translateX(-50%);width:2px;background:white;box-shadow:0 0 7px #13394875}
+#divider:after{content:'‹　›';font:22px/40px system-ui;text-align:center;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;background:#fff;box-shadow:0 3px 16px #0b39533b}
+b{position:absolute;left:16px;top:16px;color:white;background:#183d4dce;font-size:13px;padding:7px 12px;border-radius:18px;font-weight:500}
+b+b{left:auto;right:16px}
+figure input{opacity:0;cursor:ew-resize;touch-action:pan-y}
+figure:focus-within{outline:2px solid #388183;outline-offset:2px}
+button{font:inherit;color:#436368;cursor:pointer;border:1px solid transparent;background:none;border-radius:18px;padding:6px 12px}
+button:hover{background:#dfe7e4}
+button[aria-pressed=true]{border-color:#478480;background:#deece7;color:#164b4c}
+nav{flex-wrap:wrap;gap:3px}footer{gap:12px;flex-wrap:wrap}footer span{color:#577477;font-size:13px}
+@media(max-width:780px){main{padding-top:16px}nav{display:grid;grid-template-columns:repeat(4,1fr);width:100%;gap:4px}button{padding:6px .95vw;font-size:13px}b{left:8px;top:8px;font-size:11px;padding:5px 8px}b+b{right:8px}small{font-size:11px}a{font-size:13px;padding:9px 12px}}
+</style>
+<main>
+ <header><div><small>贵阳实验二中　·　宅吉校区　2001</small><h1>夏日风过前院</h1></div><a href="Campus2001.html#sunpatch">进入漫游　↗</a></header>
+ <figure>
+  <img id="right" src="sunpatch36.jpg" alt="V36　夏日">
+  <img id="left" src="sunpatch35.jpg" alt="V35">
+  <b>V35　试样</b><b>V36　夏日</b>
+  <div id="divider"></div>
+  <input type="range" min="0" max="100" value="42" aria-label="V35显示比例">
+ </figure>
+ <footer><nav aria-label="对照机位"></nav><span>拖动分界线对照　·　进入漫游看微风</span></footer>
+</main>
+<script>
+const frame=document.querySelector('figure'),bar=document.querySelector('input');
+const buttons=document.querySelector('nav'),labels=document.querySelectorAll('b');
+bar.oninput=()=>{
+ frame.style.setProperty('--at',bar.value+'%');
+ labels[0].hidden=bar.value<22;labels[1].hidden=bar.value>78;
+ bar.setAttribute('aria-valuetext','V35 '+bar.value+'%');
+};
+for(const [id,name] of Object.entries({sunpatch:'台阶树影',tree:'树梢',yard:'前院',bed:'花坛',courtyard:'西侧铺地',walkway:'教室门口',gallery:'外廊',trellis:'花架'})){
+ const btn=document.createElement('button');
+ btn.textContent=name;btn.setAttribute('aria-pressed',id==='sunpatch');
+ btn.onclick=async()=>{
+  const old=document.getElementById('left'),current=document.getElementById('right');
+  for(const b of buttons.children)b.setAttribute('aria-pressed',b===btn);
+  const pair=[35,36].map(v=>{const img=new Image();img.src=id+v+'.jpg';return img});
+  await Promise.all(pair.map(img=>img.decode()));
+  if(btn.getAttribute('aria-pressed')!=='true')return;
+  document.querySelector('header a').href='Campus2001.html'+(id==='tree'?'#canopy':id==='sunpatch'?'#sunpatch':'');
+  old.src=pair[0].src;current.src=pair[1].src;
+  old.alt=name+'V35';current.alt=name+'V36　夏日';
+ };
+ buttons.append(btn)
+}
+bar.oninput()
+</script>
+</html>

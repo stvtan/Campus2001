@@ -52,12 +52,13 @@ function surfaceFinish(){
   const windowPane=m===groundGlaze||m.userData.window||paneMats.includes(m);
   const tile=m.userData.len&&!m.userData.gravel&&m!==classroomFinishes.boards;
   const wear=!(o.userData.kid||m.userData.plant||m.transparent||m.alphaTest);
-  let features=(windowPane?1:0)+(tile?2:0)+(wear?4:0)+(m.userData.gravel?8:0)+(m===groundGlaze?16:0)+(paneMats.includes(m)?32:0)+(o.userData.kid?64:0)+(m.userData.ridge?128:0);
+  const dapple=m===ivory||m===slate||m===pathTile||m.userData.gravel||m.userData.bark;
+  let features=(windowPane?1:0)+(tile?2:0)+(wear?4:0)+(m.userData.gravel?8:0)+(m===groundGlaze?16:0)+(paneMats.includes(m)?32:0)+(o.userData.kid?64:0)+(m.userData.ridge?128:0)+(m.userData.court?256:0)+(dapple?512:0)+(m===ivory?1024:0)+(m.userData.bark?2048:0);
   if(tile&&m.roughness===.88)m.roughness=.69;
   m.customProgramCacheKey=()=>'courtyard'+features;
   m.onBeforeCompile=s=>{
    Object.assign(s.uniforms,{
-    illustration:illustrated,paintedClouds:{value:tx.clouds},
+    drift:rustle,flecks:fleckMap,illustration:illustrated,paintedClouds:{value:tx.clouds},
     indirectMap:{value:tx.bake},roughPlaster:{value:tx.grit},waterMark:{value:tx.marks},lightPeriod:shadeParams,
     courtyardMap:{value:tx.local0||null},playgroundMap:{value:tx.local1||null},hallwayMap:{value:tx.local2||null},westMap:{value:tx.local3||null}
    });
@@ -68,6 +69,7 @@ function surfaceFinish(){
     uniform sampler2D indirectMap, roughPlaster, waterMark;
     uniform float lightPeriod,illustration;
     uniform sampler2D paintedClouds;
+    ${dapple?'uniform vec2 drift; uniform sampler2D flecks;':''}
     uniform samplerCube courtyardMap, playgroundMap, hallwayMap, westMap;
    `+s.fragmentShader.replace('#include <color_fragment>',`
     #include <color_fragment>
@@ -86,6 +88,14 @@ function surfaceFinish(){
      float soil4=clamp((.081+bands4*.14+low4*.45)*(.46-rain4*1.55-gr4),0.0,.52)*(1.-absY4);
      float grain4=clamp(1.+gr4*.41+w4*.58+age4*.49-soil4,.48,1.42);
      diffuseColor.rgb *= mix(1.,grain4,mix(.72,.24,illustration))*mix(vec3(1.),vec3(1.01,.977,.931),clamp(-2.7*(age4+gr4),.0,1.));
+     ${m===ivory?`
+      // A small, warm return at the feet of the tiled walls; break up
+      // the repeated tile grid in broad patches using existing samples.
+      float kick4=1.-smoothstep(.14,1.65,mod(pt4.y+.05,3.68));
+      float coat=illustration*(1.-absY4);
+      diffuseColor.rgb*=1.+coat*(vec3(.135,.038,-.073)*kick4+
+                            clamp(.42*age4+.19*rain4-.17*soil4,-.18,.12));
+     `:''}
      ${m.userData.gravel?`
        float chip4=texture2D(roughPlaster,appUV*1.42).r-.365;
        diffuseColor.rgb*=mix(clamp(1.+.34*gr4+chip4*.27+.53*age4,.47,1.43),1.,illustration*.71);
@@ -200,11 +210,43 @@ function surfaceFinish(){
       `}
     `:''}
     ${m.userData.ridge?paintedRidges:paintedLight}
+    ${m===ivory?`
+    if(illustration>.5){
+     // Under the eaves, softly warm the upward bounce. In sunlight
+     // preserve the tile colour rather than clipping it to white.
+     float under=max(-n4.y,0.);
+     float midday=smoothstep(.24,.68,reflectedLight.directDiffuse.g);
+     outgoingLight*=mix(vec3(1.),vec3(.895,.907,.943),midday);
+     outgoingLight+=vec3(.048,.032,.016)*under*occ4;
+    }
+    `:''}
+    ${m.userData.bark?`
+    if(illustration>.5){
+     float mottling=clamp(1.+.33*gr4+.55*w4,.74,1.23);
+     outgoingLight=outgoingLight*vec3(.94,1.,.96)*mottling+vec3(.012,.008,.002)*smoothstep(.0,.52,n4.z);
+    }
+    `:''}
+    ${dapple?canopyLight:''}
     // A gentle shoulder keeps the cream ceramic tiles from clipping in strong sunlight.
     outgoingLight=max(outgoingLight,vec3(0.));
     vec3 hl4=max(outgoingLight-.68,vec3(0.));
     outgoingLight=min(outgoingLight,vec3(.68))+.345*(1.-exp(-hl4/.345));
     outgoingLight=pow(max(vec3(.00002),outgoingLight),vec3(1.052,1.051,1.044))*vec3(1.018,1.01,.996);
+    ${m.userData.court?`
+     // Work in screen pixels, so a distant tiled column does not acquire
+     // a thick line. Subtle edge wear is limited to the baked front wing.
+     vec2 span=max(fwidth(vFace),vec2(.00001));
+     if(illustration>.5&&vCourt.x>0.){
+       float contact=texture2D(courtShade,vCourt).r;
+       vec2 px=(1.-abs(vFace))/span;
+       float nearEdge=1.-smoothstep(2.,12.,vViewPosition.z);
+       float lip=1.-smoothstep(.14,1.38+.9*nearEdge,min(px.x,px.y));
+       float topEdge=(px.y<px.x?vFace.y:.34*vFace.x);
+       float sheen=lip*nearEdge*(.81+gr4)*(.52+.48*topEdge)*(1.-absY4);
+       outgoingLight+=vec3(.161,.161,.125)*sheen;
+       outgoingLight*=max(vec3(.27),1.-vec3(1.38,1.27,1.14)*contact);
+     }
+    `:''}
     #include <opaque_fragment>
    `).replace('#include <fog_fragment>',`
    #ifdef USE_FOG
@@ -217,6 +259,11 @@ function surfaceFinish(){
     gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,haze);
    #endif
    `)
+   if(m.userData.court){
+    s.uniforms.courtShade={value:contactMap};
+    s.vertexShader='attribute vec2 courtUV,faceUV; varying vec2 vCourt,vFace;\n'+s.vertexShader.replace('vBake=bounceUV;', 'vBake=bounceUV; vCourt=courtUV; vFace=faceUV;');
+    s.fragmentShader='uniform sampler2D courtShade; varying vec2 vCourt,vFace;\n'+s.fragmentShader
+   }
   };
  })
 }

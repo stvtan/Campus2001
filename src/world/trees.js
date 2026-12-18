@@ -3,6 +3,114 @@
 let groveSeed=651785;
 const groveRand=()=>((groveSeed=Math.imul(groveSeed,1664525)+1013904223>>>0)/4294967296);
 const foliage=[];
+// A spray is a handful of branching stems with alternating pairs of leaves.
+// Its random stream must not perturb the historical placement or bark textures.
+function summerSpray(n){
+ const random=summerRandom(14753+n*749);
+ return paint(512,512,c=>{
+  const leaf=(x,y,a,L,b,t)=>{
+   c.save();c.translate(x,y);c.rotate(a);
+   const h=82+random()*20;
+   c.fillStyle='hsl('+h+',39%,'+t+'%)';
+   c.beginPath();c.moveTo(0,0);
+   c.bezierCurveTo(.32*L,-1.6*b,.74*L,-.89*b,L,-.23*b);
+   c.bezierCurveTo(.69*L,.32*b,.32*L,1.43*b,0,0);c.fill();
+   c.fillStyle='rgba(255,252,164,'+(.08+random()*.13)+')';
+   c.beginPath();c.moveTo(0,0);
+   c.bezierCurveTo(.32*L,-1.6*b,.74*L,-.89*b,L,-.23*b);
+   c.quadraticCurveTo(.5*L,-.30*b,0,0);c.fill();c.restore()
+  };
+  const stem=(x,y,angle,length,weight)=>{
+   let a=angle;
+   const count=Math.ceil(length/13),step=length/count;
+   const tint=17+12*random();
+   for(let i=0;i<count;i++){
+    const v=i/count;
+    a+=.23*(random()-.5)+.044*Math.cos(a);
+    const X=x+Math.cos(a)*step,Y=y+Math.sin(a)*step;
+    c.beginPath();c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle='#554530';
+    c.lineWidth=weight*(1-.66*v);c.stroke();
+    if(v>.12||weight<2){
+     for(let side of [-1,1]){
+      if(random()<.20)continue;
+      const size=(n===4?21:25)*(1.14-.39*v)*(.73+random()*.62);
+      const bend=a+side*(.48+random()*.8);
+      leaf(X,Y,bend,size,size*(.16+random()*.117),tint+v*11+random()*10)
+     }
+    }
+    if(i===count-1)leaf(X,Y,a,18+16*random(),6,tint+14);
+    x=X;y=Y
+   }
+  };
+  for(let i=0;i<9;i++){
+   const a=i*2.4+.43*random(),l=133+62*random();
+   stem(256,265,a,l,3.2);
+   for(let j=0;j<5;j++){
+    const d=l*(.16+.163*j);
+    stem(256+d*Math.cos(a),265+d*Math.sin(a),a+(j%2?1:-1)*(.6+.75*random()),45+random()*50,1.7)
+   }
+  }
+ })
+}
+function summerRandom(seed){
+ return ()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296)
+}
+// Local painterly ground cover, not a claim about specific plant species.
+// One front-garden batch, tapered blades and the occasional pale seed head.
+let summerGrass;
+function edgeGrass(){
+ const R=summerRandom(1426),points=[],colors=[],normals=[];
+ function add(x,y,z,color,f){
+  points.push(x,y,z);normals.push(.12,.97,.21);
+  colors.push(color.r*f,color.g*f,color.b*f)
+ }
+ function tuft(x,z,size){
+  const color=new T.Color().setHSL(.196+.066*R(),.47+.23*R(),.135+.083*R());
+  for(let j=0;j<8;j++){
+   const a=tw*R(),c=Math.cos(a),s=Math.sin(a),d=.086*R();
+   const u=x+d*c,v=z+d*s;
+   const w=.008+.018*R(),h=size*(.45+.64*R()),lean=h*(.2+.6*R());
+   const X=u+c*lean,Z=v+s*lean;
+   add(u-w*s,.339,v+w*c,color,.16);
+   add(u+w*s,.339,v-w*c,color,.19);
+   add(X,.34+h,Z,color,1.05+R()*.69);
+   if(j===0&&R()<.31){
+    const tip=new T.Color(0xf0d289);
+    add(X-w*.36,.34+h,Z,tip,.45);add(X+w*.36,.34+h,Z+w*.46,tip,.64);
+    add(X+.023*c,.38+h,Z+.023*s,tip,1)
+   }
+  }
+ }
+ for(const [x,z,w,d] of frontGardenBeds){
+  const W=w/2-.18,D=d/2-.18;
+  for(const s of [-1,1]){
+   for(let t=-W;t<W;t+=.027+.073*R()){
+    const f=.65+.25*Math.sin(t*4)+.1*Math.sin(11*t);
+    tuft(x+t,z+s*(D-.23*R()),.05+.23*f*R())
+   }
+   for(let t=-D;t<D;t+=.037+.079*R())tuft(x+s*(W-.26*R()),z+t,.056+.15*R())
+  }
+  for(let j=0;j<w*d*4;j++)tuft(x+W*(R()*2-1),z+D*(R()*2-1),.076+R()*.19)
+ }
+ const g=new T.BufferGeometry();
+ for(const [key,data] of [['position',points],['normal',normals],['color',colors]])
+  g.setAttribute(key,new T.Float32BufferAttribute(data,3));
+ const m=new T.MeshLambertMaterial({vertexColors:true,side:T.DoubleSide});
+ m.onBeforeCompile=s=>{
+  s.uniforms.breeze=summerTime;
+  s.vertexShader='uniform float breeze;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+   #include <begin_vertex>
+   float bend=max(position.y-.34,0.);
+   transformed.x+=bend*.27*sin(breeze*2.04-dot(position.xz,vec2(.96,.66)));
+   transformed.z+=bend*.13*sin(breeze*3.11-position.z*1.42);
+  `);
+  // The blades represent two-sided leaf surfaces.
+  s.fragmentShader=s.fragmentShader.replace('#include <normal_fragment_begin>',
+   '#include <normal_fragment_begin>\nnormal*=faceDirection;')
+ };
+ summerGrass=mesh(scene,g,m);
+ summerGrass.castShadow=false
+}
 function leaves(n){
  if(foliage[n])return foliage[n];
  if(n<4)for(let i=0;i<13600;i++)rand();
@@ -33,7 +141,10 @@ function leaves(n){
   }
  });
  let m=new T.MeshLambertMaterial({map:t,alphaTest:.321,side:T.DoubleSide,shadowSide:T.DoubleSide});
- m.userData.plant=true;foliage[n]=m;return m
+ m.userData.plant=true;
+ m.userData.plain=t;
+ m.userData.summer=n===5?t:summerSpray(n);
+ foliage[n]=m;return m
 }
 // Tilted normals keep neighbouring clusters softly lit across their intersections.
 const leafPlanes=new T.PlaneGeometry(1,1,2,2);
@@ -46,10 +157,13 @@ const leafPlanes=new T.PlaneGeometry(1,1,2,2);
 }
 function tuft(p,x,y,z,r,n,h=1){
  let R=groveRand;
+ const spray={x,y,z,r,h:h*r,hue:(1+Math.sin(x+z*2.63+y*4.9))*.5};
+ if(p.userData.crown)p.userData.crown.sprays.push(spray);
  rand();
  for(let i=0;i<5;i++){
   let a=i*2.4+x+.45*R(),d=i===4?0:r*(.21+.37*R()),v=i===4?.42:-.2+.46*R();
   let o=mesh(p,leafPlanes,leaves(n),x+d*Math.sin(a),y+h*v*r,z+d*Math.cos(a));
+  o.userData.spray=spray;
   o.scale.set((1.77+R()*.35)*r,(1.77+R()*.33)*h*r,1.42*r);
   o.rotation.order='YXZ';o.rotation.y=a;o.rotation.x=i===4?-1.38:-.18-.58*R();o.rotation.z=1.42*R()-.71;
   if(i<4)rand()
@@ -73,7 +187,7 @@ function barkMap(white){
   }
   let g=c.createLinearGradient(0,0,0,h);g.addColorStop(0,'#15160925');g.addColorStop(.77,'#49391f0d');g.addColorStop(1,'#3433209a');c.fillStyle=g;c.fillRect(0,0,w,h);
  });
- let m=mapped(t);m.userData.plant=true;return groveWood[+white]=m
+ let m=mapped(t);m.userData.plant=true;m.userData.bark=true;return groveWood[+white]=m
 }
 function twig(p,x,y,z,X,Y,Z,d,D){
  const axis=new T.Vector3(X-x,Y-y,Z-z);
@@ -82,6 +196,8 @@ function twig(p,x,y,z,X,Y,Z,d,D){
 }
 function tree(p,x,y,z,h,n=0,fan=1){
  const G=group(p,x,y,z),R=groveRand;
+ G.userData.crown={sprays:[],x,y:y+h*.676,z,r:h*fan*.344,h:h*.326,hue:.5+.4*Math.sin(32*x+3.42*z)};
+ if(z>9&&z<16&&x>-26&&x<9)courtCrowns.push(G.userData.crown);
  let L=h*.13,dx=h*(R()-.5)*.045,dz=h*(R()-.5)*.053;
  cyl(G,0,L/2,0,h*.021,h*.029,L,barkMap(true),11);
  twig(G,0,L-.04,0,dx,h*.39,dz,h*.021,h*.018);
@@ -96,7 +212,7 @@ function tree(p,x,y,z,h,n=0,fan=1){
   tuft(G,X,Y,Z,width,(i%4===0?1:n),.91/fan);
   let u=m-Z*.44,v=k+X*.46,t=g+(Y-g)*.7;
   twig(G,m,g,k,u,t,v,h*.0055,h*.0021);
-  let f=mesh(G,leafPlanes,leaves(n),u,t,v);f.scale.set(1.68*width,1.68*width,width);f.rotation.order='YXZ';f.rotation.set(-.39,a-.92,R()-.5)
+  let f=mesh(G,leafPlanes,leaves(n),u,t,v);f.userData.spray={x:u,y:t,z:v,r:width,h:width,hue:G.userData.crown.hue};f.scale.set(1.68*width,1.68*width,width);f.rotation.order='YXZ';f.rotation.set(-.39,a-.92,R()-.5)
  }
  shade(p,x,y+.016,z,h*.83,h*.71);
  shade(p,x,y+.017,z,1.44,1.27);
@@ -197,6 +313,23 @@ function gardenAccents(p){
    }
   }
  }));
+ // Only tendrils hanging from the top are free to move. The stems
+ // trained around the columns remain attached to their supports.
+ climber.onBeforeCompile=s=>{
+  s.uniforms.breeze=summerTime;s.uniforms.illustration=illustrated;
+  s.vertexShader='uniform float breeze,illustration; varying float trailing;\n'+s.vertexShader.replace('#include <begin_vertex>',`
+   #include <begin_vertex>
+   trailing=illustration*step(2.34,position.y)*smoothstep(10.12,10.35,position.z);
+   float flex=trailing*(1.-uv.y);
+   transformed.x+=.069*flex*sin(breeze*2.12-position.x*.93);
+   transformed.z+=.039*flex*sin(breeze*1.77-position.x*1.28);
+  `);
+  s.fragmentShader='varying float trailing;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+    outgoingLight=mix(outgoingLight,vec3(.033,.14,.061)+
+      vec3(.54,.58,.12)*smoothstep(.09,.57,diffuseColor.g),trailing*.61);
+    #include <opaque_fragment>
+  `)
+ };
  for(let i=0;i<46;i++){
   const d=.33+R()*.61,x=8.1+i*.15,z=10.31+R()*.19;
   let o=card(p,x,3.34-d*.46,z,.26+R()*.34,d,climber,.48-R());
@@ -279,7 +412,7 @@ function flora(){
  for(let x of [-49,-44.7,-35,-28,-21])plant(x,-27.62,4.88+rand()*1.5,0);
  for(let [x,z] of [[-31,-15],[-23,-14],[-12,-15],[30.58,-37],[29.92,-40.4],[46,-37],[46,-14],[46,-4],[45.9,1.1],[39,14],[30,19]])plant(x,z,6+rand()*1.4,1);
  // The two front garden beds frame the uninterrupted view from the road.
- bed(-24,-14,9.8,14.8);bed(4.3,7.3,12.25,15.75);
+ for(const [x,z,w,d] of frontGardenBeds)bed(x-w/2,x+w/2,z-d/2,z+d/2);
  plant(-21.55,12.4,7.32,1,.34);plant(-16,12,6.45,0,.34);
  row(-23.5,14.04,-14.6,14.04,12,.72,.83);
  row(-23.5,10.78,-14.6,10.78,12,.72,.78);

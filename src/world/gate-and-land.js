@@ -153,6 +153,8 @@ let count=Math.ceil(w/4);
 for(let i=0;i<=count;i++){let t=i*w/count-w/2;box(q,t,1.245,0,.43,2.49,.42,redtile);box(q,t,2.52,0,.52,.11,.5,0xc4bda5)}
 for(let y of [1.23,2.07,2.22])box(q,0,y,0,w,.037,.05,0x344547);
 for(let x=.1;x<w;x+=.176)box(q,x-w/2,1.677,0,.03,1.31,.03,0x364444)}
+// Centre and footprint also drive the ground cover and the walking boundary.
+const frontGardenBeds=[[-19,12.3,10,5],[5.8,14,3,3.5]];
 function land(){
   const p=group(scene), bend=x=>Math.max(0,-x-4)*.35, road=x=>35+bend(x);
   // Keep the paving parallel to each street. The public road turns at the gate.
@@ -216,7 +218,8 @@ function land(){
     box(p,x,.266,z,w+.06,.089,d+.061,0xd9d2bc);
     box(p,x,.323,z,w-.21,.034,d-.21,0x71804e)
   }
-  bed(-19,12.3,10,5);bed(5.8,14,3,3.5);bed(32,-46,18,3);
+  for(const dims of frontGardenBeds)bed(...dims);
+  bed(32,-46,18,3);
   for(let [a,b] of avenueBeds)bed(7.65,(a+b)/2,1.4,b-a);
   // Low vine trellis running along the east courtyard.
   for(let i=0;i<3;i++){

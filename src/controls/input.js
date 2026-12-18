@@ -228,7 +228,10 @@ function useStills(){off=started=true;body.classList.add('off');select(place);re
 world.addEventListener('webglcontextlost',e=>{e.preventDefault();useStills()});
 world.addEventListener('webglcontextrestored',()=>location.reload());
 onload=async()=>{
-try{await renderModel();if(offlineBake){reveal();return}resizeModel();daymap=sky.material.map;started=true;select(place);draw();requestAnimationFrame(()=>{reveal();requestAnimationFrame(tick)})}
+try{await renderModel();if(offlineBake){reveal();return}resizeModel();daymap=sky.material.map;started=true;
+// Only the two explicit links on the comparison page skip the gate.
+const preview=location.hash==='#canopy'?7:location.hash==='#sunpatch'?8:0;
+select(place,preview);draw();requestAnimationFrame(()=>{reveal();requestAnimationFrame(tick)})}
 catch(e){console.error(e);useStills()}
 };
 

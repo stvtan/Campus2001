@@ -101,7 +101,7 @@ function buildFoyer(p){
  const stone=hallStone(),base=0x737268,edge=0x9d9488,wood=joinery().glaze,moss=0xb2bfac,iron=0x576760,
  lamp=new T.MeshBasicMaterial({color:0xfff7dc}),shell=0xe5e1d3;
  const b=(l,r,n,s,y,h,c)=>box(p,(l+r)*.5,y,(n+s)*.5,r-l,h,s-n,c);
- function slab(l,r,n,s,top,th=.151){b(l,r,n,s,top-th/2,th,stone)}
+ function slab(l,r,n,s,top,th=.151){return b(l,r,n,s,top-th/2,th,stone)}
  function tread(l,r,n,s,top,th=top,north=false){
   slab(l,r,n,s,top,th);
   const z=north?n:s,u=north?1:-1;
@@ -233,7 +233,9 @@ function buildFoyer(p){
    box(p,x+.087*s,yy+1.01,-2.11,.142,.055,6.71,iron)
   }
   if(f){
-   for(let [a,e] of [[-27.9,-5.43],[-5.42,0]])slab(a,e,1.26,3.65,yy+.009,.012);
+   // The 12 mm finish sits on an opaque 230 mm slab. Having both cast
+   // into the campus-scale shadow map caused stripes along sunlit floors.
+   for(let [a,e] of [[-27.9,-5.43],[-5.42,0]])slab(a,e,1.26,3.65,yy+.009,.012).castShadow=false;
 
    
   }

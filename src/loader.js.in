@@ -84,6 +84,10 @@ try{
   let bytes=data.subarray(p,p+size);p+=size;
   assets.push(type===3?bytes.slice():URL.createObjectURL(new Blob([bytes],{type:types[type]})))
  }
+ if(assets[38]){
+  const sidecar=assets[38];
+  assets[38]=inflate(sidecar.subarray(4),new DataView(sidecar.buffer,sidecar.byteOffset).getUint32(0,true));
+ }
  for(const el of document.querySelectorAll('img[data-part]'))el.src=assets[+el.dataset.part];
  const js=new TextDecoder().decode(inflate(data.subarray(p),{{SCRIPT_SIZE}}));
  const t=document.createElement('script');t.textContent=js;document.body.appendChild(t);t.remove();

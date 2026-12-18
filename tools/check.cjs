@@ -23,7 +23,17 @@ assert.ok(body===expected,'页面自带解包器未能还原 JS');
 new vm.Script(body);
 assert.equal(env.window.campusMedia.length,fs.readdirSync(path.join(root,'assets')).filter(f=>/\.(jpg|webp|png|bin)$/.test(f)).length);
 assert.ok(env.window.campusMedia[37] && fs.readFileSync(path.join(root,'assets/37.webp')).toString('ascii',8,12)==='WEBP','缺少晴天云层贴图');
-console.log('通过 · HTML 内置解包器、脚本语法、资源数量与晴天贴图');
+const occlusion=Buffer.from(env.window.campusMedia[38]);
+const side=occlusion.readUInt16LE(),count=occlusion.readUInt16LE(2);
+assert.ok(side>0&&count>0&&occlusion.length===4+16*count+side*side,'前院接触阴影图尺寸异常');
+for(let i=0;i<count;i++){
+ const base=4+16*i;
+ const [x,y,w,h]=[8,10,12,14].map(offset=>occlusion.readUInt16LE(base+offset));
+ assert.ok(x>0&&y>0&&w>1&&h>1&&x+w<=side&&y+h<=side,'前院接触阴影图块越界');
+}
+const packed=fs.readFileSync(path.join(root,'assets/38.bin'));
+assert.ok(require('node:zlib').inflateRawSync(packed.subarray(4)).equals(occlusion),'接触阴影解包不一致');
+console.log('通过 · HTML 内置解包器、脚本语法、资源数量、晴天贴图与前院接触阴影图块',count);
 
 
 // Run the actual collision and stepping code against the generated building meshes.

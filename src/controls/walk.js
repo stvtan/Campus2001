@@ -176,7 +176,7 @@ function tick(ms){
  const dt=prevTime?clamp((ms-prevTime)*.001,0,.09):0;prevTime=ms;
  if(!off&&started&&!modalUp()){
   advanceWalk(dt);adaptDrawing(ms);
-  if(dirty)draw()
+  if(summerStep(dt,ms)||dirty)draw()
  }
  if(!off)requestAnimationFrame(tick)
 }

@@ -8,12 +8,14 @@ function mood(){
  hemi.groundColor.setHex([0xf1d9bd,0xecc5a6,0xe5ded2][lit]);hemi.intensity=[1.73,1.35,2.23][lit];
  sky.material.map=[finishTex.sun,finishTex.eve,finishTex.mist][lit];sky.rotation.y=[-1.39,2.96,.75][lit];sky.material.color.setHex([0xffffff,0xffdaba,0xffffff][lit]);
  sky.material.color.multiplyScalar(lit===1?1.09:lit===2?1.54:1.18);sky.material.needsUpdate=true;scene.fog.color.setHex([0xdce4e3,0xe4c8b5,0xc8d1d4][lit]);
- if(illustrated.value)paintAtmosphere();
+ if(summerGrass)summerGrass.visible=!!illustrated.value;
+ for(const m of foliage)if(m)m.map=illustrated.value?m.userData.summer:m.userData.plain;
+ if(illustrated.value){paintAtmosphere();setFlecks(lit)}
  shadeParams.value=lit;renderer.shadowMap.needsUpdate=true;dirty=true;
 }
 function lightScene(){
  scene.fog=new T.FogExp2(0xdce4e3,.0044);
- surfaceFinish();
+ surfaceFinish();edgeGrass();
  sky=mesh(scene,new T.SphereGeometry(428,96,52),new T.MeshBasicMaterial({map:finishTex.sun,side:T.BackSide,fog:false,depthWrite:false}));
  sky.renderOrder=-4;sky.castShadow=sky.receiveShadow=false;
  hemi=new T.HemisphereLight(0xe0efff,0xf4ece0,1.56);scene.add(hemi);
