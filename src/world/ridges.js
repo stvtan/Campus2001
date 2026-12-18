@@ -15,13 +15,21 @@ function buildWoodedHills(parent){
   const verts=[],colors=[],coords=[],indices=[];
   const offset=periodic(9),bends=periodic(23),spurs=periodic(55);
   const rough=periodic(113),small=periodic(218),tops=periodic(381);
+  // Two shorter middle-distance spurs break up the skyline across the
+  // track. Keep the saddles between them open from the upper classrooms.
+  function shoulder(u,centre,width){
+   const d=(u*profile.length-centre)/width;
+   return Math.max(0,1-d*d)**2
+  }
   function height(u){
    // Periodic cubic B-spline: continuous shoulders, long saddles and
    // occasional small adjoining peaks, with no join at due south.
    const n=profile.length,t=(u-Math.floor(u))*n,i=Math.floor(t),f=t-i,g=1-f;
    const main=(g*g*g*profile[(i+n-1)%n]+(4-6*f*f+3*f*f*f)*profile[i]+
               (4-6*g*g+3*g*g*g)*profile[(i+1)%n]+f*f*f*profile[(i+2)%n])/6;
-   return main+4.4*bends(u)+3.8*spurs(u)+1.73*rough(u)+.87*small(u)+.57*tops(u)
+   const relief=layer===1?16*shoulder(u,10.83,.63)+15*shoulder(u,7.13,.76):
+                layer===2?6.8*spurs(u+.022)+3.4*rough(u+.5):0;
+   return main+relief+4.4*bends(u)+3.8*spurs(u)+1.73*rough(u)+.87*small(u)+.57*tops(u)
   }
   for(let i=0;i<=segments;i++){
    const u=i/segments,a=(i%segments)*tw/segments,h=height(u);
@@ -54,8 +62,8 @@ function buildWoodedHills(parent){
  // Each aspect has different openings. Leave space above the residential
  // blocks and avoid a sequence of isolated peaks behind the gym.
  belt(0,225,896,[17,27,24,18,39,57,26,21,43,33,49,32,17,30,41,58,34,26,34,26,22,37,35,18],14);
- belt(1,286,720,[34,31,49,38,37,61,71,43,33,70,49,36,44,66,48,56,66,51,36,44,55,39,28,46],18);
- belt(2,353,544,[49,59,45,55,71,86,66,72,87,70,55,83,55,50,79,78,71,48,69,74,56,68,53,46],22)
+ belt(1,286,720,[34,31,49,38,37,61,68,41,35,70,49,36,44,66,48,56,66,51,36,44,55,39,28,46],18);
+ belt(2,353,544,[49,59,45,55,71,86,56,59,85,57,46,78,54,50,79,78,71,48,69,74,56,68,53,46],22)
 }
 
 // One small, seamlessly repeating field of relief and tree crowns. Build once,
@@ -167,16 +175,29 @@ function woodedHillMaterial(random){
     // legible instead of fogging the entire distant mesh to a flat colour.
     float metres=length(landscape.xz-cameraPosition.xz);
     float low=1.-smoothstep(.2,1.03,up+.34*valley);
-    float mist=clamp(.10+.56*layer+.19*low+.00074*(metres-215.),.075,.91);
+    // The last range is visible across wide gaps in the nearer ridges.
+    // Let blue haze pool in its valleys without bleaching the sunlit spurs.
+    float distant=max(2.*layer-1.,0.);
+    float mist=.10+.56*layer+.19*low+.00074*(metres-215.);
+    float spur=smoothstep(-.33,.45,valley+.48*folds-.67*across*ridge.z+.23*streaks);
+    mist-=distant*(.29-.146*low+.04*spur);
+    mist=clamp(mist,.075,.91);
+    vec3 slope=mix(vec3(.006,.042,.125),vec3(.265,.478,.267),spur);
+    wood=mix(wood,slope*(1.+.82*streaks),.61*distant);
+    // On backlit ridges diffuse skylight still picks out the forest canopy.
+    float bounce=smoothstep(-.18,.32,.82*valley+.63*folds+streaks);
+    wood+=vec3(.062,.155,.095)*(bounce-.32)*(1.-glow)*min(1.,1.7*layer);
     vec3 air=mix(vec3(.29,.58,.785),vec3(.58,.807,.947),low*.82);
+    air+=distant*vec3(.056,.03,.068);
     if(lightPeriod==1.){
+     mist=min(.95,mist+.125*distant);
      air=mix(vec3(.54,.44,.65),vec3(.988,.668,.485),low*.82+.16*layer);
      wood=mix(wood*vec3(.90,.63,.96),vec3(.54,.245,.094),tips*.36);
     }
     if(lightPeriod==2.){
      air=mix(vec3(.32,.463,.577),vec3(.54,.66,.745),low);
      wood=mix(wood,vec3(.062,.137,.159),.34)*vec3(.75,.84,.98);
-     mist=min(.93,mist*.86+.125+.09*low);
+     mist=min(.93,mist*.86+.125+.09*low+.12*distant);
     }
     vec3 result=mix(wood,air,mist);
     if(illustration<.5){
