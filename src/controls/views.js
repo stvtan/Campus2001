@@ -51,7 +51,7 @@ function tip(i){
  if(i===6)return touch?'鸟瞰 · 拖动旋转，双指缩放':'鸟瞰 · 拖动旋转，滚轮缩放';
  if((i===1&&subIndex===18)||(i===2&&subIndex===19))return i===1?'一楼 · 通道直达内院，右手边暂定为卫生间':(passageFloor+1)+' 楼 · 通道正上方是办公室，右侧卫生间上下对齐';
  if(i===0&&subIndex===9)return '出校门往左看对街　·　音像店的位置按回忆推定';
- if(i===1&&subIndex===20)return '门厅进来左手下侧阶　·　内院四张球台，排法为推定';
+ if(i===1&&subIndex===20)return '操场南侧内院　·　东西向两排两列，位置为推定';
  if(i===1&&subIndex===19)return '从办公室过道右转 · 往前上短阶，沿北排外廊到东梯';
  if(i===1&&subIndex>=15)return ['前院 · 教室两扇门，右侧台阶通往内院','教室东前门 · 靠讲台和内院通道','教室西后门 · 靠黑板报和西梯'][subIndex-15];
  if(i===1&&subIndex===12)return '前院四级台阶为估计 · 穿过一楼到内院';
@@ -147,7 +147,7 @@ sideViews[1].push(['逐层',frontCheck(0)],['北排',[.05,1.83,-26.67,18.15,2.42
 sideViews[2].push(['逐层',frontCheck(1)],['玻璃廊',[-1.52,5.51,2.87,8.1,5.42,2.92,73]]);
 sideViews[3]=[['看讲台',poi[3][1]],['黑板报',[-13.67,5.51,-1.51,classroom.west+.19,5.42,-3.27,71]],['北窗',[-16.8,5.51,-6.94,-17.8,2.42,-39,73]]];
 sideViews[0].push(['音像店',[2.07,1.68,43.36,6.05,1.58,48.12,44]]);
-sideViews[1].push(['乒乓台',[-4.41,1.68,-15.36,-10.41,1.02,-11.38,62]]);
+sideViews[1].push(['乒乓台',[-14.87,1.68,-13.28,-21.14,.94,-18.58,58]]);
 // Close aerial checks share the same orbit controls as the full-campus view.
 function overhead(cx,cz,r,a,elevation){
  const span=r*Math.cos(elevation);
@@ -212,6 +212,7 @@ place=i;subIndex=k;clearMove();for(let j=0;j<poi.length;j++)buttons[j].setAttrib
 if(off){$('still').src=fallback[i];msg('需启用 WebGL 才能漫游，当前仅显示入口预览',true);return}
 let [x,y,z,X,Y,Z,F]=sideViews[i]?.[k][1]||poi[i][1];
 if(((i===1&&k===18)||(i===2&&k===19))&&innerWidth/innerHeight<1.14){x=-12.67;z=2.52;X=-9.35;Z=.65;F=81}
+if(i===1&&k===20&&innerWidth<innerHeight)F=77;
 if(i===1&&k===12&&innerWidth/innerHeight<1.14){x=-9.93;z=14.35;X=-9.54;Y=4.28;Z=1.16;F=63}
 if(i===1&&k===15&&innerWidth/innerHeight<1.4){
   x=-9.52;z=11.02;X=-14.54;Z=1.18;Y=3.68;F=innerWidth/innerHeight<.68?80:68;

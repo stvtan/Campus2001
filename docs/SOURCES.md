@@ -2,6 +2,13 @@
 
 从 [V24 通道定位图](../references/plans/Campus2001-v24-Plan.png)、[手绘平面](../references/plans/1000016969.webp) 和 [实景与复原对照册](../references/贵阳实验二中_实景与复原对照.html) 开始。对照册含五幅生成的校景推想及分年代实景，保留了原图链接。内嵌图片可离线查看，外链的可用性未逐项验证。
 
+## V43 球台与航拍
+
+- 校友回忆通常有四张，东西向、两排两列，比 V42 更靠西、更靠操场。采用这组相对关系，保留通往西阶的路。见[本机三种摆法与八期卫星图](../reviews/V43/Tables.html)。
+- [后期航拍](../references/photos/v25-aerial.jpg)从西南斜看，西楼转角外有两个蓝色长方形。原图 1899 × 1080，中心约在像素 (887, 763) 和 (904, 744)。沿用 `tools/height-study.py` 的球场标定，按院面低于球场 1.42 米、台高 0.76 米反投影，中心约为模型 (−46.5, −5.6) 和 (−42.3, −6.8) 米。长边约 2.5 米，接近南北向。像素少且高度是假设，只能列为疑似球台。该处距跑道更远，与本版内院位置不同。
+- 按同一机位查看 V43，四张台面只有一张完整露出，两张部分露出。实景树冠和楼角与模型有差异，遮挡模拟仅说明视线局限。没有据此在西楼转角外另放两张。
+- 本机 V16 Full 图 48、49 的 2001 年 4 月 13 日和 11 月 23 日 Landsat 影像约 15 米每像素，无法分辨球台。图 57、69、81 分别为 2013 年 9 月、2017 年 10 月和 2025 年 11 月的后期影像。另对照 Esri World Imagery Wayback 的 [2021 年 12 月 3 日](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/52930/19/221924/417549)、[2023 年 2 月 26 日](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/25285/19/221924/417549)、[2025 年 5 月 13 日](https://wayback.maptiles.arcgis.com/arcgis/rest/services/World_Imagery/WMTS/1.0.0/default028mm/MapServer/tile/51127/19/221924/417549) 影像。5 月能看到西侧空地，树冠和屋顶仍遮挡内院，未辨出四张台面。[5 月影像的拍摄记录](https://metadata.maptiles.arcgis.com/arcgis/rest/services/World_Imagery_Metadata_2025_r11/MapServer/4/query?f=json&geometry=106.70822%2C26.60552&inSR=4326&geometryType=esriGeometryPoint&spatialRel=esriSpatialRelIntersects&outFields=%2A&returnGeometry=false)可核对来源和分辨率。
+
 ## V42 金仓路街铺和内院球台
 
 - 校友提供的线索为出校门对面偏左有一家卖磁带的音像店。经确认，本版先用「音像」通用招牌。[2015 年 3 月的报道](https://mt.sohu.com/20150309/n409539942.shtml)将金仓路 10 号标为实验二中对面，介绍的是米皮店。这个门牌仅用来核对街段，不能移用到音像店。

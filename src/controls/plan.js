@@ -123,7 +123,9 @@ function showSiteRoute(){
   svg+='<text transform="translate('+x+' '+z+') rotate('+angle+')" text-anchor="middle" font-weight="600" fill="'+color+'" font-size="'+size+'">'+name+'</text>'
  };
  const rect=(x,z,X,Z,color)=>patch([[x,z],[X,z],[X,Z],[x,Z]],color);
- rect(-47,-75,5,-32,'#b3d2bd');rect(-39,-75,-4,-46,'#90c0a2');
+ const [sx,sz,halfStair]=fieldAccess[0];
+ patch([[-47,-75],[5,-75],[5,-30],[-10,-30],[-10,sz],[-47,sz]],'#b3d2bd');
+ rect(-39,-75,-4,-46,'#90c0a2');
  for(const x of [15.3,32.1]){
   rect(x,-75,x+15.8,-50,'#abd1be');rect(x+4.8,-57,x+11,-50,'#e7b19c')
  }
@@ -144,15 +146,18 @@ function showSiteRoute(){
  rect(-28,-7.8,12,3.7,'#d7ded9');rect(-3,-16.16,3,-7.8,'#cbd3c9');
  rect(-12,-5.46,-8,3.7,'#fff7e2');
  stroke([[-10,8],[-10,-11.8]],oak,.7);
- text(-18.9,9,'前院台阶',2.2,oak);text(-20,-1.1,'教室');text(-15.8,-15.6,'内院乒乓台',1.96,teal);
+ text(-18.9,9,'前院台阶',2.2,oak);text(-20,-1.1,'教室');text(-23,-13.05,'内院乒乓台',1.98,teal);
  const t=courtTables;
- for(const x of t.xs){
-  rect(x-t.width/2,t.z-t.length/2,x+t.width/2,t.z+t.length/2,teal);
-  stroke([[x-.91,t.z],[x+.91,t.z]],'#fff6df',.22)
+ for(const [x,z] of t.centres){
+  rect(x-t.length/2,z-t.width/2,x+t.length/2,z+t.width/2,teal);
+  const half=t.width/2+t.net;
+  stroke([[x,z-half],[x,z+half]],'#fff6df',.22)
  }
- text(-20,-22,'西侧下阶',2.35,oak);
- stroke([[-40.8,-32],[-40.8,-21]],oak,.8);
- stroke([[-40.8,-21],[-33,-21]],oak,.46);
+ const aisle=(t.centres[0][1]+t.centres[2][1])/2;
+ text(sx+6,-25.83,'西侧下阶',2.22,oak);
+ rect(sx-halfStair,sz,sx+halfStair,sz+2.97,'#e9dac1');
+ for(let j=1;j<9;j++)stroke([[sx-halfStair,sz+.33*j],[sx+halfStair,sz+.33*j]],oak,.09);
+ stroke([[sx,-32],[sx,aisle],[-32,aisle]],oak,.59);
  // One continuous route from the foyer to the field gallery and its east stair.
  rect(-2.81,-25.87,2.8,0,'#fff7e2');
  rect(-5.41,3.7,2.33,7.55,'#f3e4d5');

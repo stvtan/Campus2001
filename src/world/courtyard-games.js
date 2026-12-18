@@ -1,16 +1,19 @@
-// The location and count come from an alumnus. Keep the inferred layout in
-// one place for the scene, collision, and ground-floor diagram.
+// North is -Z. Players face east or west across the north-south nets.
+// The 2 x 2 arrangement is recalled. The offsets within the yard are estimates.
 const courtTables={
- xs:[-7.53,-11.78,-16.03,-20.28],z:-11.47,
+ centres:[[-19.05,-17.1],[-26.95,-17.1],[-19.05,-20.8],[-26.95,-20.8]],
  width:1.525,length:2.74,height:.76,net:.1525
 };
 function atCourtTable(x,z){
- const t=courtTables,d=Math.abs(z-t.z);
- if(d>t.length/2+.22)return false;
- return t.xs.some(cx=>Math.abs(x-cx)<t.width/2+.22+(d<.22?t.net:0))
+ const t=courtTables;
+ for(const [cx,cz] of t.centres){
+  const d=Math.abs(x-cx);
+  if(d<=t.length/2+.22&&Math.abs(z-cz)<t.width/2+.22+(d<.22?t.net:0))return true
+ }
+ return false
 }
 function buildCourtTables(parent){
- const {xs,z,width:w,length:l,height:y,net}=courtTables;
+ const {centres,width:w,length:l,height:y,net}=courtTables;
  const R=summerRandom(3142),rim=0x24534c,edge=0x8a9992,post=0x254846;
  // White lines sit inside the playing surface texture, with small flecks of
  // missing paint along the edges. No second plane over the tabletop.
@@ -59,8 +62,10 @@ function buildCourtTables(parent){
   box(b,0,.0125,.122,.009,.002,.11,0xf1cc8b);
   shade(b,0,-.006,.036,.239,.43)
  }
- for(const [i,x] of xs.entries()){
-  const p=group(parent,x,x< -13.7?-.008:-.015,z,i%2?pi:0);
+ for(const [i,[x,z]] of centres.entries()){
+  // Path, south paving and north apron match land() in gate-and-land.js.
+  const paving=x>=-20.9&&x<=-13.7?-.008:z>=-18.58?-.015:-.018;
+  const p=group(parent,x,paving,z,i%2?-pi/2:pi/2);
   p.userData.table=i+1;
   mesh(p,slab,slabMats,0,y-.0325,0);
   box(p,0,.629,0,.17,.115,1.47,0x6e847d);
