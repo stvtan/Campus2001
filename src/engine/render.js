@@ -11,12 +11,14 @@ function mood(){
  if(summerGrass)summerGrass.visible=!!illustrated.value;
  for(const m of foliage)if(m)m.map=illustrated.value?m.userData.summer:m.userData.plain;
  if(illustrated.value){paintAtmosphere();setFlecks(lit)}
+ horizonLight.value.setHex([0xcbe9f8,0xffdbc3,0xc6d8e2][lit]);
  shadeParams.value=lit;renderer.shadowMap.needsUpdate=true;dirty=true;
 }
 function lightScene(){
  scene.fog=new T.FogExp2(0xdce4e3,.0044);
  surfaceFinish();edgeGrass();
  sky=mesh(scene,new T.SphereGeometry(428,96,52),new T.MeshBasicMaterial({map:finishTex.sun,side:T.BackSide,fog:false,depthWrite:false}));
+ softenHorizon(sky.material);
  sky.renderOrder=-4;sky.castShadow=sky.receiveShadow=false;
  hemi=new T.HemisphereLight(0xe0efff,0xf4ece0,1.56);scene.add(hemi);
  sun=new T.DirectionalLight(0xfff0da,3.77);scene.add(sun);sun.target.position.set(0,0,-53);scene.add(sun.target);sun.castShadow=true;

@@ -1,9 +1,50 @@
+// Match the colour of the low sky and the haze between the ranges.
+const horizonLight={value:new T.Color()};
+const forestNoise={value:null};
+
+// Project a few pale, broken streaks across both the sky and the last ridge.
+// World directions keep the haze steady as the camera pans. Use the existing
+// seamless relief texture, with most of the variation in the vertical axis.
+const distantMist=`
+ float wisps(vec3 ray){
+  float h=ray.y-.155-.016*ray.x+.009*ray.z;
+  if(abs(h)>.115)return 0.;
+  float along=dot(ray.xz,vec2(.79,.63));
+  vec2 p=vec2(along*1.14+.18*ray.x*ray.z,h*3.8+.53+.09*along);
+  vec2 noise=texture2D(woods,p).rg;
+  float billow=noise.r+.165*(noise.g-.5)-abs(h)*1.45;
+  return .285*smoothstep(.438,.75,billow)*(1.-smoothstep(.045,.108,abs(h)));
+ }
+`;
+function softenHorizon(material){
+ material.onBeforeCompile=s=>{
+  const varyings='varying float horizon; varying vec3 skyRay;\n';
+  s.uniforms.horizonLight=horizonLight;s.uniforms.woods=forestNoise;
+  s.uniforms.illustration=illustrated;
+  s.vertexShader=varyings+s.vertexShader.replace('#include <begin_vertex>',`
+   #include <begin_vertex>
+   skyRay=normalize(mat3(modelMatrix)*position);
+   horizon=1.-smoothstep(.025,.329,abs(skyRay.y));
+  `);
+  s.fragmentShader=varyings+`
+   uniform vec3 horizonLight;
+   uniform float illustration;
+   uniform sampler2D woods;
+  `+distantMist+s.fragmentShader.replace('#include <opaque_fragment>',`
+    float veil=wisps(normalize(skyRay));
+    outgoingLight=mix(outgoingLight,horizonLight,.57*horizon*illustration);
+    outgoingLight=mix(outgoingLight,horizonLight*1.14,veil*illustration);
+    #include <opaque_fragment>
+   `)
+ }
+}
+
 // Azimuth runs from south through east. Heights are an artistic approximation,
 // not surveyed topography. A separate seed keeps the school and streets stable.
 function buildWoodedHills(parent){
  let seed=412078;
  const random=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
- const mat=woodedHillMaterial(random);
+ const mat=woodedHillMaterial(random),ranges=[];
  function periodic(n){
   const heights=Array.from({length:n},()=>random()*2-1);
   return u=>{
@@ -57,13 +98,18 @@ function buildWoodedHills(parent){
   for(const [name,values,size] of [['position',verts,3],['uv',coords,2],['color',colors,3]])
    g.setAttribute(name,new T.Float32BufferAttribute(values,size));
   g.setIndex(indices);
-  const o=mesh(parent,g,mat);o.castShadow=o.receiveShadow=false
+  ranges.push(g)
  }
  // Each aspect has different openings. Leave space above the residential
  // blocks and avoid a sequence of isolated peaks behind the gym.
  belt(0,225,896,[17,27,24,18,39,57,26,21,43,33,49,32,17,30,41,58,34,26,34,26,22,37,35,18],14);
  belt(1,286,720,[34,31,49,38,37,61,68,41,35,70,49,36,44,66,48,56,66,51,36,44,55,39,28,46],18);
- belt(2,353,544,[49,59,45,55,71,86,56,59,85,57,46,78,54,50,79,78,71,48,69,74,56,68,53,46],22)
+ belt(2,353,544,[49,59,45,55,71,86,56,59,85,57,46,78,54,50,79,78,71,48,69,74,56,68,53,46],22);
+ // Preserve the procedural seed order. Draw far to near so a translucent
+ // treetop has the next hillside (or the real sky) behind it.
+ for(const g of ranges.reverse()){
+  const o=mesh(parent,g,mat);o.castShadow=o.receiveShadow=false
+ }
 }
 
 // One small, seamlessly repeating field of relief and tree crowns. Build once,
@@ -120,11 +166,16 @@ function woodlandPattern(random){
  return tex
 }
 function woodedHillMaterial(random){
- // Render all ranges in the same opaque batch. Vertex channels carry
+ // Keep a depth-writing batch in the opaque queue. Vertex channels carry
  // depth layer, height up the slope and the signed lateral gradient.
+ forestNoise.value=woodlandPattern(random);
  return new T.ShaderMaterial({
-  side:T.DoubleSide,vertexColors:true,
-  uniforms:{woods:{value:woodlandPattern(random)},lightPeriod:shadeParams,illustration:illustrated},
+  // From inside the ring only the inward face contributes. Preserve a
+  // fully opaque canvas when compositing coverage for photo exports.
+  side:T.BackSide,vertexColors:true,extensions:{derivatives:true},
+  blending:T.CustomBlending,blendSrc:T.SrcAlphaFactor,blendDst:T.OneMinusSrcAlphaFactor,
+  blendSrcAlpha:T.OneFactor,blendDstAlpha:T.OneMinusSrcAlphaFactor,
+  uniforms:{horizonLight,woods:forestNoise,lightPeriod:shadeParams,illustration:illustrated},
   vertexShader:`
    varying vec2 forestUV;
    varying vec3 ridge;
@@ -138,6 +189,8 @@ function woodedHillMaterial(random){
   `,
   fragmentShader:`
    uniform sampler2D woods;
+   uniform vec3 horizonLight;
+   ${distantMist}
    uniform float lightPeriod,illustration;
    varying vec2 forestUV;
    varying vec3 ridge;
@@ -157,7 +210,12 @@ function woodedHillMaterial(random){
     vec2 gullies=uv*vec2(1.,.63);
     gullies.x+=.28*uv.y+.094*valley+.041*canopy.g;
     float folds=texture2D(woods,gullies).r-.5;
-    if(belowCrest<edge)discard;
+    float cut=belowCrest-edge;
+    float pixel=max(.04,fwidth(belowCrest));
+    float softness=max(.79*pixel,.09+.29*layer);
+    float coverage=smoothstep(-softness*.47,softness*1.54,cut);
+    float veil=wisps(normalize(landscape-cameraPosition));
+    if(coverage<=0.)discard;
     float leaves=canopy.b-.43;
     float side=-.22*dot(dir,sun)-.66*across*ridge.z;
     float sunward=side+.98*valley+folds*.84+up*.34;
@@ -200,11 +258,18 @@ function woodedHillMaterial(random){
      mist=min(.93,mist*.86+.125+.09*low+.12*distant);
     }
     vec3 result=mix(wood,air,mist);
+    // Sky light filters through the edge of the forest. Fade over a
+    // wider angle behind open saddles, and leave the nearer crowns crisp.
+    float openSky=smoothstep(.12,.88,.49+valley+.75*folds+.24*side);
+    float reach=metres*(.0015+.008*layer);
+    float fringe=1.-smoothstep(0.,reach*(.56+openSky),max(0.,cut));
+    coverage*=1.-illustration*(.042+.32*layer)*(.5+.70*openSky)*fringe;
+    result=mix(result,horizonLight*1.14,veil*layer*layer*illustration);
     if(illustration<.5){
      float luma=dot(result,vec3(.21,.72,.07));
      result=mix(result,vec3(luma),.31);
     }
-    gl_FragColor=vec4(result,1.);
+    gl_FragColor=vec4(result,coverage);
     #include <colorspace_fragment>
    }
   `
