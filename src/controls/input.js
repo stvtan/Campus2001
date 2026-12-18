@@ -229,9 +229,10 @@ world.addEventListener('webglcontextlost',e=>{e.preventDefault();useStills()});
 world.addEventListener('webglcontextrestored',()=>location.reload());
 onload=async()=>{
 try{await renderModel();if(offlineBake){reveal();return}resizeModel();daymap=sky.material.map;started=true;
-// Only the two explicit links on the comparison page skip the gate.
+// Explicit study links can start away from the gate.
 const preview=location.hash==='#canopy'?7:location.hash==='#sunpatch'?8:0;
-select(place,preview);draw();requestAnimationFrame(()=>{reveal();requestAnimationFrame(tick)})}
+if(location.hash==="#flag")select(4,5);else select(place,preview);
+draw();requestAnimationFrame(()=>{reveal();requestAnimationFrame(tick)})}
 catch(e){console.error(e);useStills()}
 };
 

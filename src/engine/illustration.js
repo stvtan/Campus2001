@@ -4,11 +4,11 @@
 const illustrated={value:1};
 const campusWeather=[
  {key:0xfff0ce, power:4.5, dome:0xb7deff, ground:0xd6d8fa, ambient:1.9,
-  fog:0xa6dfff, sky:0xffffff, gain:1.0},
+  fog:0xa6dfff, sky:0xffffff, gain:1.0,wind:{mean:.49,gust:.44,heading:.38}},
  {key:0xffad6c, power:4.8, dome:0xc8d4ff, ground:0xffc1ad, ambient:1.6,
-  fog:0xffd2bc, sky:0xffdfd3, gain:1.25},
+  fog:0xffd2bc, sky:0xffdfd3, gain:1.25,wind:{mean:.29,gust:.29,heading:.2}},
  {key:0xe6f8ff, power:.73, dome:0xd9efff, ground:0xd2dbe5, ambient:2.55,
-  fog:0xc9e4ed, sky:0xd2ecff, gain:1.84}
+  fog:0xc9e4ed, sky:0xd2ecff, gain:1.84,wind:{mean:.70,gust:.34,heading:.61}}
 ];
 function paintAtmosphere(){
  const w=campusWeather[lit];

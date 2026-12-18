@@ -292,7 +292,12 @@ function buildGrounds() {
   cyl(stands,x,11.46,z,.081,.081,.065,metal);
   mesh(stands,new T.SphereGeometry(.107,12,8),metal,x,11.56,z);
   rod(stands,x+.093,.95,z,x+.08,11.45,z,.009,chalk,4);
-  const fc=canvas(384,256);fc.fillStyle='#db241e';fc.fillRect(0,0,384,256);fc.scale(12.8,12.8);
+  const fc=canvas(768,512);fc.fillStyle='#db241e';fc.fillRect(0,0,768,512);
+  // Narrow turned hems and reinforced hoist, baked into the same canvas.
+  fc.fillStyle='#860e1042';fc.fillRect(0,0,12,512);
+  fc.strokeStyle='#8c121349';fc.lineWidth=2;fc.strokeRect(10,5,752,502);
+  fc.strokeStyle='#ffbe942b';fc.lineWidth=1;fc.strokeRect(12,7,748,498);
+  fc.scale(25.6,25.6);
   for(let [sx,sy] of [[5,5],[10,2],[12,4],[12,7],[10,9]]){
     const dir=sx===5?-pi/2:Math.atan2(5-sy,5-sx);
     fc.beginPath();
@@ -302,10 +307,9 @@ function buildGrounds() {
     }
     fc.closePath();fc.fillStyle='#ffde42';fc.fill('nonzero')
   }
-  const flag=pigment(fc,{side:T.DoubleSide,emissive:0x330400});
-  cloth(stands,24,9,1,1,flag,(u,v)=>{
-    let a=Math.sin(9*u+v*.66)*u*.26+Math.sin(17*u-v)*u*.055;
-    return [x+.078+u*.93+a,11.34-v*1.78-u*.21+u*.091*Math.sin(10*u+1.4*v),z-u*2.26+a*.27]
-  });
+  const flag=pigment(fc,{side:T.DoubleSide});
+  flag.userData.flag=true;
+  // The sun shadow atlas is static. Only the fixed mast casts into it.
+  cloth(stands,48,24,1,1,flag,(u,v)=>[x+.078,11.34-v*1.78,z-u*2.67]).castShadow=false;
 }
 

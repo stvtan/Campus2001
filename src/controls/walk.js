@@ -176,7 +176,9 @@ function tick(ms){
  const dt=prevTime?clamp((ms-prevTime)*.001,0,.09):0;prevTime=ms;
  if(!off&&started&&!modalUp()){
   advanceWalk(dt);adaptDrawing(ms);
-  if(summerStep(dt,ms)||dirty)draw()
+  const airMoving=windStep(dt,ms),leavesMoving=summerStep(dt,ms);
+  // Use one idle cadence even when both flag and trees are moving.
+  if(dirty||airMoving||(leavesMoving&&!flagView.visible))draw()
  }
  if(!off)requestAnimationFrame(tick)
 }

@@ -37,7 +37,8 @@ console.log('通过 · HTML 内置解包器、脚本语法、资源数量、晴�
 
 
 // Run the actual collision and stepping code against the generated building meshes.
-const suite=['walk','surface','west','motion','practice'].map(name=>text('tools/'+name+'-test.js')).join('\n');
+// Keep the asynchronous practice test last so the VM returns its promise.
+const suite=['walk','surface','west','motion','wind','practice'].map(name=>text('tools/'+name+'-test.js')).join('\n');
 require('./geometry.cjs')(body,suite,{assert,window:env.window}).catch(error=>{
   console.error(error);process.exitCode=1
 });

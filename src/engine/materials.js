@@ -48,6 +48,7 @@ function surfaceFinish(){
   let m=o.material;if(coated.has(m))return;coated.add(m);
   if(m.isMeshLambertMaterial&&foliage.includes(m)){paintCanopy(m);return}
   if(!m.isMeshStandardMaterial)return;
+  if(m.userData.flag){fitFlag(o);return}
   if(m.userData.mural)m.map=tx.mural;
   const windowPane=m===groundGlaze||m.userData.window||paneMats.includes(m);
   const metric=m.map&&m.userData.len;
