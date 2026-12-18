@@ -187,19 +187,6 @@ function paintCanopy(m){
  }
 }
 
-// Preserve two overlapping mountain silhouettes in humid air. The outer
-// range takes more skylight, independently of the player's viewing angle.
-const paintedRidges=`
- if(illustration>.5){
-   float farHill=smoothstep(260.,304.,length(pt4.xz+vec2(0.,51.)));
-   float fold=dot(n4,vec3(.43,.35,.32));
-   vec3 mountain=mix(vec3(.043,.15,.21),vec3(.155,.37,.42),smoothstep(-.31,.83,fold));
-   mountain=mix(mountain,vec3(.32,.53,.74),farHill*.8);
-   if(lightPeriod==1.)mountain*=vec3(1.2,.71,.87);
-   outgoingLight=mix(mountain,outgoingLight,.19);
- }
-`;
-
 // Elevation and azimuth match SphereGeometry's UVs. Only glazing that sees
 // the sky gets new reflections. At eye level keep the local cubemap.
 const reflectedSky=`

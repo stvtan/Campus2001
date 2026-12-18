@@ -53,7 +53,7 @@ function surfaceFinish(){
   const tile=m.userData.len&&!m.userData.gravel&&m!==classroomFinishes.boards;
   const wear=!(o.userData.kid||m.userData.plant||m.transparent||m.alphaTest);
   const dapple=m===ivory||m===slate||m===pathTile||m.userData.gravel||m.userData.bark;
-  let features=(windowPane?1:0)+(tile?2:0)+(wear?4:0)+(m.userData.gravel?8:0)+(m===groundGlaze?16:0)+(paneMats.includes(m)?32:0)+(o.userData.kid?64:0)+(m.userData.ridge?128:0)+(m.userData.court?256:0)+(dapple?512:0)+(m===ivory?1024:0)+(m.userData.bark?2048:0);
+  let features=(windowPane?1:0)+(tile?2:0)+(wear?4:0)+(m.userData.gravel?8:0)+(m===groundGlaze?16:0)+(paneMats.includes(m)?32:0)+(o.userData.kid?64:0)+(m.userData.court?256:0)+(dapple?512:0)+(m===ivory?1024:0)+(m.userData.bark?2048:0);
   if(tile&&m.roughness===.88)m.roughness=.69;
   m.customProgramCacheKey=()=>'courtyard'+features;
   m.onBeforeCompile=s=>{
@@ -209,7 +209,7 @@ function surfaceFinish(){
        outgoingLight=mix(outgoingLight,outgoingLight*.56+glassLight*(.23+.21*shineGlass)*mix(.63,1.,occ4),frame4);
       `}
     `:''}
-    ${m.userData.ridge?paintedRidges:paintedLight}
+    ${paintedLight}
     ${m===ivory?`
     if(illustration>.5){
      // Under the eaves, softly warm the upward bounce. In sunlight
@@ -254,7 +254,7 @@ function surfaceFinish(){
     float haze=density4*.805;
     if(illustration>.5){
       float distanceFog=fogDensity*vFogDepth;
-      haze=${m.userData.ridge?'.62':'.89'}*(1.-exp(-distanceFog*(distanceFog*1.13+.47)));
+      haze=.89*(1.-exp(-distanceFog*(distanceFog*1.13+.47)));
     }
     gl_FragColor.rgb=mix(gl_FragColor.rgb,fogColor,haze);
    #endif

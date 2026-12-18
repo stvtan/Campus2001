@@ -428,51 +428,5 @@ function buildNeighborhood(){
     sapling(x,99 + rnd()*2.7,6.1+rnd()*3.6);
   }
   for(let p of [[25,47],[49,46],[19,51],[-39,66],[-101,28],[-99,35],[-96,44],[-47,86],[115,-138],[104,-90],[87,24],[16,84]])sapling(...p);
-  // Fractured ridges, not a flat mountain billboard. At ground level the near belt
-  // leaves gaps through which the paler second belt can be seen.
-  const foliage=document.createElement('canvas');foliage.width=foliage.height=256;
-  const brush=foliage.getContext('2d');brush.fillStyle='#e1e1e1';brush.fillRect(0,0,256,256);
-  for(let i=0;i<4500;i++){
-    const rad=1+rnd()*2.2,x=rnd()*256,y=rnd()*256,b=Math.floor(169+rnd()*85);
-    brush.fillStyle='rgba('+b+','+b+','+b+',0.75)';
-    brush.beginPath();brush.ellipse(x,y,rad*.8,rad,0,0,2*pi);brush.fill();
-  }
-  const woodland=new T.CanvasTexture(foliage);woodland.colorSpace=T.SRGBColorSpace;
-  woodland.wrapS=woodland.wrapT=T.RepeatWrapping;woodland.repeat.set(14,2.1);
-  const hillMat=new T.MeshStandardMaterial({vertexColors:true,map:woodland,roughness:1,side:T.DoubleSide});
-  hillMat.userData.ridge=true;
-  function hills(r0,count,rings,amplitude,seed){
-    const v=[],colors=[],uv=[],indices=[],s=Math.sin,
-      base=new T.Color(seed===0?0x627b66:0x637675),bright=new T.Color(0x87936d),rock=new T.Color(0x9a9a88);
-    function crest(t){
-      t+=seed*4.16;
-      const h0=.44+.22*s(7*t+.85)+.13*s(13*t+1.82)+.22*s(4*t)+.09*s(18*t-1.4)+.034*s(34*t+3);
-      return 9+amplitude*Math.pow(Math.max(.01,h0),1.15);
-    }
-    for(let j=0;j<=rings;j++)for(let i=0;i<count;i++){
-      const u=j/rings,t=2*pi*(i+(rnd()-.5)*.5)/count,
-        b=.54+.097*s(8*t+seed)+.04*s(16*t-1.4*seed),
-        r=r0+u*94+9*s(11*t+seed)+6*s(6*t)+rnd()*2,
-        peak=crest(t+.05*s(u*4.1+t*8)),
-        factor=Math.exp(-Math.pow((u-b)*4,2)),
-        y=-4+peak*factor+(rnd()-.5)*3.7,
-        shade=base.clone().lerp(bright,rnd()*.35).multiplyScalar(.76+.22*factor+rnd()*.26);
-      if(peak>amplitude*.58&&factor>.37&&factor<.82)shade.lerp(rock,.37+rnd()*.3);
-      v.push(Math.sin(t)*r,y,-51+Math.cos(t)*r);
-      uv.push(i/count,u);colors.push(shade.r,shade.g,shade.b);
-      if(j<rings){
-        let k=j*count+i,l=j*count+(i+1)%count;indices.push(k,k+count,l,l,k+count,l+count);
-      }
-    }
-    const geom=new T.BufferGeometry();
-    geom.setAttribute('position',new T.Float32BufferAttribute(v,3));
-    geom.setAttribute('color',new T.Float32BufferAttribute(colors,3));
-    geom.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
-    geom.setIndex(indices);geom.computeVertexNormals();
-    const mountain=mesh(neighborhood,geom,hillMat);
-    mountain.castShadow=false;mountain.receiveShadow=false;
-  }
-  hills(194,240,16,57,0);
-  hills(258,216,13,89,1);
+  buildWoodedHills(neighborhood);
 }
-

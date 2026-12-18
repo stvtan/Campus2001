@@ -22,6 +22,7 @@ controls/routes.js
 world/gate-and-land.js
 world/grounds.js
 world/neighborhood.js
+world/ridges.js
 world/pupil.js
 buildings/gym.js
 buildings/classroom.js
