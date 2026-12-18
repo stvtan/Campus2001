@@ -1,0 +1,13 @@
+# 本机历史对照
+
+这些链接指向项目根目录下的 `reviews/`。它保留比较图、实景校勘和视频，在 GitHub 或全新克隆中不可用。各对照页的「进入当前漫游」链接指向工作版，V35 单独保留当时的试样。要体验任一旧版，按 [README](../README.md#版本管理) 用版本号构建。
+
+- V40 清理台阶、墙裙、隔墙和地面重叠，校正内院侧阶、看台落脚和斜墙、弧墙贴图。查看[移动闪烁对照](../reviews/V40/Compare.html#micro)与[验收记录](ENGINEERING.md#v40-墙体台阶与贴图)。北排西端修正屋顶小间位置。额外楼梯尚待证实，详见[实景、卫星图与可切换的梯井假设](../reviews/V40/Evidence.html)。
+- V39 改善远山和低空的衔接。[看台全景和两处放大对照](../reviews/V39/Compare.html)可切换到夕照、阴天。山形沿用 V38，校园模型保持不变。见[山脊与低空](ENGINEERING.md#v39-山脊与低空)。
+- V38 修正从看台望向北侧住宅和体育馆后的两段远山。[看台全景与两处放大对照](../reviews/V38/Compare.html)使用接近反馈截图的视角。校园模型沿用 V36。
+- V37 只调整校外远山。选「操场 → 台上」朝体育馆看，或看 [V36 与 V37 同机位对照](../reviews/V37/Compare.html)。山形为视觉推定，校园模型和其余美术保留 V36。见[远山与模型的关系](ENGINEERING.md#v37-校外远山)。
+- V36 加入前院树影、微风和外廊接缝阴影。选「校门 → 树梢」看枝叶，选「校门 → 树影」看阳光落在台阶前。按 V 或点山景图标原地切换动画和原景。停步后风会渐歇，阴天收起碎光。见[V35 与 V36 八个机位对照](../reviews/V36/Compare.html)及[方法与测试](ENGINEERING.md#v36-夏日树影)。
+- 本地回看可打开 [V35 试样](../reviews/CourtyardStudy/Campus2001.html) 或 [V34 对照](../reviews/V34/Compare.html)。这些对照依赖本机 reviews 存档，普通离线漫游只需要当前单页。
+- [西楼一楼台阶](../reviews/V33/WestSteps.jpg)与 [V32 航拍比例](../reviews/V32/Proportions.html)供测量对照。
+- [V30 行走录像](../reviews/V30/Walkthrough.mp4)保留当时的操作表现。
+- [旧网页与版本标签对照表](../reviews/builds.tsv)列出本机整理时核验过的文件名与 SHA-256。V32 的校门起点版对应 `campus-v32`。

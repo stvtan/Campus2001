@@ -43,7 +43,7 @@ assets/00 为浮雕，01 为彩绘，02 至 04 为天空，05.bin 为 4096 × 40
 
 ## V40 墙体、台阶与贴图
 
-2026 年 12 月 18 日，以 V39 为对照。[八个机位及微移回放](../dist/V40/Compare.html)和[北排楼梯证据](../dist/V40/Evidence.html)保存在本机。考证结论见 [CAMPUS.md](CAMPUS.md)。楼高、场地比例、控制器、人物眼高和美术方向沿用原版。
+2026 年 12 月 18 日，以 V39 为对照。[八个机位及微移回放](../reviews/V40/Compare.html)和[北排楼梯证据](../reviews/V40/Evidence.html)保存在本机。考证结论见 [CAMPUS.md](CAMPUS.md)。楼高、场地比例、控制器、人物眼高和美术方向沿用原版。
 
 ### 修改位置
 
@@ -69,7 +69,7 @@ assets/00 为浮雕，01 为彩绘，02 至 04 为天空，05.bin 为 4096 × 40
 1. 运行 `node tools/surface-audit.cjs > dist/surfaces.json`，可加参数指定另一份源码根目录。扫描合批前中心位于 x −68 至 68、z −157 至 52 的箱体、平面和挤出面，排除透明、植被、人物等。按法线和面距分组，面距容差 0.04 毫米，相交面积至少 1 平方厘米。统计含隐藏接触和构件端头，多重交叠会重复计入。不能将面积降幅直接换算成可见闪烁降幅。
 2. 用 Playwright CLI 在独立 3D 页面执行 `run-code --filename=tools/surface-bench.js`。测试后重载，以恢复动画。1000 × 620、24 位深度、4 重采样，锁定场景时间。相机不动，对不透明材质临时切换小于等于和严格小于，记录任一 RGB 通道变化超过 24 的像素。这是定位线索，交界边缘也会入选。V40 教室门视点剩 279 个，261 个沿墙裙收口同一行，微移时该行 3 个样本亮度变化超过 10。
 3. 相机和目标每帧横移 0.1 毫米，共 11 帧。取每像素亮度最大值与最小值之差，再取区域中位数，范围 0 至 255。前院阶边、前墙、楼前长阶、篮球场下阶四块 5 × 5 像素区域分别由 35、62、32、35 降为 1、0、0、0。篮球场南侧九级踏面每级中段各取 65 点，原中位数依次为 36、36、0、0、18、18、8、27、36，现均为 0。第五到七级仍有单点变化最高 17。少量门窗交界、墙端和相交细部仍需随实际视角复查。
-4. Apple M3 上 Chromium，1920 × 1080，从校门按 W，固定 60 Hz 移动步长。按 V39、V40、V40、V39 顺序，每轮预热 60 帧，再测 240 帧。各版 480 帧，平均约 16.67 毫秒，P95 均为 16.8 毫秒，无超过 25 毫秒的帧。平均绘制调用均为 277.16，终点一致。计时脚本见本机 [timing.js](../dist/V40/timing.js)。GPU 时间随轮次波动，不能据此断言提速。未在手机真机或其他显卡测试。
+4. Apple M3 上 Chromium，1920 × 1080，从校门按 W，固定 60 Hz 移动步长。按 V39、V40、V40、V39 顺序，每轮预热 60 帧，再测 240 帧。各版 480 帧，平均约 16.67 毫秒，P95 均为 16.8 毫秒，无超过 25 毫秒的帧。平均绘制调用均为 277.16，终点一致。计时脚本见本机 [timing.js](../reviews/V40/timing.js)。执行前分别用 `python3 tools/preview.py 39 --legacy` 和 `python3 tools/preview.py 40 --legacy` 恢复两个输入。GPU 时间随轮次波动，不能据此断言提速。未在手机真机或其他显卡测试。
 
 ## V39 山脊与低空
 
@@ -122,7 +122,7 @@ V36 与 V37 在浏览器中同机位对照，七个晴天机位和两组天气�
 
 三条路线两版平均帧间隔均约 16.67 毫秒，未记录超过 25 毫秒的帧。单轮波动明显，均值差不代表固定开销。新增 6988 个花坛草叶三角形，九机位最多多两次绘制。检查了 390 × 844 竖屏布局和减少动态效果，未做实体手机性能测试。最后仅合并花坛尺寸参数，计时基于合并前同尺寸的版本。
 
-[本地分轮数据](../dist/V36/timings.json)与[对照页](../dist/V36/Compare.html)。复测需要本地 `dist/CourtyardStudy/Campus2001.html` 存档。在工作版单页用 Playwright CLI 运行 `tools/summer-bench.js`，具体测试路径见脚本文件头。`tools/summer-views.js` 导出同机位静帧并检查天气、风格切换和新视点。把对照静帧、`tools/summer-compare.html` 和可漫游单页放在同一目录使用。
+[本地分轮数据](../reviews/V36/timings.json)与[对照页](../reviews/V36/Compare.html)。复测前用 `python3 tools/preview.py 35 --legacy` 恢复 `dist/CourtyardStudy/Campus2001.html`。在工作版单页用 Playwright CLI 运行 `tools/summer-bench.js`，具体测试路径见脚本文件头。`tools/summer-views.js` 导出同机位静帧并检查天气、风格切换和新视点。把对照静帧、`tools/summer-compare.html` 和可漫游单页放在同一目录使用。
 
 ## V34 前院光影样板
 
@@ -150,7 +150,7 @@ Chrome 无头浏览器，ANGLE Metal，Apple M3。晴日，默认人物开启，
 
 ### 重做对照
 
-准备本地只读的 `dist/V33/Campus2001.html` 和新构建的 `dist/Campus2001.html`。在 Playwright CLI 的同一会话打开后者，执行以下命令。脚本仅在测试页内控制相机和步行时间。
+用 `python3 tools/preview.py 33 --legacy` 准备 `dist/V33/Campus2001.html` 和新构建的 `dist/Campus2001.html`。在 Playwright CLI 的同一会话打开后者，执行以下命令。脚本仅在测试页内控制相机和步行时间。
 
 ```sh
 mkdir -p output/playwright

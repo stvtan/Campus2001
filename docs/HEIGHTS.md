@@ -1,6 +1,6 @@
 # V32 航拍比例与人物净空
 
-2026 年 12 月 17 日，贵阳实验二中宅吉校区。打开[同机位对照](../dist/V32/Proportions.html#roof)查看量线，或查看[静态对照](../dist/V32/Roof.jpg)。这两个文件含私人航拍，只在本机保存。
+2026 年 12 月 17 日，贵阳实验二中宅吉校区。打开[同机位对照](../reviews/V32/Proportions.html#roof)查看量线，或查看[静态对照](../reviews/V32/Roof.jpg)。这两个文件含私人航拍，只在本机保存。
 
 **复原原则**　本人最在意楼体与场地在航拍里的比例。先用两场确定相机，再看楼体、院落和通道的相对大小与间距。各区域共用同一投影。约 250 米一圈是量级核对，人物是否卡住另做通行检查。V32 延用 V31 全部建筑和场地尺寸，包括 3.68 米标准层高和原弯道。
 
@@ -36,6 +36,7 @@
 
 ```sh
 python3 tools/height-study.py
+python3 tools/preview.py 32 --legacy
 python3 tools/height-study.py --capture > dist/V32/capture.js
 playwright-cli run-code --filename=dist/V32/capture.js
 python3 tools/height-study.py --compare model-v32.jpg

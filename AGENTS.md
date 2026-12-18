@@ -6,6 +6,10 @@
 
 V24 Lite 是本地工程起点。original/ 保存只读参照，archive/history/ 里较大的 Full 版本时间更早。后续以当前工作树和用户最新纠正为准。不要用旧版文件整体覆盖新进度。优先在 src/ 和 assets/ 改，dist/ 由 tools/build.py 生成。场景文件按 src/order.txt 顺序共用同一脚本作用域。保留 Three.js 许可、离线单页输出、桌面和触控操作。
 
+## 版本管理
+
+GitHub 私有仓库为 `stvtan/Campus2001`，主线 `main`。日常只更新 `dist/Campus2001.html`。按提交和 `campus-v数字` 标签回看，使用 `python3 tools/preview.py 39` 生成同一份 `dist/History.html`，不再为每版复制完整工程或生成独立目录。V35 是单独的 `study-v35` 试样。已发布标签保持原指向。提交前核对暂存范围，不把本机 `reviews/`、`dist/`、原片、同学聊天、录音和历史网页加入仓库。旧版对照资料的存放和复测见 README.md。
+
 ## 复原要点
 
 - **优先对齐航拍比例**。用同一机位核对教学楼、两块球场、跑道和院落的相对大小、间距与轮廓，记录偏差。约 250 米一圈用于交叉检查。保留现有尺寸，不为凑圈长或适配 1.60 米人物单独缩放场地或楼层。人物通行另查门洞、楼梯和连廊。参见 docs/HEIGHTS.md。
