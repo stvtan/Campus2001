@@ -128,11 +128,11 @@ function buildFoyer(p){
  // Continuous raised walk alongside the office, with the existing upper link above.
  slab(-1.62,.86,-16.16,-5.46,.60,.60);
  // Steps face the west courtyard. Close to the gallery the pavement is already 15 cm higher.
- for(const [n,s,num] of officeSteps.sections){
+ for(const [n,s,num,foot] of officeSteps.sections){
   const {edge:start,run}=officeSteps;
   for(let i=0;i<num;i++){
    const x=start-(i+1)*run,y=officeTread(i);
-   slab(x,x+run,n,s,y,y);
+   slab(x,x+run,n,s,y,y-foot);
    box(p,x-.002,y-.029,(s+n)/2,.023,.05,s-n-.006,edge);
    for(const dx of [.035,.064])box(p,x+dx,y+.002,(s+n)/2,.012,.004,s-n-.055,base)
   }

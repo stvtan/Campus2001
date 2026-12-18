@@ -28,6 +28,32 @@
   assert.equal(new Set(hits.map(h=>h.object)).size,1,'门厅表面重复或缺失 '+point)
  }
  console.log('通过 · 门厅护墙、端头与弧窗单面，铺地区域扣除及常用宽高比近裁面');
+ // Check the whole height of both returns, including the lower finish.
+ // Two meshes can share the very same material but have different baked UVs.
+ function faceOwner(items,x,y,z,dx=0,dz=-1){
+  ray.set(new T.Vector3(x+dx*.04,y,z+dz*.04),new T.Vector3(-dx,0,-dz));
+  ray.near=0;ray.far=.042;
+  const hits=ray.intersectObjects(items,false).filter(h=>h.object.visible&&Math.abs(h.distance-.04)<.00004);
+  assert.equal(new Set(hits.map(h=>h.object)).size,1,'墙面缺失或重叠 '+[x,y,z])
+ }
+ const jambs=subset(originalMeshes,-3,-28.2,3.2,-25.7,0,3.65);
+ for(const y of [.225,.73,.965,.993,1.29,2.32,3.18]){
+  for(const x of [2.755,2.79,2.85,2.9,2.93,2.956])faceOwner(jambs,x,y,-25.87);
+  faceOwner(jambs,-2.807,y,-28.04)
+ }
+ const strip=subset(originalMeshes,-28.1,-7.94,-11.8,-7.42,0,3.6);
+ for(let i=0;i<128;i++){
+  const x=-27.953+i*.125;
+  for(const y of [.024,.091,.146,.156,.477])faceOwner(strip,x,y,-7.8)
+ }
+ const ends=subset(originalMeshes,-12.36,-7.8,-11.9,1.28,.6,3.6);
+ for(const z of [-7.651,-7.556,1.108,1.196]){
+  for(const y of [1.86,2.47,3.27])faceOwner(ends,-12,y,z,1,0)
+ }
+ for(const y of [.67,1.38,1.74,2.38])faceOwner(ends,-12.118,y,-7.7);
+ const returns=subset(originalMeshes,-28.12,-7.84,-27.95,-7.53,0,22);
+ for(let f=0;f<=5;f++)faceOwner(returns,-28,frontSurface(f)-.108,-7.694,-1,0);
+ console.log('通过 · 操场穿楼通道两侧、北窗墙基和西梯连续 16 米、教室端墙及各层平台表面唯一');
  // One opaque surface per tread (allow the two triangles of the same quad).
  function oneSurface(x,z,y){
   ray.near=0;ray.far=.061;

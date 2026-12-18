@@ -1,4 +1,5 @@
 const H=3.68,F=19.25,arc=x=>-7.8;
+const groundSlabTop=.15;
 function curved(p,a,b,y,h,lo,hi,m){
 let g=new T.BoxGeometry(b-a,h,hi-lo,Math.max(1,Math.round((b-a)/1.3)),1,1),A=g.attributes.position;
 for(let i=0;i<A.count;i++){let x=A.getX(i)+(a+b)/2;A.setXYZ(i,x,A.getY(i)+y,A.getZ(i)+(lo+hi)/2+arc(x))}
@@ -17,7 +18,7 @@ const cut=galleryStair.south-galleryStair.north;
 if(f>0&&f<=5){
  for(let [a,b,lo,hi] of [[galleryStair.west,classroom.west,cut,11.5],[classroom.west,5.1,0,11.5],[10.9,12.1,0,11.5]])curved(p,a,b,y+.035,.23,lo,hi,ivory);
  curved(p,5.1,10.9,y+.035,.23,0,11.5,ivory);
-}else curved(p,-28.1,12.1,y+.035,.23,0,11.5,ivory);
+}else curved(p,-28.1,12.1,groundSlabTop-.23/2,.23,0,11.5,ivory);
 if(f===5)break;
 for(let s of [-1,1]){
 let l=s>0?(f===0?2.95:0):-28,r=s>0?12:(f===0?-2.95:0);
@@ -35,9 +36,10 @@ if(s===1){
  }else curved(p,5.05,r,y+1.86,3.55,2.34,11.2,ivory);
 }else{
  if(!f){ curved(p,-12,-8,y+3.361,.536,2.34,9.05,ivory);
- // V20 passage jambs stay at -12 and -8. The occupied rooms are on either side.
+ // The continuous slab owns the bottom 15 cm, including the north face.
+ // Room plinths sit on it. Leave the opening between -12 and -8 clear.
  for(const [a,b,lo] of [[galleryStair.west,classroom.west,cut],[classroom.west,-12,0],[-8,-2.95,2.34]])
-  curved(p,a,b,forecourt.level/2,forecourt.level,lo,9.05,ivory);
+  curved(p,a,b,(forecourt.level+groundSlabTop)/2,forecourt.level-groundSlabTop,lo,9.05,ivory);
  }
 }
 if(f>0&&s>0){
@@ -258,6 +260,8 @@ function wings(p){
  const u=first?0:Math.tan((a-A[i-1])/2),v=last?Math.tan(tail-a)*(front?1:0):Math.tan((A[i+1]-a)/2);
  const q=group(p,x,0,z,-a);
  const field=kind===0,west=front&&first;
+ const slabMid=.041,slabDepth=.215;
+ const bottom=slabMid+slabDepth/2,ceiling=H+slabMid-slabDepth/2;
  // The west wing ends on mitered planes. A rectangular blocker leaves
  // triangular gaps on the outside of both bends and at the bridge wall.
  foot.push({x,z,c:Math.cos(a),s:Math.sin(a),len:L,d,pass,front,first,last,
@@ -270,19 +274,19 @@ function wings(p){
  g.computeVertexNormals();
  const o=mesh(q,g,m);
  // The wall and lamp shadows of the previous classroom cross the new corridor.
- if(field&&i===1&&h===.215&&y<8)o.userData.noBounce=true
+ if(field&&i===1&&h===slabDepth&&y<8)o.userData.noBounce=true
  };
  if(front){westSection(q,i,L,u,v,run);continue}
  for(let f=0;f<=n;f++){
  let y=f*H;
  if(west&&f>0&&f<n){
- run(y+.041,.215,-d,-3.66,ivory);run(y+.041,.215,2.215,d,ivory);
- run(y+.041,.215,-3.66,2.215,ivory,5.97,L);
+ run(y+slabMid,slabDepth,-d,-3.66,ivory);run(y+slabMid,slabDepth,2.215,d,ivory);
+ run(y+slabMid,slabDepth,-3.66,2.215,ivory,5.97,L);
  }else if(field&&last&&f>0&&f<n){
   // Continuous cuts above each pair of flights, including the second and sixth floors.
-  run(y+.041,.215,-d,farRise.start,ivory);
-  run(y+.041,.215,farRise.start,d,ivory,0,farRise.left);
- }else run(y+.041,.215,-d,d,ivory);
+  run(y+slabMid,slabDepth,-d,farRise.start,ivory);
+  run(y+slabMid,slabDepth,farRise.start,d,ivory,0,farRise.left);
+ }else run(y+slabMid,slabDepth,-d,d,ivory);
  if(field&&f>=1&&f<n){
    run(y+.514,1.06,-d-.02,-d+.17,ivory);
    run(y+1.066,.055,-d-.04,-d+.205,band);
@@ -301,24 +305,31 @@ function wings(p){
  run(y+(field?1.001:.71),.082,-d-.04,-d+.29,band);run(y+.71,.082,d-.29,d+.04,band);
  break}
  let l=-d+2.17,r=d-(front?2.17:.19),start=west?6.11:0;
+ // The room ends meet the returns, never extending behind their exposed faces.
+ const room=(from,to=L,low=bottom,high=ceiling)=>run((high+low)/2,high-low,l,r,ivory,from,to);
 
  if(!f&&field&&i===1){
    // The first-floor opening is aligned with the landing at the bend.
-   run(1.87,3.57,l,r,ivory,0,northBay.left);
-   run(1.87,3.57,l,r,ivory,northBay.right);
+   room(0,northBay.left);
+   room(northBay.right);
    buildCrossing(q,0);
  }else if(!f&&field&&last){
-   run(1.87,3.57,l,r,ivory,0,farRise.left);
+   room(0,farRise.left);
    buildEastStair(q)
- }else if(!f&&pass){run(1.87,3.57,l,r,ivory,0,3.03);run(1.87,3.57,l,r,ivory,8.57);
- // End the east jamb at the room face. The field-side gallery crosses its end.
- for(const h of [2.99,8.61]){
-  const z=h>5?l:-d;
-  box(q,h,2.3325,(z+d)/2,.22,2.715,d-z,ivory);
-  box(q,h,.52,(z+d)/2,.26,.91,d-z,base)
- }
- box(q,8.61,3.44,(l-d)/2,.22,.42,d+l,ivory)
- for(let t of [-4,0,4]){box(q,5.8,3.51,t,5.6,.24,.35,band);box(q,5.8,3.35,t,1.24,.1,.27,0xf9eed8)}
+ }else if(!f&&pass){
+   const trim=.975;
+   for(const [h,side] of [[2.99,-1],[8.61,1]]){
+    const z=side>0?l:-d;
+    for(const [low,high,half,m] of [[bottom,trim,.13,base],[trim,ceiling,.11,ivory]]){
+     const edge=h+side*half;
+     box(q,h,(low+high)/2,(z+d)/2,2*half,high-low,d-z,m);
+     if(side>0)room(edge,L,low,high);
+     else room(0,edge,low,high)
+    }
+    // The east lintel stops at the window wall so the gallery stays open.
+    if(side>0)box(q,h,(3.23+ceiling)/2,(l-d)/2,.22,ceiling-3.23,d+l,ivory)
+   }
+   for(let t of [-4,0,4]){box(q,5.8,3.51,t,5.6,.24,.35,band);box(q,5.8,3.35,t,1.24,.1,.27,0xf9eed8)}
  }else {
  run(y+1.866,3.56,l,r,ivory,start);
  run(y+1.855,3.43,l-.032,l-.01,stone,start);

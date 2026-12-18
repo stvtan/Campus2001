@@ -9,8 +9,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT/'tools/site'
 SRC = ROOT/'src'
-VERSION = 'v44-web.1'
-SCENE = '77291b1'
+VERSION = 'v45-web.1'
+SCENE = 'campus-v45'
 THREE = '865bdc6470930c4475334518c2a5173736e96da46d54c8b0e6eb189f57974841'
 FILES = json.loads((SITE/'inputs.json').read_text('utf8'))
 DEV = {'vendor/jimao-v1.js', 'engine/practice-view.js', 'controls/practice.js'}

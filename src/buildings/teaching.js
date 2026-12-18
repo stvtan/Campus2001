@@ -89,14 +89,17 @@ function teachingFloor(p,f){
  const root=group(p,0,y,0),ceilH=H-.08-(f?.15:y);let g=root;
  const b=(...a)=>box(g,...a),green=0x40665c,base=0x56665e,steelBlue=0x748984,sill=0xb6b3a4;
  const porcelain=0xe8e9dc,metal=0x939f9e,tube=westFin.tube;
- const wall=(x1,x2,z1,z2,tiled=false)=>{
+ const wall=(x1,x2,z1,z2,tiled=false,returnEnd=false)=>{
   let x=(x1+x2)/2,z=(z1+z2)/2,w=x2-x1,d=z2-z1;
   // A single face at every height, including wall ends beside a doorway.
   const noBounce=g===root&&Math.abs(x-classroom.east)<.1;
   let low=0;
   for(const [top,relief,m] of [[.13,.03,base],[1.1245,.022,tiled?0xadd0c0:mint],
     [1.1515,.026,green],[ceilH,0,tiled?ivory:lime]]){
-   const panel=b(x,(top+low)/2,z,w+(w<d?relief:0),top-low,d+(w>=d?relief:0),m);
+   // Even a very short pier between a window and a return runs along X.
+   // Stop its paint and skirting exactly at the matching layer of the return.
+   const across=returnEnd||w>=d,cut=returnEnd?relief/2:0;
+   const panel=b(x-cut/2,(top+low)/2,z,w+(across?0:relief)-cut,top-low,d+(across?relief:0),m);
    if(noBounce)panel.userData.noBounce=true;
    low=top
   }
@@ -190,27 +193,29 @@ function teachingFloor(p,f){
  if(f<5){
  // The two V20 passage walls define the small office on all four upper floors.
  const {west:left,east:edge,north:rear}=classroom;
- const side=(a,b)=>wall(a,b,1.083,1.245);
+ const side=(a,b,returns=false)=>wall(a,b,1.083,1.245,false,returns);
  const laid=(l,r,n)=>floor(g,(l+r)*.5,.01,(n+1.24)*.5,r-l,1.24-n,hallStone());
  // The second-floor cut-in has its own terrazzo finish in buildRoom().
  laid(f===1?edge-.08:left,f?-.035:edge,rear);
  if(!f)laid(-8,-3,washBay.back);
  wall(left-.078,left+.078,rear-.08,1.235);
- wall(f?-12.078:-12.156,f?-11.922:-12,rear-.08,1.235);
+ // The exposed end wall beside the ground-floor passage owns both corners.
+ const endPier=f?edge:edge-.156;
+ wall(f?edge-.078:endPier,f?edge+.078:edge,rear-(f?.08:.083),f?1.235:1.245);
  // Both doors open into one uninterrupted teaching space.
  const [d1,d2]=classDoor;
  side(left,d1-.72);frame(d1,1.164,'后 门','#2f5d4f',true,-1);side(d1+.72,-19.59);
  for(const [a,z] of [[-19.59,-16.98],[-16.68,-14.26]])windowRow(a,z,1.164,.91,f?2.76:2.59,5);
  side(-16.98,-16.68);side(-14.26,d2-.72);
- frame(d2,1.164,'前 门','#2f5d4f',true,1);side(d2+.72,edge);
- const north=(l,r)=>wall(l,r,rear-.083,rear+.083);
+ frame(d2,1.164,'前 门','#2f5d4f',true,1);side(d2+.72,endPier,!f);
+ const north=(l,r,returns=false)=>wall(l,r,rear-.083,rear+.083,false,returns);
  let pier=left;
  for(const [a,z] of northBays){
   north(pier,a);pier=z;
   windowRow(a,z,rear,.925,f?2.94:2.66,5);
   for(let i of [-1,1])joinery().curtain(g,i<0?a+.15:z-.15,f?2.97:2.51,rear+.181,.34,f?2.055:1.59,f+2,-i)
  }
- north(pier,edge);
+ north(pier,endPier,!f);
  if(f!==1){
   // Rotate the whole teaching group. Lettering, benches and desk fronts face correctly.
   face(edge,0,pi);

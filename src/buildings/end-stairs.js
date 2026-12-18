@@ -57,12 +57,15 @@ function buildEndStairs(p){
  // Enclosing walls. Vertical edges of each paint stripe follow the risers' slope.
  // The original block bounds the well on all sides. Local z points west.
  const span=(l,r,n,s,a,h,m)=>box(p,(l+r)/2,a+h/2,(n+s)/2,r-l,h,s-n,m);
- span(west,classroom.west,north,north+.22,0,22.01,plaster);
- span(mouth,classroom.west,south-.22,south,0,22.01,plaster);
+ const wallThickness=.22;
+ const inside=((south-north)/2-wallThickness)/g.scale.x;
+ const open=(south-mid)/g.scale.x;
+ span(west,classroom.west,north,north+wallThickness,groundSlabTop,22.01-groundSlabTop,plaster);
+ span(mouth,classroom.west,south-wallThickness,south,groundSlabTop,22.01-groundSlabTop,plaster);
  b(0,levels[5]/2,stop-.07,3.82,levels[5],.14,plaster);
  // A covered sixth-floor return meets the bridge door without extending into the yard.
  // The stair enclosure already has full-height walls on both sides.
- for(const [a,b] of [[north+.22,south-.22],[south,-.21]])
+ for(const [a,b] of [[north+wallThickness,south-wallThickness],[south,-.21]])
   span(classroom.west-.15,classroom.west,a,b,levels[5],22.01-levels[5],ivory);
  span(west,classroom.west,-.21,-.05,levels[5],22.01-levels[5],ivory);
  span(west,classroom.west,north,-.05,22.01,.23,ivory);
@@ -78,9 +81,8 @@ function buildEndStairs(p){
  function skirting(s,z0,z1,y0,y1){
    // Reference the inside face, in the scaled stair coordinates. A fixed
    // 1.811 buried the paint in the wall and left two faces at the jamb.
-   const inside=((south-north)/2-.22)/g.scale.x;
    const slope=(y1-y0)/(z1-z0);
-   for(let [bottom,top,m,d] of [[.118,1.067,dado,.015],[1.067,1.091,trim,.019],[-.013,.118,base,.027]]){
+   for(let [bottom,top,m,d] of [[.118,1.067,dado,.015],[1.067,1.091,trim,.019],[slope?-.013:0,.118,base,.027]]){
     const q=new T.BoxGeometry(d,top-bottom,Math.abs(z1-z0)),a=q.attributes.position;
     for(let j=0;j<a.count;j++)a.setY(j,a.getY(j)+slope*a.getZ(j));
     q.computeVertexNormals();
@@ -90,8 +92,10 @@ function buildEndStairs(p){
  for(let j=0;j<6;j++){
    const y=levels[j],ceiling=j===5?22.01:levels[j+1]-.23;
    // Short gallery extensions over each flight; the lintel follows the reduced ground-floor clearance.
-   const h=j?.23:y;
-   b(0,y-h*.5,landing,4.02,h,depth,stone);
+   // The landing meets the inside face of the north wall. The opposite
+   // edge is open to the gallery. Local x is scaled along the north-south axis.
+   const h=j?.23:y-groundSlabTop;
+   b((open-inside)/2,y-h*.5,landing,open+inside,h,depth,stone);
    const head=j?2.65:2.26;
    b(0,(y+head+ceiling)*.5,.49,3.74,ceiling-y-head,.246,plaster);
    plate(j,0,y+head+.169,.633);plate(j,0,y+head+.169,.352,pi);
@@ -102,11 +106,11 @@ function buildEndStairs(p){
     plate(j,2.021,y+head+.16,landing,pi/2);
    }
    if(!j||j===5){
-    const x=j===0?-.941:.941;
-    b(x,(ceiling+y)/2,.312,1.759,ceiling-y,.116,plaster);
-    b(x,y+.539,.378,1.75,1.078,.020,dado);
-    b(x,y+.055,.387,1.75,.11,.018,base);
-    b(x,y+1.077,.381,1.75,.026,.022,trim);
+    const gap=.941-1.759/2,span=inside-gap,x=(j===0?-1:1)*(gap+span/2);
+    b(x,(ceiling+y)/2,.312,span,ceiling-y,.116,plaster);
+    b(x,y+.539,.378,span,1.078,.020,dado);
+    b(x,y+.055,.387,span,.11,.018,base);
+    b(x,y+1.077,.381,span,.026,.022,trim);
     plate(!j?6:7,x,y+1.71,.402)
    }
    if(j===5)break;
