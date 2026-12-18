@@ -50,15 +50,16 @@ function surfaceFinish(){
   if(!m.isMeshStandardMaterial)return;
   if(m.userData.mural)m.map=tx.mural;
   const windowPane=m===groundGlaze||m.userData.window||paneMats.includes(m);
+  const metric=m.map&&m.userData.len;
   const tile=m.userData.len&&!m.userData.gravel&&m!==classroomFinishes.boards;
   const wear=!(o.userData.kid||m.userData.plant||m.transparent||m.alphaTest);
   const dapple=m===ivory||m===slate||m===pathTile||m.userData.gravel||m.userData.bark;
-  let features=(windowPane?1:0)+(tile?2:0)+(wear?4:0)+(m.userData.gravel?8:0)+(m===groundGlaze?16:0)+(paneMats.includes(m)?32:0)+(o.userData.kid?64:0)+(m.userData.court?256:0)+(dapple?512:0)+(m===ivory?1024:0)+(m.userData.bark?2048:0);
+  let features=(windowPane?1:0)+(tile?2:0)+(wear?4:0)+(m.userData.gravel?8:0)+(m===groundGlaze?16:0)+(paneMats.includes(m)?32:0)+(o.userData.kid?64:0)+(m.userData.court?256:0)+(dapple?512:0)+(m===ivory?1024:0)+(m.userData.bark?2048:0)+(metric?4096:0);
   if(tile&&m.roughness===.88)m.roughness=.69;
   m.customProgramCacheKey=()=>'courtyard'+features;
   m.onBeforeCompile=s=>{
    Object.assign(s.uniforms,{
-    drift:rustle,flecks:fleckMap,illustration:illustrated,paintedClouds:{value:tx.clouds},
+    tileMetres:{value:metric||0},drift:rustle,flecks:fleckMap,illustration:illustrated,paintedClouds:{value:tx.clouds},
     indirectMap:{value:tx.bake},roughPlaster:{value:tx.grit},waterMark:{value:tx.marks},lightPeriod:shadeParams,
     courtyardMap:{value:tx.local0||null},playgroundMap:{value:tx.local1||null},hallwayMap:{value:tx.local2||null},westMap:{value:tx.local3||null}
    });
@@ -67,7 +68,7 @@ function surfaceFinish(){
     varying vec2 vBake;
     varying vec3 fixedPoint, planeCoord;
     uniform sampler2D indirectMap, roughPlaster, waterMark;
-    uniform float lightPeriod,illustration;
+    uniform float lightPeriod,illustration,tileMetres;
     uniform sampler2D paintedClouds;
     ${dapple?'uniform vec2 drift; uniform sampler2D flecks;':''}
     uniform samplerCube courtyardMap, playgroundMap, hallwayMap, westMap;
@@ -76,7 +77,7 @@ function surfaceFinish(){
     vec3 pt4=fixedPoint;
     vec3 n4=normalize(planeCoord);
     float absY4=abs(n4.y);
-    vec2 appUV=absY4>.70?pt4.xz:vec2(dot(pt4.xz,vec2(n4.z,-n4.x)),pt4.y);
+    vec2 appUV=${metric?'vMapUv*tileMetres':'absY4>.70?pt4.xz:vec2(dot(pt4.xz,vec2(n4.z,-n4.x)),pt4.y)'};
     float gr4=texture2D(roughPlaster,appUV*.146).r-.365;
     float w4=texture2D(waterMark,appUV*.262+0.15).r-.55;
     float age4=texture2D(roughPlaster,appUV*vec2(.035,.058)+.131).r-.365;

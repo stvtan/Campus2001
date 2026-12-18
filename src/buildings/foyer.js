@@ -95,6 +95,10 @@ function frontDoor(p,x,y,z,f,j){
 // Positive run points out of the building. The last tread meets the lower paving.
 const forecourt={level:.60,count:4,run:.318,edge:3.698,inner:-4.29,innerCount:3};
 const portal={level:.45,count:3,run:.36,edge:11.14};
+// Both the west-facing side steps and the walking surface use these limits.
+const officeSteps={edge:-1.62,run:.33,rise:.15,
+ sections:[[-7.80,-5.46,3,.15],[-11.735,-7.80,4,0]]};
+function officeTread(i){return forecourt.level-i*officeSteps.rise}
 function treadTop(flight,i){return flight.level*(1-i/flight.count)}
 function buildFoyer(p){
  const old=seed0;seed0=11092001;
@@ -105,7 +109,7 @@ function buildFoyer(p){
  function tread(l,r,n,s,top,th=top,north=false){
   slab(l,r,n,s,top,th);
   const z=north?n:s,u=north?1:-1;
-  b(l,r,z-.017,z+.017,top-.041,.061,edge);
+  b(l+.003,r-.003,z-.017,z+.017,top-.041,.061,edge);
   for(let i of [.044,.072])box(p,(l+r)/2,top+.002,z+i*u,r-l-.085,.005,.012,base)
  }
  const high=forecourt.level,lobby=portal.level;
@@ -124,17 +128,15 @@ function buildFoyer(p){
  // Continuous raised walk alongside the office, with the existing upper link above.
  slab(-1.62,.86,-16.16,-5.46,.60,.60);
  // Steps face the west courtyard. Close to the gallery the pavement is already 15 cm higher.
- function sideFlight(n,s,level,num){
-  const run=.33;
+ for(const [n,s,num] of officeSteps.sections){
+  const {edge:start,run}=officeSteps;
   for(let i=0;i<num;i++){
-   let x=-1.62-(num-i)*run,y=.60-.15*(num-1-i);
+   const x=start-(i+1)*run,y=officeTread(i);
    slab(x,x+run,n,s,y,y);
-   box(p,x-.002,y-.027,(s+n)/2,.023,.054,s-n,edge);
+   box(p,x-.002,y-.029,(s+n)/2,.023,.05,s-n-.006,edge);
    for(const dx of [.035,.064])box(p,x+dx,y+.002,(s+n)/2,.012,.004,s-n-.055,base)
   }
  }
- sideFlight(-7.80,-5.46,.15,3);
- sideFlight(-11.735,-7.8,.045,4);
  // Landing at the courtyard post. Leave the central line clear for through traffic.
  slab(-2.94,-1.62,-16.16,-11.735,.6,.60);
  for(let i=0;i<3;i++){
@@ -233,9 +235,9 @@ function buildFoyer(p){
    box(p,x+.087*s,yy+1.01,-2.11,.142,.055,6.71,iron)
   }
   if(f){
-   // The 12 mm finish sits on an opaque 230 mm slab. Having both cast
+   // The visible finish sits on an opaque 230 mm slab. Having both cast
    // into the campus-scale shadow map caused stripes along sunlit floors.
-   for(let [a,e] of [[-27.9,-5.43],[-5.42,0]])slab(a,e,1.26,3.65,yy+.009,.012).castShadow=false;
+   floor(p,-13.95,yy+.009,2.455,27.9,2.39,stone);
 
    
   }
@@ -253,20 +255,20 @@ function buildFoyer(p){
  // Stone facing and railings either side of the open cross-passage.
  for(let [a,e] of [[-27.8,-11.68],[-8.33,-5.42]]){
   let z=3.573;
-  b(a,e,z-.128,z+.148,(high+.22)/2,high+.22,westFin.stone);
+  b(a,e,z-.128,z+.148,high+.11,.22,westFin.stone);
   b(a,e,z-.16,z+.17,high+.24,.055,0xb3b1a2);
   for(let h of [.47,.69,.91])rod(p,a,high+h,z,e,high+h,z,.028,iron);
   for(let i=0;i<=Math.ceil(e-a);i++)cyl(p,a+(e-a)*i/Math.ceil(e-a),high+.59,z,.024,.024,.69,iron,9)
  }
- const {edge:topZ,count,run}=forecourt;
+ const {edge:topZ,count,run}=forecourt,offset=1.673,cheek=.225,clear=offset-cheek/2;
  for(let i=0;i<count;i++){
   const z=topZ+i*run;
-  tread(-11.714,-8.286,z,z+run,treadTop(forecourt,i))
+  tread(-10-clear,-10+clear,z,z+run,treadTop(forecourt,i))
  }
  for(const side of [-1,1]){
-  const x=-10+1.673*side,len=count*run;
+  const x=-10+offset*side,len=count*run;
   // Side walls follow the stringer. Metal rails meet the horizontal return.
-  const wall=box(p,x,0,topZ+len/2,.225,1,len,westFin.stone);
+  const wall=box(p,x,0,topZ+len/2,cheek,1,len,westFin.stone);
   wall.geometry=cube.clone();
   const v=wall.geometry.attributes.position;
   for(let i=0;i<v.count;i++)v.setY(i,v.getY(i)>0?.34+high*(.5-v.getZ(i)):0);
@@ -350,9 +352,9 @@ function buildTowerStairs(p){
    let l=side?a:mid+.045,r=side?mid-.045:b;
    for(let j=0;j<10;j++){
     let z=st+j*dep,t=y+(side?19-j:j+1)*dh;
-    slab(l,r,z,z+dep+.001,t,.211,step);
+    slab(l,r,z,z+dep,t,.211,step);
     let zz=side?z+dep:z,sg=side?-1:1;
-    box(p,(l+r)*.5,t-.033,zz,r-l,.053,.022,0x979384);
+    box(p,(l+r)*.5,t-.033,zz-sg*.0055,r-l,.053,.011,0x979384);
     for(let offset of [.033,.057])box(p,(l+r)*.5,t+.002,zz+sg*offset,r-l-.035,.005,.011,0x736c60)
    }
    let x=side?r-.035:l+.035,s=side?-1:1;

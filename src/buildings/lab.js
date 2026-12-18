@@ -25,12 +25,12 @@ function experimental(q,j,run,L,u,v){
  const name=['','','','化学实验室','微机室','活动室'][j];
  // The two doors are cut through the corridor partition at the ends of this bay.
  for(let [a,t] of [[0,2.29],[3.69,13.22],[14.62,L]]){
-   run(y+1.753,3.505,-3.664,-3.49,lime,a,t);
-   run(y+.55,1.10,-3.683,-3.472,mint,a,t);
+   run(y+2.303,2.405,-3.664,-3.49,lime,a,t);
+   run(y+.613,.974,-3.683,-3.472,mint,a,t);
    run(y+.063,.126,-3.692,-3.46,skirt,a,t)
  }
  for(let [x,s] of [[1.98,1],[14.93,-1]]){
-   b(x,1.75,.985,.17,3.5,8.99,lime);b(x,.546,.985,.19,1.092,8.99,mint);
+   b(x,2.296,.985,.17,2.408,8.99,lime);b(x,.621,.985,.19,.942,8.99,mint);
    b(x,.075,.985,.21,.15,8.99,skirt);
    const t=x+s*1.01;
    b(t,3.05,-3.57,1.406,.926,.178,lime);

@@ -59,7 +59,7 @@ function buildEndStairs(p){
  const span=(l,r,n,s,a,h,m)=>box(p,(l+r)/2,a+h/2,(n+s)/2,r-l,h,s-n,m);
  span(west,classroom.west,north,north+.22,0,22.01,plaster);
  span(mouth,classroom.west,south-.22,south,0,22.01,plaster);
- b(0,11,stop-.07,3.82,22,.14,plaster);
+ b(0,levels[5]/2,stop-.07,3.82,levels[5],.14,plaster);
  // A covered sixth-floor return meets the bridge door without extending into the yard.
  span(classroom.west-.15,classroom.west,north,-.05,levels[5],22.01-levels[5],ivory);
  span(west,classroom.west,-.21,-.05,levels[5],22.01-levels[5],ivory);
@@ -75,7 +75,7 @@ function buildEndStairs(p){
  b(0,levels[0]+1.077,.380,.145,.024,.021,trim);
  function skirting(s,z0,z1,y0,y1){
    const slope=(y1-y0)/(z1-z0);
-   for(let [bottom,top,m,d] of [[-.018,1.067,dado,.015],[1.067,1.091,trim,.019],[-.013,.118,base,.027]]){
+   for(let [bottom,top,m,d] of [[.118,1.067,dado,.015],[1.067,1.091,trim,.019],[-.013,.118,base,.027]]){
     const q=new T.BoxGeometry(d,top-bottom,Math.abs(z1-z0)),a=q.attributes.position;
     for(let j=0;j<a.count;j++)a.setY(j,a.getY(j)+slope*a.getZ(j));
     q.computeVertexNormals();
@@ -117,12 +117,12 @@ function buildEndStairs(p){
     skirting(s,finish,stop,half,half);
     skirting(s,start,finish,south,half);
     // Continuous soffit below the stone nosings. Paired metal non-slip inserts.
-    b(x,(south+half)/2-.119,(start+finish)/2,1.733,.18,Math.hypot(run,rise),plaster).rotation.x=s*Math.atan2(rise,run);
+    b(x,(south+half)/2-.119,(start+finish)/2,1.713,.18,Math.hypot(run,rise),plaster).rotation.x=s*Math.atan2(rise,run);
     const step=run/11;
     for(let i=0;i<11;i++){
       let z=start-(i+.5)*step,t=s>0?i+1:i,top=south+s*rise*t/11;
-      b(x,top-.098,z,1.733,.196,step+.001,stone);
-      b(x,top-.009,z+s*(step*.5-.007),1.73,.018,.029,0xd2cdbc);
+      b(x,top-.098,z,1.733,.196,step,stone);
+      b(x,top-.009,z+s*(step*.5+.004),1.73,.018,.008,0xd2cdbc);
       b(x,top+.001,z+s*(step*.5-.048),1.709,.003,.023,0x73746d)
     }
     // Painted iron pickets and rubbed timber cap rails on the open edge.

@@ -23,7 +23,7 @@ function footing(x,z,y){
 function travel(f,points,last=f){
  mode=f===0?'walk':f===1?'hall':'upper';passageFloor=f;stairRun=null;
  const [X,Z]=points[0];
- const ground=lectureHeight(X,Z,f)??passageY(X,Z,f)??(f?frontSurface(f):entryHeight(X,Z)??fieldY(X,Z));
+ const ground=lectureHeight(X,Z,f)??passageY(X,Z,f)??(f?frontSurface(f):entryHeight(X,Z)??(rostrumY(X,Z)??standY(X,Z))+fieldY(X,Z));
  pos.set(X,1.68+ground,Z);
  for(const [x,z] of points.slice(1)){
   const dx=x-pos.x,dz=z-pos.z,n=Math.ceil(Math.hypot(dx,dz)/.071);
@@ -303,6 +303,7 @@ built=originalMeshes.filter(o=>o.visible);
 for(const g of scene.children.slice(added))g.traverse(o=>{
  if(o.isMesh&&!o.material.transparent&&!o.material.userData?.plant)built.push(o)
 });
+const sportMeshes=built;
 built=built.filter(o=>{
  const b=new T.Box3().setFromObject(o);
  return b.max.y>=-.02&&b.min.y<4.2&&b.max.z>=-119&&b.min.z<-15

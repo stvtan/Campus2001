@@ -61,7 +61,7 @@ function buildEastStair(q){
    const rail=t=>low+.965+(mid-low)*t/run;
    for(let j=0;j<n;j++){
     const t=(j+.5)*runStep,z=r.start+t,top=eastTread(f,s<0,t);
-    b(x,top-.144,z,1.872,.288,runStep+.001,stone);
+    b(x,top-.144,z,1.872,.288,runStep,stone);
     b(x,top+.002,z-s*(runStep/2-.049),1.85,.005,.026,edge);
     rod(g,s*.109,top-.061,z,s*.109,rail(t),z,.019,iron,7)
    }

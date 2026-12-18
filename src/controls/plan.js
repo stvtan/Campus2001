@@ -152,6 +152,12 @@ function showSiteRoute(){
  rect(-5.41,3.7,2.33,7.55,'#f3e4d5');
  rect(-27.99,galleryStair.north,classroom.west,galleryStair.south,'#f3e4d5');
  text(-24.8,-5.18,'西梯',1.97);text(-3.7,6.32,'主梯',1.84);
+ for(const [n,s,num] of officeSteps.sections){
+  for(let i=1;i<=num;i++){
+   const x=officeSteps.edge-i*officeSteps.run;
+   stroke([[x,n],[x,s]],oak,.10)
+  }
+ }
  const o=officeHull;
  patch([[o.left,o.front],[o.right,o.front],[o.right,-5.5],[3,-5.5],[3,o.back],[o.left,o.back]],'#edc6a0');
  stroke([[o.left,o.doorN],[o.left,o.doorS]],'#fff7e2',.43);
@@ -189,7 +195,7 @@ function showSiteRoute(){
  }
  $('siteSvg').innerHTML=svg;
  const stops=$('siteStops');stops.replaceChildren();
- for(const [name,i,k] of [['两场之间',5,3],['下阶',5,4],['长阶',5,5],['东梯',2,9],['台阶顶',5,6],['廊下',8,7],['北门',8,8],['过道',1,10],['前院',1,12]]){
+ for(const [name,i,k] of [['两场之间',5,3],['下阶',5,4],['长阶',5,5],['东梯',2,9],['台阶顶',5,6],['廊下',8,7],['北门',8,8],['过道',1,10],['侧阶',1,9],['前院',1,12]]){
   const b=document.createElement('button');b.textContent=name;
   b.onclick=()=>{$('sitePlan').close();jump(i,k,i===2?0:1)};stops.append(b)
  }

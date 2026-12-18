@@ -32,10 +32,10 @@ function buildFrontOffice(p){
   const w=group(q,x,0,z,a),wide=.137;
   function strip(l,r){
    if(r-l<.002)return;
-   box(w,(l+r)/2,(top-.45)/2,0,r-l,top+.45,wide,lime);
-   box(w,(l+r)/2,.31,0,r-l,1.49,wide+.014,mint);
+   box(w,(l+r)/2,(top+1.0735)/2,0,r-l,top-1.0735,wide,lime);
+   box(w,(l+r)/2,.58325,0,r-l,.9265,wide+.014,mint);
    box(w,(l+r)/2,1.06,0,r-l,.027,wide+.023,frame);
-   box(w,(l+r)/2,.06,0,r-l,.12,wide+.031,base);
+   box(w,(l+r)/2,-.165,0,r-l,.57,wide+.031,base);
    if(exterior)box(w,(l+r)/2,(top-.45)/2,.083,r-l,top+.45,.024,ivory);
   }
   let prev=lo;

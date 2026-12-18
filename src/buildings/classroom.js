@@ -68,7 +68,7 @@ const roomX=x=>(p.position.x-x)/p.scale.x;
 b(roomX((classroom.west+classroom.east)/2),-.031,2.31,
  (classroom.east-classroom.west-.16)/p.scale.x,.076,8.58,floorMat);
 // Teacher's platform and wooden lectern
-b(-7.118,.061,2.37,1.28,.119,4.6,trim);
+b(-7.118,.05975,2.37,1.28,.1055,4.6,trim);
 b(-7.118,.122,2.37,1.28,.019,4.6,finish.boards);
 b(-6.96,.595,2.30,.467,.948,1.05,trim);
 beveled(p,-6.96,1.074,2.30,.607,.062,1.17,.011,wood,true);

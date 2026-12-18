@@ -58,7 +58,7 @@ function westSection(q,i,L,u,v,run){
  const s=i?0:stairDoor, end=L-v*5.63, first=i?u*5.63:s;
  const count=i?Math.round((end-first)/4.25):2,w=(end-first)/count;
  const mull=0x979f99,edge=0x79736c,steel=0x47555a;
- run(.406,.864,-5.75,5.75,stone);
+ run(.397,.846,-5.75,5.75,stone);
  run(.935,1.91,5.751,5.769,stone,s);
  for(let j=0;j<=6;j++){
   const y=wy+H*j;
@@ -111,7 +111,7 @@ function westSection(q,i,L,u,v,run){
     if(!j)rod(q,x-.41,y-.10,5.896,x-.41,.151,5.896,.064,0xc7c8bd,10)
    }
   }
-  run(y+.508,1.02,-5.75,-5.51,ivory);run(y+3.20,.556,-5.75,-5.51,ivory);
+  run(y+.509,1.018,-5.75,-5.51,ivory);run(y+3.186,.528,-5.75,-5.51,ivory);
   const l=-5.63*u,b=L+5.63*v,N=Math.round((b-l)/3.6),bw=(b-l)/N;
   for(let k=0;k<N;k++){
    const a=l+bw*k;
@@ -126,8 +126,8 @@ function westSection(q,i,L,u,v,run){
    experimental(room,j,filter,L,u,v)
   }else{
   const start=i?0:5.45;
-  run(y+1.75,3.50,-3.664,-3.49,lime,start);
-  run(y+.52,1.04,-3.685,-3.476,mint,start);
+  run(y+2.27,2.46,-3.664,-3.49,lime,start);
+  run(y+.575,.93,-3.685,-3.476,mint,start);
   run(y+.055,.11,-3.691,-3.46,0x575f56,start);
   if(i){
    run(y+1.68,3.50,-3.45,5.46,ivory);
@@ -155,17 +155,18 @@ function buildWestPorch(q){
  const {tile}=westFin,{edge,run,count}=westPorch;
  // Side cheeks rise continuously above the seven cut-stone treads.
  const b=(...args)=>box(q,...args),c=0xb39c8b;
- b(1.975,wy/2,6.28,3.94,wy,1.14,tile);
+ const left=.135,right=3.806,cheek=.266,width=right-left-cheek,x0=(left+right)/2;
+ b(x0,wy/2,6.28,width,wy,1.14,tile);
  for(let i=0;i<count;i++){
   const v=edge+(i+.5)*run,h=treadTop(westPorch,i);
-  b(1.97,h/2,v,3.62,h,run+.001,tile);
-  b(1.97,h-.022,v+.154,3.62,.044,.043,0x7b736c);
-  b(1.97,h+.002,v+.102,3.59,.006,.02,0x6d6b61)
+  b(x0,h/2,v,width,h,run,tile);
+  b(x0,h-.022,v+run/2+.008,width,.044,.016,0x7b736c);
+  b(x0,h+.002,v+.102,width-.03,.006,.02,0x6d6b61)
  }
- for(let x of [.135,3.806]){
-  b(x,.945,6.282,.266,1.89,1.173,c);
+ for(let x of [left,right]){
+  b(x,.945,6.282,cheek,1.89,1.173,c);
   b(x,1.914,6.282,.305,.057,1.177,0xdfd4bf);
-  let geo=new T.BoxGeometry(.266,1,2.25),A=geo.attributes.position;
+  let geo=new T.BoxGeometry(cheek,1,2.25),A=geo.attributes.position;
   for(let i=0;i<A.count;i++)A.setY(i,A.getY(i)<0?0:1.89-(A.getZ(i)+1.125)*1.05/2.25);
   geo.computeVertexNormals();mesh(q,geo,c,x,0,7.976);
   const lip=b(x,1.391,7.976,.306,.059,2.515,0xe5dac5);lip.rotation.x=Math.atan2(1.05,2.25)
@@ -238,11 +239,11 @@ function westWell(g,j){
   let len=(end-start)/num;
   for(let k=0;k<num;k++){
    let z=start+(k+.5)*len,t=y+(k+1)*h/num;
-   b((a+d)*.5,t-.139,z,d-a,.278,Math.abs(len)+.002,tile);
+   b((a+d)*.5,t-.139,z,d-a,.278,Math.abs(len),tile);
    b((a+d)*.5,t+.001,z-len*.36,d-a-.027,.005,.026,0x676962);
-   b((a+d)*.5,t-.019,z-len*.501,d-a-.018,.039,.016,0xbab2a5)
+   b((a+d)*.5,t-.019,z-len/2-Math.sign(len)*.004,d-a-.018,.038,.008,0xbab2a5)
   }
-  const slab=b((a+d)*.5,y+h/2-.195,(start+end)*.5,d-a,.17,Math.hypot(end-start,h),lime);
+  const slab=b((a+d)*.5,y+h/2-.195,(start+end)*.5,d-a-.02,.17,Math.hypot(end-start,h),lime);
   slab.rotation.x=-Math.atan(h/(end-start));
   for(let u of [a+.084,d-.084])rail(u,y,start,y+h,end)
  }
@@ -277,8 +278,8 @@ function westClass(g,j){
        at=4.25, green=0x42665e,base=0x536358;
  const l=at-.697,r=at+.697;
  for(let [x,a,d] of [[3.94,-3.52,l],[3.94,r,5.65],[12.655,-3.52,5.65]]){
-  b(x,1.743,(a+d)/2,.184,3.49,d-a,lime);
-  b(x,.55,(a+d)/2,.196,1.10,d-a,mint);
+  b(x,2.30625,(a+d)/2,.184,2.3635,d-a,lime);
+  b(x,.61075,(a+d)/2,.196,.9695,d-a,mint);
   b(x,1.11,(a+d)/2,.201,.029,d-a,green);
   b(x,.063,(a+d)/2,.216,.126,d-a,base)
  }
@@ -315,7 +316,7 @@ function westClass(g,j){
  }
  for(let k=0;k<5;k++)for(let n=0;n<3;n++){
   const x=6.216+k*1.014,z=-1.061+2.068*n,wood=plywood[(n+k)%3];
-  b(x,.743,z,.469,.044,1.359,wood);b(x+.156,.575,z,.078,.286,1.258,walnut);
+  b(x,.743,z,.469,.044,1.359,wood);b(x+.156,.5765,z,.078,.289,1.052,walnut);
   b(x-.405,.437,z,.243,.046,1.168,wood);
   for(let d of [-1,1]){
    b(x,.36,z+d*.568,.375,.716,.052,0x895a36);b(x-.407,.208,z+d*.476,.194,.419,.041,0x754c30)

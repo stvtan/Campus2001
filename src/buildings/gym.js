@@ -8,7 +8,7 @@ function buildGym(){
         ox=0x975039, painted=0x356d5a, tint=0x27383b, white=0xece9d8;
   let seed=20010603;
   const rng=()=>((seed=Math.imul(1664525,seed)+1013904223>>>0)/4294967296);
-  box(west,0,6.74,-10.5,32,13.48,21,ivory);
+  box(west,0,7.05,-10.5,32,12.86,21,ivory);
   box(west,0,.31,-10.5,32.09,.62,21.09,slate);
   box(west,0,13.5,-10.5,31.95,.08,20.95,ash);
   for(let sign of [-1,1]){
@@ -156,7 +156,7 @@ function buildGym(){
   }
   box(roof,0,.923,0,.33,.11,37.74,chrome);
   const annex=group(sports,35,0,-140);
-  box(annex,0,2.18,0,21.91,4.36,12.04,ivory);
+  box(annex,0,2.53,0,21.91,3.66,12.04,ivory);
   box(annex,0,.35,0,21.99,.7,12.09,slate);
   box(annex,0,4.39,0,22.15,.22,12.28,concrete);
   box(annex,0,4.56,0,21.83,.133,11.94,ash);

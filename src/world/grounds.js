@@ -1,3 +1,12 @@
+// Seating tiers are twice as deep and twice as high as the aisle steps.
+const stand={x:-44,z:-88,first:-51,last:51.5,aisles:[-45,-23,23,45],
+ run:.35,rise:.17,steps:24,back:-9.36};
+function standY(x,z){
+ const s=stand,t=z-s.z;
+ if(x>s.x||t<s.first||t>s.last)return 0;
+ const step=s.aisles.some(a=>Math.abs(a-t)<1)?1:2;
+ return Math.min(s.steps,step*(1+Math.floor((s.x-x)/(step*s.run))))*s.rise
+}
 function buildGrounds() {
   const root=group(scene,-16.55,fieldRise,-88.9), TAU=Math.PI*2, pi=Math.PI;
   const chalk=0xe6e6db, rail=0x70a6b9, trim=0x88a5a2, metal=0xb3b9b9, grout=0x65746e;
@@ -221,7 +230,7 @@ function buildGrounds() {
   }
   for(let k=0;k<768;k+=192){tc.fillStyle='#878f86';tc.fillRect(k,0,1,128)}
   grain(tc,32,.095);grain(tc,4,.076);grain(tc,1,.16);
-  const concrete=pigment(tc,{},true),stands=group(scene,-44,fieldRise,-88);
+  const concrete=pigment(tc,{},true),stands=group(scene,stand.x,fieldRise,stand.z);
   function terrace(x,y,z,w,h,l){
     const a=new T.BoxGeometry(w,h,l),pos=a.attributes.position,uv=a.attributes.uv;
     const offset=rand();
@@ -233,23 +242,23 @@ function buildGrounds() {
     }
     mesh(stands,a,concrete,x,y,z)
   }
-  const first=-51,last=51.5,mid=(first+last)*.5,span=last-first;
+  const {first,last,back,run,rise,steps,aisles}=stand,mid=(first+last)*.5,span=last-first;
   terrace(.5,-.025,mid,1,.08,span);
   const sections=[[first,-46],[-44,-24],[-22,-9.1],[9.1,22],[24,44],[46,last]];
   for(const [a,b] of sections){
     let z=(a+b)/2,l=b-a;
-    for(let i=0;i<12;i++){
-      let front=-i*.7,y=(i+1)*.34;
-      terrace((front-9.5)/2,y-.17,z,front+9.5,.34,l);
-      box(stands,front+.004,y-.041,z,.022,.07,l,trim);
+    for(let i=0;i<steps/2;i++){
+      let front=-i*run*2,y=(i+1)*rise*2;
+      terrace((front+back)/2,y-rise,z,front-back,rise*2,l);
+      box(stands,front+.0075,y-.041,z,.015,.07,l,trim);
       box(stands,front-.578,y+.003,z,.095,.008,l,grout)
     }
   }
-  for(let z of [-45,-23,23,45]){
-    let l=z===0?3.2:2;
-    for(let i=0;i<24;i++){
-      let front=-i*.35,y=(i+1)*.17;
-      terrace((front-9.5)/2,y-.085,z,front+9.5,.17,l);
+  for(let z of aisles){
+    const l=2;
+    for(let i=0;i<steps;i++){
+      let front=-i*run,y=(i+1)*rise;
+      terrace((front+back)/2,y-rise/2,z,front-back,rise,l);
       box(stands,front-.035,y+.008,z,.047,.011,l,chalk)
     }
   }
@@ -272,7 +281,7 @@ function buildGrounds() {
   box(stands,-9.41,4.65,mid,.212,.047,span+.04,chalk);
   for(let z=first;z<=last;z+=2)rod(stands,-9.41,4.67,z,-9.41,5.15,z,.034,rail);
   rod(stands,-9.41,5.15,first,-9.41,5.15,last,.04,rail,8);
-  terrace(-9.43,2.04,mid,.14,4.08,span);
+  terrace(back-.07,2.04,mid,.14,4.08,span);
   for(let i=first+1;i<last;i+=3)box(stands,-9.53,2.03,i,.13,4.06,.21,trim);
 
   rostrum(stands,terrace);noticeWalk();

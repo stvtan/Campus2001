@@ -438,7 +438,7 @@ function wings(p){
  }
  stretch(backLine,6,5.94,0);stretch(frontLine,6,5.75,1);
  buildCourtSteps(p);
- // The field stair has two flat returns and one curved glazed corner.
+ // Field-end enclosure beside the toilets. No stair flight confirmed here.
  // Its north wall ends before the passage through the teaching block.
  {
   const g=group(p,-5.52,0,-25.49),r=2.969,roof=H*6;
@@ -480,10 +480,13 @@ function wings(p){
   quadrant(r+.044,roof+1.024,.079,band,true);
   box(g,-.478,roof+1.024,3.432,5.07,.083,6.957,band);
   box(g,1.017,roof+1.024,-1.508,2.046,.083,3.016,band);
-  box(p,-5.32,23.37,-21.29,5.24,2.53,4.91,ivory);
-  box(p,-5.32,24.74,-21.29,5.5,.24,5.16,grey);
-  windowAt(p,-5.746,23.851,-23.805,3.891,1.158,pi,3);
-  windowAt(p,-7.99,23.852,-21.507,2.283,1.161,-pi/2,3)
+  // Anchor the roof enclosure to the southwest corner of the field-end
+  // return. Its use and the position of any stair below remain unverified.
+  const hut=group(p,g.position.x-r+9.5,roof,g.position.z+6.88-2.6);
+  box(hut,0,1.4,0,3.04,2.48,4.14,ivory);
+  box(hut,0,2.75,0,3.24,.22,4.34,grey);
+  windowAt(hut,0,1.68,-2.135,2.67,1.62,pi,3);
+  windowAt(hut,-1.59,1.68,0,3.7,1.62,-pi/2,3)
  }
  buildMusic(p);
  // Upper link across the courtyard. Keep the ground-level route open.

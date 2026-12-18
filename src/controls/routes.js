@@ -19,9 +19,14 @@ function entryHeight(x,z){
  if(x>=-28&&x< -1.62&&z>=1.25&&z<=edge)return high;
  if(z<=-1.36&&z>=-5.46&&x>=-2.95&&x<=.86)return .60;
  if(z<=-5.46&&z>=-16.16&&x>=-2.94001&&x<=2.97){
-  if(z<=-11.735||x>=-1.62)return .60;
-  const base=z< -7.8?.045:.15;
-  return Math.max(base,.60-.15*clamp((-1.88-x)/.33,0,4))
+  const {edge:start,run:depth,sections}=officeSteps;
+  if(x<start)for(const [n,s,count,base] of sections){
+   if(z<=n||z>s)continue;
+   const i=Math.floor((start-x)/depth);
+   if(i<count)return officeTread(i);
+   return base
+  }
+  return high
  }
  if(z< -16.16&&z>=-17.22&&x>=-2.58&&x<=.86)return .60-.15*clamp(Math.floor((-16.16-z)/.338),0,3);
  if(x> -2.42&&x<2.42&&z< -16.16&&z>=-28.04)return .15;

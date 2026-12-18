@@ -282,7 +282,7 @@ function buildMusic(p){
    box(bridge,(l+r)/2,y,(n+s)/2,r-l,h,s-n,material)
  }
  strip(1.508,deckY-.159,.318,ivory);
- strip(1.335,deckY+.006,.012,hallStone());
+ strip(half-.183/2,deckY+.006,.012,hallStone());
  box(bridge,x0/2,deckY+.006,2.34,x0,.012,2.32,hallStone());
  strip(1.532,6.695,.128,metal,.22);
  strip(1.69,6.814,.123,m,.22);
@@ -302,8 +302,8 @@ function buildMusic(p){
    const turn=-Math.atan2(B-Z,X-x),g=group(bridge,x,0,Z,turn);
    const count=Math.max(2,Math.round(L/3.08)),bay=L/count;
    const bar=(y,h,w,t)=>box(g,L/2,y,0,L,h,w,t);
-   bar((deckY+4.38)/2,4.38-deckY,.183,ivory);
-   bar(4.376,.058,.262,0xc6baaa);bar(3.514,.105,.229,0xc3b6a0);bar(6.632,.111,.133,metal);
+   bar((deckY+4.347)/2,4.347-deckY,.183,ivory);
+   bar(4.376,.058,.262,0xc6baaa);bar(3.514,.105,.229,0xc3b6a0);bar(6.60375,.0545,.133,metal);
    for(let h of [4.428,5.943,6.097])bar(h,h===5.943?.035:.061,.075,metal);
    for(let i=0;i<count;i++){
     const t=i*bay,c=t+bay/2,px=x+(X-x)*i/count,pz=Z+(B-Z)*i/count;

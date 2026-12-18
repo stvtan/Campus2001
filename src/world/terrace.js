@@ -39,6 +39,12 @@ function fieldStop(x,z){
  if(Math.abs(x-a.x)<.37&&z<=-29.72&&z>=a.top-.27)return true;
  return false
 }
+// The wearing course owns the whole top. Keep the riser below its seat.
+function terraceTread(p,x,z,width,run,y,base,depth,lip,body,cap){
+ const seat=y-depth;
+ box(p,x,(seat+base)/2,z,width,seat-base,run,body);
+ box(p,x,y-depth/2,z+lip/2,width,depth,run+lip,cap)
+}
 function raiseField(){
  const g=group(scene),h=fieldRise,oldSeed=seed0;
  seed0=569634;
@@ -113,8 +119,7 @@ function raiseField(){
  const centre=(a.right+a.x)/2,width=a.right-a.x;
  for(let j=0;j<a.count;j++){
   const y=apronLevel(j),z=a.top+(j+.5)*a.run;
-  box(g,centre,(y-.06)/2,z,width,y+.06,a.run,0xafa99c);
-  box(g,centre,y-.018,z,width,.036,a.run+.002,rim);
+  terraceTread(g,centre,z,width,a.run,y,-.06,.036,.001,0xafa99c,rim);
   for(const dz of [.065,.10])box(g,centre,y+.002,z+dz,width,.005,.02,0x737470)
  }
  for(let j=0;j<=a.count;j+=3){
@@ -128,8 +133,7 @@ function raiseField(){
   let q=group(g,x,0,z);
   for(let i=0;i<9;i++){
    let t=i*.33+.165,y=h*(9-i)/9;
-   box(q,0,(y-.07)/2,t,2*w,y+.07,.33,0xbcb8ab);
-   box(q,0,y-.02,t+.016,2*w,.04,.34,rim);
+   terraceTread(q,0,t,2*w,.33,y,-.07,.04,.021,0xbcb8ab,rim);
    box(q,0,y+.003,t+.1,2*w-.02,.008,.044,0x6b726e);
    for(let s of [-1,1]){
     box(q,s*(w-.26),y+.004,t,.34,.01,.31,0x64635e);

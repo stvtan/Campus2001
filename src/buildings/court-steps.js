@@ -54,7 +54,7 @@ function buildCourtSteps(p){
   function strip(l,r,v,V,y,h,m){
    return slab(q,[[l(v),v],[r(v),v],[r(V),V],[l(V),V]],y,h,m)
   }
-  strip(lo,hi,a.edge,-3.76,.14,a.level-.14,terrazzo);
+  strip(lo,i===2?()=>b.len-.22:hi,a.edge,-3.76,.14,a.level-.14,terrazzo);
   if(!i){
    for(let j=0;j<a.westCount;j++){
     const u=a.west+(j+.5)*a.run,y=galleryTop(u);
@@ -70,15 +70,15 @@ function buildCourtSteps(p){
   for(let y of [.62,.81,1.0])rod(q,L,a.level+y,z,R,a.level+y,z,.026,iron);
   if(i===2)box(q,b.len-.11,(a.level+1)/2,-4.86,.22,a.level+1,2.2,stone);
   if(i){
-   const start=i===1?()=>a.left:lo,end=i===2?()=>a.right:hi;
+   const cheek=.218,start=i===1?()=>a.left+cheek/2:lo,end=i===2?()=>a.right-cheek/2:hi;
    for(let j=0;j<a.count;j++){
     const v=a.edge-(j+1)*a.run,y=treadTop(a,j);
     strip(start,end,v,v+a.run,-.024,y+.024,terrazzo);
     strip(start,end,v+.018,v+.044,y,.004,joint);
-    strip(start,end,v,v+.012,y-.051,.051,cap)
+    strip(start,end,v-.012,v,y-.051,.051,cap)
    }
    const u=i===1?a.left:a.right;
-   const wall=box(q,u,0,(a.edge+a.foot)/2,.218,1,a.edge-a.foot,stone);
+   const wall=box(q,u,0,(a.edge+a.foot)/2,cheek,1,a.edge-a.foot,stone);
    wall.geometry=cube.clone();
    const w=wall.geometry.attributes.position;
    for(let j=0;j<w.count;j++)w.setY(j,w.getY(j)>0?.46+a.level*(w.getZ(j)+.5):-.02);

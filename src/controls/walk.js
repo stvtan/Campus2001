@@ -48,7 +48,7 @@ if(free(x,pos.z))pos.x=x;else if(mode==='hall'&&pos.z<-.9){let v=pos.z+arc(x)-ar
 if(free(pos.x,z))pos.z=z;stepUpdate()
 }
 if(mode==='walk'){
-let x=pos.x,z=pos.z,h=x<-44&&x>=-53.7&&z>=-139&&z<=-36.5?Math.min(4.08,(-44-x)*.49+.1):0;
+let x=pos.x,z=pos.z,h=standY(x,z);
 if(Math.abs(x)<3.1&&z> -7.84&&z<11.68||x>-28&&x<12&&z>arc(x)&&z<arc(x)+2.35)h=.16;
 if(x>-11.76&&x<-8.24&&z>=-8.0&&z<=3.7)h=.16;
 let h2=lectureHeight(x,z,0)??entryHeight(x,z);if(h2!==null)h=h2;

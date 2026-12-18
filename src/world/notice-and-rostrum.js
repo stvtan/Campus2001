@@ -77,7 +77,7 @@ function noticeWalk(){
 function rostrum(p,terrace){
  const blue=0x65a2ba,tile=ivory,cream=0xd9d9cf,old=seed0;
  const b=(...args)=>box(p,...args);
- terrace(-4.74,1.016,0,9.49,2.032,14);
+ terrace((stand.back+.005)/2,.995,0,.005-stand.back,1.99,14);
  b(-4.74,2.015,0,9.56,.05,14.01,hallStone());
  b(-.022,1.012,0,.168,2.02,14.01,tile);
  b(.064,.123,0,.034,.246,14.11,0x8a8982);
@@ -88,20 +88,18 @@ function rostrum(p,terrace){
   b(.108,.5,z,.072,.054,1.07,cream)
  }
  for(let s of [-1,1]){
-  const z=8.05*s;
-  for(let j=0;j<12;j++){
-   const x=-j*.35,h=(j+1)*.17;
-   terrace((x-4.2)/2,h-.085,z,x+4.2,.17,2.1);
-   b(x-.065,h+.004,z,.052,.009,2.04,0x667877)
+  const z=8*s;
+  const {steps,run,rise,back}=stand,end=-steps*run/2;
+  for(let j=0;j<steps/2;j++){
+   const x=-j*run,h=(j+1)*rise;
+   terrace((x+end)/2,h-rise/2,z,x-end,rise,2);
+   b(x-.065,h+.004,z,.052,.009,1.96,0x667877)
   }
-  terrace(-6.85,1.02,z,5.3,2.04,2.1);
-  const panel=new T.BoxGeometry(8.4,1,.16),verts=panel.attributes.position;
+  terrace((back+end)/2,1.02,z,end-back,2.04,2);
+  const panel=new T.BoxGeometry(8.4,1,.10),verts=panel.attributes.position;
   for(let k=0;k<verts.count;k++){let t=(4.2-verts.getX(k))/8.4;verts.setY(k,verts.getY(k)>0?.40+3.91*t:0)}
-  panel.computeVertexNormals();mesh(p,panel,0xabc0c2,-4.2,0,9.09*s);
-  for(let j=0;j<12;j++){
-   let x=-.35-j*.7,h=(j+1)*.34;
-   b(x,h/2,9.14*s,.71,h,.132,0xa8b7b5)
-  }
+  // One sloping cheek occupies the strip between seating and the stair.
+  panel.computeVertexNormals();mesh(p,panel,0xabc0c2,-4.2,0,9.05*s);
   // Open stair exits from the landing onto the platform.
   for(let l of [6.99,9.03]){
    for(let j=0;j<5;j++){
@@ -163,7 +161,9 @@ function rostrumFree(x,z){
  return true
 }
 function rostrumY(x,z){
- if(x> -44||Math.abs(z+88)>9.11)return null;
- return Math.abs(z+88)<7?2.04:clamp((-44-x)*.17/.35,0,2.04)
+ const {x:edge,z:mid,steps,run,rise}=stand;
+ if(x>edge||Math.abs(z-mid)>9.1)return null;
+ const i=Math.abs(z-mid)<7?steps/2:Math.min(steps/2,1+Math.floor((edge-x)/run));
+ return i*rise
 }
 

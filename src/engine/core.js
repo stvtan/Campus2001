@@ -30,7 +30,38 @@ if(k<3){for(let j=0;j<2;j++){let len=30+rand()*120;for(let i=0;i<len;i++){let v=
 for(let i=0;i<=4;i++){let x=i*128;c.fillStyle='#18282d';c.fillRect(x-6,0,12,h);c.fillStyle='#b8c2c1';c.fillRect(x-3,0,7,h);c.fillStyle='#f2f1e9';c.fillRect(x-3,0,2,h)}
 for(let y of [3,86,378]){c.fillStyle='#1c282f';c.fillRect(0,y-6,w,14);c.fillStyle='#c9cdc8';c.fillRect(0,y-4,w,8)}
 noise(c,w,h,8)});return paneMats[k]=mapped(tx)}
-function tiledUV(g,m){if(!m.userData?.len)return;const a=g.attributes.position,b=g.attributes.normal,u=g.attributes.uv,l=m.userData.len;for(let i=0;i<a.count;i++){let ax=Math.abs(b.getX(i)),ay=Math.abs(b.getY(i));u.setXY(i,(ax>.7?a.getZ(i):a.getX(i))/l,(ay>.7?a.getZ(i):a.getY(i))/l)}}
+// Tile lengths are in metres. Set these UVs once, while each source surface
+// is still identifiable. Leave sign, photo, window and light-map UVs alone.
+function tiledUV(o,period,pos,norm,uv,start,count){
+ const g=o.geometry,p=g.parameters;
+ const cylinder=g.type==='CylinderGeometry';
+ const stride=cylinder?p.radialSegments+1:0,side=stride?(p.heightSegments+1)*stride:0;
+ const transform=o.matrixWorld.elements;
+ const upright=cylinder&&Math.abs(transform[4])+Math.abs(transform[6])<1e-6;
+ const height=cylinder?p.height*Math.hypot(transform[4],transform[5],transform[6]):0;
+ let along=0;
+ for(let i=0;i<count;i++){
+  const k=(start+i)*3,t=(start+i)*2,x=pos[k],y=pos[k+1],z=pos[k+2];
+  const a=norm[k],b=norm[k+1],c=norm[k+2],s=Math.hypot(a,c);
+  let u=x,v=z;
+  if(i<side){
+   // Unroll each ring, using chord lengths after the building transform.
+   // A continuous U spans the entire bend, even across a 45-degree normal.
+   along=i%stride?along+Math.hypot(x-pos[k-3],y-pos[k-2],z-pos[k-1]):0;
+   u=along;
+   v=upright?y:uv[t+1]*height
+  }else if(Math.abs(b)>.707){
+   // Rotate a sloped roof into the horizontal plane without shrinking its pitch.
+   const h=Math.sign(b)*y+(a*x+c*z)/(1+Math.abs(b));
+   u=x-a*h;v=z-c*h
+  }else if(s>1e-6){
+   const direction=Math.sign(Math.abs(c)>=Math.abs(a)?c:-a);
+   u=direction*(c*x-a*z)/s;
+   v=s*y-b*(a*x+c*z)/s
+  }
+  uv[t]=u/period;uv[t+1]=v/period
+ }
+}
 // Large opaque batches otherwise span the entire campus: even when looking at
 // an interior wall the GPU receives the whole batch. Keep the original material,
 // lightmap attributes and transparent sorting. Three.js culls each cell normally.
@@ -95,12 +126,13 @@ if(!norm[j*3+1]&&y<.25)strength*=.79;
 if(norm[j*3+1]<-.55)strength*=.49;
 }col[j*3]=strength*.985;col[j*3+1]=strength;col[j*3+2]=Math.min(1,strength+.015)
 }else clr.toArray(col,j*3)}}
+if(m.userData.len)tiledUV(o,m.userData.len,pos,norm,uv,u,P.count);
 for(let i=part.start;i<part.start+part.count;i++)idx[v++]=u+(g.index?g.index.getX(i):i);u+=P.count}
 let g=new T.BufferGeometry();if(contacts){
  g.setAttribute('courtUV',new T.BufferAttribute(contacts,2,true));
  g.setAttribute('faceUV',new T.BufferAttribute(trim,2,true))
 }
-if(crown)g.setAttribute('crown',new T.BufferAttribute(crown,4,true));for(let [name,buf,dim] of [['position',pos,3],['normal',norm,3],['bounceUV',unlit,2],['uv',uv,2],['color',col,3]])if(buf)g.setAttribute(name,new T.BufferAttribute(buf,dim));g.setIndex(new T.BufferAttribute(idx,1));tiledUV(g,m);let out=mesh(merged,g,m);out.userData.kid=items[0][0].userData.kid;out.userData.infill=items[0][0].userData.infill;if(out.userData.infill)out.visible=!crossingOpen;out.castShadow=cast&&m!==groundGlaze;out.receiveShadow=rec;selector+=ni/3}
+if(crown)g.setAttribute('crown',new T.BufferAttribute(crown,4,true));for(let [name,buf,dim] of [['position',pos,3],['normal',norm,3],['bounceUV',unlit,2],['uv',uv,2],['color',col,3]])if(buf)g.setAttribute(name,new T.BufferAttribute(buf,dim));g.setIndex(new T.BufferAttribute(idx,1));let out=mesh(merged,g,m);out.userData.kid=items[0][0].userData.kid;out.userData.infill=items[0][0].userData.infill;if(out.userData.infill)out.visible=!crossingOpen;out.castShadow=cast&&m!==groundGlaze;out.receiveShadow=rec;selector+=ni/3}
 scene.clear();scene.add(merged);for(let g of trash)g.dispose();caches.clear();console.log('Campus geometry',selector,'triangles',groups.length,'batches')
 }
 const shadeMap=paint(128,128,(c,w,h)=>{let g=c.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,'rgba(29,24,17,.65)');g.addColorStop(.53,'rgba(36,30,26,.31)');g.addColorStop(1,'rgba(30,36,27,0)');c.fillStyle=g;c.fillRect(0,0,w,h)});

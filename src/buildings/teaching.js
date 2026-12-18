@@ -91,22 +91,26 @@ function teachingFloor(p,f){
  const porcelain=0xe8e9dc,metal=0x939f9e,tube=westFin.tube;
  const wall=(x1,x2,z1,z2,tiled=false)=>{
   let x=(x1+x2)/2,z=(z1+z2)/2,w=x2-x1,d=z2-z1;
-  const panel=b(x,ceilH/2,z,w,ceilH,d,tiled?ivory:lime);
-  // The east wall stayed put, but the old rear board left a dark rectangle on it.
-  if(g===root&&Math.abs(x-classroom.east)<.1)panel.userData.noBounce=true;
-  for(let [h,t,m] of [[.565,1.13,tiled?0xadd0c0:mint],[1.138,.027,green],[.065,.13,base]])
-   b(x,h,z,w+(w<d?.022:.002),t,d+(d<w?.022:.002),m).userData.noBounce=panel.userData.noBounce
+  // A single face at every height, including wall ends beside a doorway.
+  const noBounce=g===root&&Math.abs(x-classroom.east)<.1;
+  let low=0;
+  for(const [top,relief,m] of [[.13,.03,base],[1.1245,.022,tiled?0xadd0c0:mint],
+    [1.1515,.026,green],[ceilH,0,tiled?ivory:lime]]){
+   const panel=b(x,(top+low)/2,z,w+(w<d?relief:0),top-low,d+(w>=d?relief:0),m);
+   if(noBounce)panel.userData.noBounce=true;
+   low=top
+  }
  };
  function windowRow(l,r,z,low=.946,high=2.89,panes=5,frost=false){
   high=Math.min(high,ceilH-.085);
   const width=r-l,x=(l+r)/2;
   b(x,low/2,z,width,low,.164,z< -7?ivory:mint);
-  b(x,(ceilH+high)/2,z,width,ceilH-high,.164,lime);
+  b(x,(ceilH+high+.026)/2,z,width,ceilH-high-.026,.164,lime);
   b(x,low,z,width+.104,.072,.274,sill);
   if(frost)b(x,(low+high)/2,z,width,high-low,.045,0x92a6a4);
   else card(g,x,(low+high)/2,z,width,high-low,groundGlaze).castShadow=false;
   for(let n=0;n<=panes;n++)b(l+width*n/panes,(low+high)/2,z,n%2?.042:.061,high-low,.117,steelBlue);
-  for(let h of [low+.039,high-.443,high])b(x,h,z,width,.052,.124,steelBlue)
+  for(let h of [low+.039,high-.443,high])b(x,h,z,width,.052,h===high?.164:.124,steelBlue)
  }
  function frame(x,z,name,col,open=true,hinge=1){
   let h=f?2.64:2.29;
@@ -121,7 +125,7 @@ function teachingFloor(p,f){
    b(X,.604,z-.748,.082,1.2,1.25,green);
    b(X-.048*hinge,.593,z-.747,.019,.93,1.032,0x54776d);
    for(let a of [-.17,-1.32])b(X,1.69,z+a,.085,1.04,.097,green);
-   for(let a of [1.196,1.704,2.173])b(X,a,z-.74,.085,.078,1.23,green);
+   for(let a of [1.196,1.704,2.173])b(X,a,z-.745,.085,.078,1.053,green);
    card(g,X,1.71,z-.74,1.15,.98,groundGlaze,pi/2);
    b(X-.074*hinge,.997,z-1.181,.104,.057,.157,brass)
   }
@@ -151,9 +155,9 @@ function teachingFloor(p,f){
    if((j+f+Math.floor(z))%3===0)b(x,.802,z+.225,.223,.048,.307,0x858f81)
   }
  }
- function wc(X,Z,a,depth,w,entry=0,opening=false){
+ function wc(X,Z,a,depth,w,entry=0,opening=false,sharedLeft=false){
   face(X,Z,a);
-  for(let s of [-1,1])wall(s*w/2-.062,s*w/2+.062,-depth,0,true);
+  for(let s of (sharedLeft?[1]:[-1,1]))wall(s*w/2-.062,s*w/2+.062,-depth,0,true);
   wall(-w/2,entry-.72,-.08,.08,true);
   if(opening){
    wall(entry+.72,.39,-.08,.08,true);
@@ -178,7 +182,7 @@ function teachingFloor(p,f){
  function toiletPair(X,Z,a,width,depth,order){
   for(let k=0;k<2;k++){
    const t=(k-.5)*width;
-   wc(X+Math.cos(a)*t,Z-Math.sin(a)*t,a,depth,width);
+   wc(X+Math.cos(a)*t,Z-Math.sin(a)*t,a,depth,width,0,false,k===1);
    const man=k===order;frame(0,0,man?'男 厕 所':'女 厕 所',man?'#245874':'#864936',false);
    if(a===0)windowRow(-width*.49,width*.49,-depth,1.97,2.951,3,true)
   }
@@ -187,8 +191,10 @@ function teachingFloor(p,f){
  // The two V20 passage walls define the small office on all four upper floors.
  const {west:left,east:edge,north:rear}=classroom;
  const side=(a,b)=>wall(a,b,1.083,1.245);
- const laid=(l,r,n)=>b((l+r)*.5,.005,(n+1.24)*.5,r-l,.01,1.24-n,hallStone());
- laid(left,f?-.035:edge,rear);if(!f)laid(-8,-3,washBay.back);
+ const laid=(l,r,n)=>floor(g,(l+r)*.5,.01,(n+1.24)*.5,r-l,1.24-n,hallStone());
+ // The second-floor cut-in has its own terrazzo finish in buildRoom().
+ laid(f===1?edge-.08:left,f?-.035:edge,rear);
+ if(!f)laid(-8,-3,washBay.back);
  wall(left-.078,left+.078,rear-.08,1.235);
  wall(f?-12.078:-12.156,f?-11.922:-12,rear-.08,1.235);
  // Both doors open into one uninterrupted teaching space.
@@ -209,7 +215,7 @@ function teachingFloor(p,f){
   // Rotate the whole teaching group. Lettering, benches and desk fronts face correctly.
   face(edge,0,pi);
   board(f?.173:.235,3.24);
-  b(.74,.06,3.24,1.16,.12,4.48,joinery().boards);
+  b(.74,.065,3.24,1.16,.11,4.48,joinery().boards);
   desks(edge-classroom.first,(classroom.count-1)*classroom.pitch,classroom.rows.map(z=>-z),classroom.count);
   g=root;
   b(left+.14,1.61,-3.24,.10,1.58,4.16,walnut);
@@ -276,7 +282,8 @@ function teachingFloor(p,f){
   wall(.72,1.072,-.082,.081);windowRow(1.072,r-.385,0,1.064,2.744,4);
   wall(r-.385,r,-.082,.081);
   if(j===1)windowRow(l,r,-4.931,.998,2.91,10);
-  else wall(l,r,-4.99,-4.84);
+  else if(j===0)wall(l,r,-4.99,-4.84);
+  // Office 3 and classroom 3 share a single partition below.
   if(j===2){
    wall(r-.07,r+.07,-5.004,-2.939);
    // The last office faces the field gallery, with the entry on the middle corridor.
@@ -299,7 +306,7 @@ function teachingFloor(p,f){
   }
   g=root;
   if(j===0)windowRow(.047,5.02,top-.016,.976,2.857,7);
-  b(j===1?1.496:2.531,.006,(top+end)/2,j===1?2.882:4.947,.012,top-end,hallStone())
+  floor(g,j===1?1.496:2.531,.012,(top+end)/2,j===1?2.882:4.947,top-end,hallStone())
  }
  g=root;
  for(let z of [.021,-3.63,-7.46,-11.611,-15.9,-19.55,-23.745,-26.914])lamp(-1.398,z);
@@ -319,7 +326,7 @@ function teachingFloor(p,f){
  wall(-5.81,-5.617,-27.948,-25.391);
  wall(-5.8,-2.957,-25.74,-25.526);
  b(-4.357,.633,-27.958,2.884,1.109,.192,ivory);
- wall(4.94,5.075,-25.62,-16.17);
+ wall(4.885,5.075,-25.62,-16.17);
  }else{
   // The sixth floor of the north wing ends above the five-storey connecting corridor.
   wall(-5.79,.38,-25.77,-25.55);windowRow(.38,4.64,-25.61,1.02,2.83,6,true);

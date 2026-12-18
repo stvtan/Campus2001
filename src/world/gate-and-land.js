@@ -208,9 +208,9 @@ function land(){
   const length=southApron.top+147.53,mid=southApron.top-length/2;
   floor(sports,11.44,.006,mid,5.64,length,pathTile);
   for(let x of [8.71,14.16])box(sports,x,.008,mid,.101,.018,length,0xb7aa93);
-  floor(sports,30.68,.006,-89.19,32.7,7.87,slate);
+  floor(sports,33.445,.006,-89.19,27.17,7.87,slate);
   floor(sports,18.85,.006,-119,8.02,56.5,slate);
-  floor(p,29.04,-.012,-35.53,39.2,14.86,pathTile);
+  floor(p,28.815,-.012,-35.53,38.75,14.86,pathTile);
   // White capped, low garden beds. Clear gaps retain access to the running lanes.
   function bed(x,z,w,d){
     const p=group(scene,0,fieldY(x,z),0);

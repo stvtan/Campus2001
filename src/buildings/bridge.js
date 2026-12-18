@@ -6,7 +6,10 @@ function bridgeSteps(f){return Math.max(1,Math.ceil((wy+f*H-frontSurface(f)-.000
 function buildBridge(q,L,u,v,run){
  const {mint,lime,stone,tube,walnut,plywood,iron,brass}=westFin;
  const ink=0x395b53,trim=0x8b928e,grey=0x898984,sill=0xcac6ba;
- run((frontSurface(0)-.02)/2,frontSurface(0)-.02,-5.75,5.75,stone);
+ // Meet the two slabs at their actual undersides. Close the exposed riser.
+ const base=frontSurface(0)-.232;
+ run(base/2,base,-3.57,5.75,stone);
+ run((wy-.232)/2,wy-.232,-5.75,-3.57,stone);
  const beam=0xa3a19a,thin=0x5e6767;
  for(let f=0;f<=6;f++){
   const y=f===6?22.24:frontSurface(f),Y=wy+f*H;
@@ -34,7 +37,7 @@ function buildBridge(q,L,u,v,run){
   if(f){for(let a of [1.05,1.182,1.315])b(m,a,5.747,w-.446,.025,.036,thin);
    for(let j=0;j<=4;j++)b(A+.255+j*(w-.51)/4,1.138,5.746,.033,.394,.034,thin)}
   // Back windows and floor on the west-wing datum.
-  run(Y+.5,1,-5.75,-5.51,ivory);run(Y+3.207,.565,-5.75,-5.51,ivory);
+  run(Y+.5,1,-5.75,-5.51,ivory);run(Y+3.18625,.5235,-5.75,-5.51,ivory);
   const a=-u*5.62,d=L+v*5.62;
   card(q,(a+d)/2,Y+1.96,-5.609,d-a,1.94,groundGlaze,pi).castShadow=false;
   for(let i=0;i<=12;i++)box(q,a+(d-a)*i/12,Y+1.968,-5.62,i%4?.056:.23,1.977,.104,trim);
@@ -42,14 +45,14 @@ function buildBridge(q,L,u,v,run){
   // Fill the miter between the classroom and the neighboring lab.
   let side=group(g,0,0,0,Math.atan(u)),s=(a,z,W,D,C)=>box(side,0,a,z,.15,W,D,C);
   s(h/2,1.06,h,9.58,lime);
-  box(side,.084,.507,1.06,.026,1.015,9.53,mint);
+  box(side,.084,.56425,1.06,.026,.9005,9.53,mint);
   box(side,.09,.057,1.06,.037,.114,9.53,thin);
   box(side,0,h+.2,1,.152,1.77,9.55,lime);
   // The datum difference is taken up at the rear, leaving the main classroom door level.
   const delta=Y-y,N=bridgeSteps(f);
   for(const [l,r] of [[0,.42],[1.98,L]]){
-   run(y+(h+delta)/2,h+delta,-3.663,-3.486,lime,l,r);
-   run(y+.518,1.036,-3.671,-3.473,mint,l,r);
+   run(y+(h+delta+1.036)/2,h+delta-1.036,-3.663,-3.486,lime,l,r);
+   run(y+.579,.914,-3.671,-3.473,mint,l,r);
    run(y+.061,.122,-3.682,-3.465,thin,l,r)
   }
   b(1.2,delta+2.819,-3.573,1.56,.86,.182,lime);
@@ -57,7 +60,7 @@ function buildBridge(q,L,u,v,run){
   for(let x of [.46,1.94])b(x,delta+1.22,-3.57,.092,2.44,.22,ink);
   for(let j=0;j<N;j++){
    let a=delta*(N-j)/N,z=-3.57+.314*(j+.5);
-   b(1.2,a/2,z,1.48,a,.316,hallStone());b(1.2,a+.003,z+.102,1.462,.007,.026,thin)
+   b(1.2,a/2,z,1.48,a,.314,hallStone());b(1.2,a+.003,z+.102,1.462,.007,.026,thin)
   }
   for(let x of [.467,1.935]){
    for(let v of [0,N*.314-.07])rod(g,x,0,-3.56+v,x,delta*(1-v/(N*.314))+.84,-3.56+v,.022,ink);
@@ -85,8 +88,8 @@ function buildBridge(q,L,u,v,run){
   // Straight wall on the landing line, normal to the east-west stair flights.
   const G=group(q,L,0,0,ba), wall=(...a)=>box(G,...a);
   for(let [a,t] of [[-5.75/bc,-.29],[1.29,5.75/bc]]){
-   wall(0,y+h/2,(a+t)/2,.184,h,t-a,lime);
-   wall(0,y+.53,(a+t)/2,.201,1.06,t-a,mint);
+   wall(0,y+(h+1.06)/2,(a+t)/2,.184,h-1.06,t-a,lime);
+   wall(0,y+.588,(a+t)/2,.201,.944,t-a,mint);
    wall(0,y+.058,(a+t)/2,.219,.116,t-a,thin)
   }
   wall(0,y+(2.627+h)/2,.5,.181,h-2.627,1.58,lime);

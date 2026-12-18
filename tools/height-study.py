@@ -103,6 +103,27 @@ def roof_checks(cam):
     return real,model
 
 
+def field_roof_offset():
+    """Offset from the west facade's south corner, independent of plan drawings.
+    Compare two heights on the same aerial. The intervals vary assumptions,
+    not unknown lens distortion or uncertainty in identifying the corners.
+    """
+    outline = np.array([[1051,486],[1063,478],[1078,491],[1066,499]])
+    cases = []
+    for scale in (3.65,3.75,3.85):
+        cam, _ = calibrate(ground(scale),observed)
+        def backproject(pixel, level):
+            return least_squares(lambda xy:project(cam,xy,level)-pixel,[-25,45]).x
+        for h in (18,19,20):
+            corner = backproject([1031,533],h)
+            for rise in (2,3.3):
+                roof = np.array([backproject(p,h+rise) for p in outline])
+                east, south = roof.mean(axis=0)-corner
+                cases.append([east,-south,*np.ptp(roof,axis=0)])
+    for label, values in zip(('向东','向北','东西包围宽','南北包围深'),np.array(cases).T):
+        print(f'北排西端屋顶小间 {label} {min(values):.1f}–{max(values):.1f} m')
+
+
 def comparison(args):
     import base64
     import json
@@ -144,6 +165,7 @@ if __name__ == "__main__":
     if args.capture or args.compare:
         comparison(args)
         raise SystemExit
+    field_roof_offset()
     for scale in (3.65,3.75,3.85):
         world = ground(scale)
         camera, rms = calibrate(world,observed)
