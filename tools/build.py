@@ -5,7 +5,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SRC = ROOT/'src'
-SCENE_VERSION = 49
+SCENE_VERSION = 50
 ASSETS = ROOT/'assets'
 ORIGINAL = ROOT/'original'/'Campus2001-v24-Lite.html'
 EXT = ['.jpg', '.png', '.webp', '.bin']

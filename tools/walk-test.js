@@ -297,12 +297,31 @@ console.log('通过 · V24 原有表面光照坐标匹配，已检查建筑网�
 
 // V28. Include the real beds, court equipment, walls and terrace meshes.
 const added=scene.children.length;
-buildGrounds();buildGym();flora();raiseField();people();
+buildGrounds();buildGym();flora();raiseField();
+const crowd=people();
 scene.updateMatrixWorld(true);
 built=originalMeshes.filter(o=>o.visible);
-for(const g of scene.children.slice(added))g.traverse(o=>{
+for(const g of scene.children.slice(added))if(g!==crowd)g.traverse(o=>{
  if(o.isMesh&&!o.material.transparent&&!o.material.userData?.plant)built.push(o)
 });
+// Cast only against the site, never the student, their shadow or the football.
+const pupils=lifeBounds.slice(actorStart);
+assert.equal(pupils.length,33);
+for(const [x,z,,low] of pupils){
+ const root=crowd.children.find(o=>o.isGroup&&o.position.x===x&&o.position.z===z);
+ assert.ok(root,'学生模型与碰撞位置不符 '+[x,z]);
+ closeTo(root.position.y,low-.23);
+ const feet=new T.Box3().setFromObject(root,true).min.y;
+ const support=trace([x,feet+.08,z],[x,feet-.08,z]);
+ assert.ok(support&&Math.abs(support.point.y-feet)<.02,'学生脚下缺少支撑 '+[x,feet,z]);
+}
+for(const f of [3,4]){
+ const y=eastFloor(f);
+ assert.ok(pupils.some(([x,z,,low])=>rearFloor(x,z,f)&&Math.abs(z-galleryZ)<.6&&Math.abs(low-.23-y)<.01));
+ travel(f,[[6,galleryZ],[11,galleryZ],[6,galleryZ]]);
+}
+console.log('通过 · 全部学生脚下支撑、碰撞位置及北排四五楼外廊往返');
+crowd.traverse(o=>{if(o.isMesh&&!o.material.transparent)built.push(o)});
 const sportMeshes=built;
 built=built.filter(o=>{
  const b=new T.Box3().setFromObject(o);

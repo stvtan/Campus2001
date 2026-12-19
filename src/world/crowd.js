@@ -1,8 +1,9 @@
 function people(){
  actorStart=lifeBounds.length;
  const q=group(scene);
- function add(x,z,a,k,s,y=0){
-   y+=fieldY(x,z);student(q,x,y,z,a,k,s);
+ function add(x,z,a,k,s,offset=0,surface=fieldY(x,z)){
+   const y=surface+offset;
+   student(q,x,y,z,a,k,s);
    if(k!=='sit')shade(q,x,y+.019,z,.93,.623);
    lifeBounds.push([x,z,k==='walk'?.42:.387,y+.23,y+2.58]);
  }
@@ -36,7 +37,11 @@ function people(){
  add(37.7,-57.61,.96,'ball',5,.026);add(38.64,-57.05,-1.67,'chat',8,.026);
  // Leave the centre of the rear gate walk clear when people are visible.
  add(12.72,-61.38,-.11,'walk',12,.01);
- for(let [x,f,s] of [[-13,2,5],[-14,2,4],[8.03,3,6],[9.08,4,3],[-21.47,1,1],[-15.02,4,8]])
-   add(x,x< -3?2.92:-27.32,pi+.23*Math.sin(s*21),'chat',s,H*f+.153)
+ // Keep the centre of each gallery clear. A floor slab is independent of the terrain below.
+ for(const [x,f,s] of [[-13,2,5],[-14,2,4],[-21.47,1,1],[-15.02,4,8]])
+   add(x,arc(x)+10.72,pi+.23*Math.sin(s*21),'chat',s,.003,frontSurface(f));
+ for(const [x,f,s] of [[8.03,3,6],[9.08,4,3]])
+   add(x,galleryZ-.46,pi+.23*Math.sin(s*21),'chat',s,0,eastFloor(f));
+ return q;
 }
 
